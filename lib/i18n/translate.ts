@@ -3,11 +3,12 @@ import pt, { type MessageKey } from "./pt";
 import en from "./en";
 import es from "./es";
 import ko from "./ko";
+import uk from "./uk";
 
 export type { MessageKey };
 export type Vars = Record<string, string | number>;
 
-export const dictionaries: Record<Locale, Record<MessageKey, string>> = { pt, en, es, ko };
+export const dictionaries: Record<Locale, Record<MessageKey, string>> = { pt, en, es, ko, uk };
 
 /**
  * Traduz uma chave. Aceita `{nome}` para interpolação e cai no português

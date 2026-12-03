@@ -1,4 +1,4 @@
-export const LOCALES = ["pt", "en", "es", "ko"] as const;
+export const LOCALES = ["pt", "en", "es", "ko", "uk"] as const;
 
 export type Locale = (typeof LOCALES)[number];
 
@@ -11,6 +11,7 @@ export const LOCALE_LABELS: Record<Locale, string> = {
   en: "English",
   es: "Español",
   ko: "한국어",
+  uk: "Українська",
 };
 
 export const LOCALE_SHORT: Record<Locale, string> = {
@@ -18,6 +19,7 @@ export const LOCALE_SHORT: Record<Locale, string> = {
   en: "EN",
   es: "ES",
   ko: "KO",
+  uk: "UK",
 };
 
 /** Código BCP-47 usado no <html lang> e no Intl. */
@@ -26,6 +28,7 @@ export const INTL_LOCALE: Record<Locale, string> = {
   en: "en-US",
   es: "es-ES",
   ko: "ko-KR",
+  uk: "uk-UA",
 };
 
 export function isLocale(value: unknown): value is Locale {

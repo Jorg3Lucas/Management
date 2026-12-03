@@ -656,7 +656,223 @@ const ko: Record<string, string> = {
   "Convidado removido da CE de {clan}.": "{clan} CE에서 게스트를 제거했습니다.",
 };
 
-const tables: Record<Locale, Record<string, string>> = { pt: {}, en, es, ko };
+const uk: Record<string, string> = {
+  "Ação inválida.": "Недійсна дія.",
+  "Apenas quem administra o servidor pode mexer nos salários.":
+    "Лише той, хто керує сервером, може змінювати зарплати.",
+  "Clã aliado inválido ou sem permissão para editar o servidor.":
+    "Недійсний клан-союзник або немає дозволу редагувати сервер.",
+  "Clã ou servidor inválido.": "Недійсний клан або сервер.",
+  "Coeficiente inválido.": "Недійсний коефіцієнт.",
+  "Coeficientes e poderes mínimos atualizados.": "Коефіцієнти й мінімальну силу оновлено.",
+  "Coeficientes recalculados pelo poder: {changed} de {total} jogador(es) ajustado(s).":
+    "Коефіцієнти перераховано за силою: скориговано {changed} з {total} гравців.",
+  "Todos os coeficientes já estavam de acordo com o poder: {total} jogador(es) conferido(s).":
+    "Усі коефіцієнти вже відповідали силі: перевірено {total} гравців.",
+  "Cor inválida.": "Недійсний колір.",
+  "Dados do jogador atualizados.": "Дані гравця оновлено.",
+  "Data de fim inválida.": "Недійсна дата завершення.",
+  "Divisão da pedra inválida.": "Недійсний поділ каменю.",
+  "Doação atualizada.": "Пожертву оновлено.",
+  "Encontro inválido ou sem permissão para removê-lo.": "Недійсна зустріч або немає дозволу її видалити.",
+  "Encontro removido junto com as presenças dele.": "Зустріч видалено разом з її відвідуваннями.",
+  "Escolha clãs diferentes para mesclar.": "Виберіть різні клани для об'єднання.",
+  "Essa guerra já está encerrada.": "Ця війна вже завершена.",
+  "Esse usuário já existe.": "Цей користувач уже існує.",
+  "Este personagem ainda não está ligado a um jogador.":
+    "Цей персонаж ще не прив'язаний до гравця.",
+  "Guerra encerrada.": "Війну завершено.",
+  "Guerra iniciada. O tempo está sendo contado.": "Війну розпочато. Час відраховується.",
+  "Guerra não encontrada.": "Війну не знайдено.",
+  "Guerra registrada e encerrada.": "Війну зареєстровано й завершено.",
+  "Há um prêmio inválido na seleção.": "У виборі є недійсна нагорода.",
+  "Informe o início da guerra.": "Вкажіть початок війни.",
+  "Informe o início e o fim da semana.": "Вкажіть початок і кінець тижня.",
+  "Informe o nome de exibição.": "Вкажіть відображуване ім'я.",
+  "Informe o nome do lançamento.": "Вкажіть назву операції.",
+  "Informe o nome do personagem.": "Вкажіть ім'я персонажа.",
+  "Informe um nome de time com pelo menos 2 caracteres.":
+    "Вкажіть назву команди щонайменше з 2 символів.",
+  "Informe um poder válido.": "Вкажіть дійсну силу.",
+  "Informe um valor válido.": "Вкажіть дійсну суму.",
+  "Já existe outro personagem com esse nome no servidor.":
+    "На сервері вже є інший персонаж з таким ім'ям.",
+  "Já existe um personagem com esse nome neste servidor.":
+    "На цьому сервері вже є персонаж з таким ім'ям.",
+  "Já existe um time com esse nome neste servidor.": "На цьому сервері вже є команда з такою назвою.",
+  "Já existe uma semana começando nesse dia.": "Уже є тиждень, що починається цього дня.",
+  "Jogador não encontrado neste servidor.": "Гравця не знайдено на цьому сервері.",
+  "Jogador não está no elenco desta semana.": "Гравець не в складі цього тижня.",
+  "Jogador removido do elenco.": "Гравця видалено зі складу.",
+  "Lançamento não encontrado.": "Операцію не знайдено.",
+  "Membro inválido para este clã.": "Недійсний учасник для цього клану.",
+  "Não foi possível criar a semana.": "Не вдалося створити тиждень.",
+  "Não foi possível criar o time.": "Не вдалося створити команду.",
+  "Não foi possível criar o usuário.": "Не вдалося створити користувача.",
+  "Não foi possível cadastrar o personagem.": "Не вдалося зареєструвати персонажа.",
+  "Não foi possível salvar o time do personagem.": "Не вдалося зберегти команду персонажа.",
+  "Não foi possível salvar.": "Не вдалося зберегти.",
+  "Nenhum jogador novo para adicionar.": "Немає нових гравців для додавання.",
+  "Nenhum servidor com dono definido.": "Немає сервера з указаним власником.",
+  "Nenhum servidor está com a sincronização ativada.": "Жоден сервер не має ввімкненої синхронізації.",
+  "O fim precisa ser depois do início.": "Кінець має бути після початку.",
+  "O início da guerra está no futuro. Ajuste o registro.":
+    "Початок війни в майбутньому. Виправте запис.",
+  "O nome não pode ficar vazio.": "Ім'я не може бути порожнім.",
+  "O time escolhido não pertence a este servidor.": "Вибрана команда не належить цьому серверу.",
+  "Pagamento do jogador atualizado.": "Виплату гравця оновлено.",
+  "Papel inválido.": "Недійсна роль.",
+  "Percentual inválido.": "Недійсний відсоток.",
+  "Perfil atualizado.": "Профіль оновлено.",
+  "Personagem cadastrado manualmente.": "Персонажа зареєстровано вручну.",
+  "Personagem não encontrado.": "Персонажа не знайдено.",
+  "Postura inválida.": "Недійсне ставлення.",
+  "Precisa existir pelo menos um administrador ativo.": "Має існувати щонайменше один активний адміністратор.",
+  "Preferência inválida.": "Недійсна настройка.",
+  "Produção vai nos três espaços de vale; aqui entram só custos.":
+    "Виробництво йде в три комірки долини; тут лише витрати.",
+  "Registro de guerra removido.": "Запис війни видалено.",
+  "Seleção de presenças inválida.": "Недійсний вибір відвідувань.",
+  "Seleção inválida.": "Недійсний вибір.",
+  "Selecione ao menos um jogador.": "Виберіть щонайменше одного гравця.",
+  "Selecione dois clãs válidos.": "Виберіть два дійсні клани.",
+  "Sem permissão de edição neste servidor.": "Немає дозволу на редагування цього сервера.",
+  "Sem permissão para alterar este registro.": "Немає дозволу змінювати цей запис.",
+  "Sem permissão para criar times neste servidor.": "Немає дозволу створювати команди на цьому сервері.",
+  "Sem permissão para definir a postura dos clãs neste servidor.":
+    "Немає дозволу встановлювати ставлення кланів на цьому сервері.",
+  "Sem permissão para definir este servidor casa.": "Немає дозволу встановлювати цей домашній сервер.",
+  "Sem permissão para editar times neste servidor.": "Немає дозволу редагувати команди на цьому сервері.",
+  "Sem permissão para remover times neste servidor.": "Немає дозволу видаляти команди на цьому сервері.",
+  "Sem permissão para vincular clãs a times neste servidor.":
+    "Немає дозволу прив'язувати клани до команд на цьому сервері.",
+  "Sem permissão para vincular jogadores aos clãs neste servidor.":
+    "Немає дозволу прив'язувати гравців до кланів на цьому сервері.",
+  "Semana não encontrada.": "Тиждень не знайдено.",
+  "Senha redefinida. Sessões antigas foram encerradas.": "Пароль скинуто. Старі сесії завершено.",
+  "Servidor da guerra inválido ou sem acesso.": "Сервер війни недійсний або недоступний.",
+  "Servidor inválido ou sem permissão de edição.": "Сервер недійсний або немає дозволу на редагування.",
+  "Servidor inválido ou sem permissão para administrá-lo.":
+    "Сервер недійсний або немає дозволу ним керувати.",
+  "Servidor inválido ou sem permissão para distribuir o prêmio.":
+    "Сервер недійсний або немає дозволу розподіляти нагороду.",
+  "Servidor inválido ou sem permissão para marcar presenças.":
+    "Сервер недійсний або немає дозволу позначати відвідування.",
+  "Servidor inválido ou sem permissão para registrar encontros.":
+    "Сервер недійсний або немає дозволу реєструвати зустрічі.",
+  "Servidor inválido.": "Недійсний сервер.",
+  "Servidor não encontrado.": "Сервер не знайдено.",
+  "Time inválido.": "Недійсна команда.",
+  "Tipo de guerra inválido.": "Недійсний тип війни.",
+  "Usuário desativado.": "Користувача вимкнено.",
+  "Usuário deve ter de 3 a 32 caracteres: letras, números, ponto, hífen ou _.":
+    "Користувач має містити від 3 до 32 символів: літери, цифри, крапку, дефіс або _.",
+  "Usuário não encontrado.": "Користувача не знайдено.",
+  "Usuário reativado.": "Користувача знову активовано.",
+  "Vale inválido.": "Недійсна долина.",
+  "Você não pode alterar o seu próprio papel.": "Ви не можете змінити власну роль.",
+  "Você não pode desativar o seu próprio usuário.": "Ви не можете вимкнути власного користувача.",
+  "Acessos removidos. O usuário não verá nenhum servidor.":
+    "Доступи видалено. Користувач не бачитиме жодного сервера.",
+  "A seleção inclui um encontro que não é desta semana do servidor.":
+    "Вибір містить зустріч, що не належить до цього тижня сервера.",
+  "A seleção inclui um jogador que não é dos clãs aliados deste servidor.":
+    "Вибір містить гравця, що не належить до кланів-союзників цього сервера.",
+  "A seleção inclui um membro que não é dos clãs aliados deste servidor.":
+    "Вибір містить учасника, що не належить до кланів-союзників цього сервера.",
+  "Cada membro só pode receber um baú de cada raridade.":
+    "Кожен учасник може отримати лише одну скриню кожної рідкості.",
+  "Informe um horário válido (HH:MM) para o encontro.": "Вкажіть дійсний час (HH:MM) для зустрічі.",
+  "Informe uma data válida para o encontro.": "Вкажіть дійсну дату для зустрічі.",
+  "A senha precisa ter pelo menos 8 caracteres.": "Пароль має містити щонайменше 8 символів.",
+  "A senha é longa demais.": "Пароль задовгий.",
+  "Plano de {clan} salvo.": "План {clan} збережено.",
+  "{clan}: postura removida.": "{clan}: ставлення видалено.",
+  "{clan}: {stance}.": "{clan}: {stance}.",
+  "{player} não está em {clan}.": "{player} не в {clan}.",
+  "{player} saiu de {clan}.": "{player} вийшов з {clan}.",
+  "{player} já está em {clan}.": "{player} уже в {clan}.",
+  "{player} vinculado a {clan}.": "{player} прив'язано до {clan}.",
+  "{clan} agora está em {team}.": "{clan} тепер у {team}.",
+  "{clan} sem time.": "{clan} без команди.",
+  "Usuário {username} criado. Defina os servidores liberados abaixo.":
+    "Користувача {username} створено. Вкажіть відкриті сервери нижче.",
+  "Custo lançado: {name}.": "Витрату додано: {name}.",
+  "{vale} limpo.": "{vale} очищено.",
+  "{vale} salvo.": "{vale} збережено.",
+  "Lançamento removido: {name}.": "Операцію видалено: {name}.",
+  "Time {name} criado.": "Команду {name} створено.",
+  "Time {name} atualizado.": "Команду {name} оновлено.",
+  "Time {team} removido.": "Команду {team} видалено.",
+  "Servidor casa definido: {server}.": "Домашній сервер встановлено: {server}.",
+  "Encontro de {date} às {time} registrado.": "Зустріч {date} о {time} зареєстровано.",
+  "{source} agora é tratado como {target}: {count} personagem(ns) reapontado(s).":
+    "{source} тепер вважається {target}: перенаправлено персонажів: {count}.",
+  "Servidores liberados: {count}.": "Відкритих серверів: {count}.",
+  "Servidores com dono definido: {count}.": "Серверів із власником: {count}.",
+  "Jogadores adicionados ao elenco: {count}.": "Гравців додано до складу: {count}.",
+  "Aliados adicionados ao elenco: {count}.": "Союзників додано до складу: {count}.",
+  "Semana criada com {count} jogadores dos clãs aliados no elenco.":
+    "Тиждень створено з {count} гравцями кланів-союзників у складі.",
+  "Semana criada. Nenhum jogador aliado encontrado para o elenco.":
+    "Тиждень створено. Гравців-союзників для складу не знайдено.",
+  "Semana removida com produção, custos e elenco.": "Тиждень видалено разом із виробництвом, витратами та складом.",
+  "{label}: sincronização ativada.": "{label}: синхронізацію ввімкнено.",
+  "{label}: sincronização desativada.": "{label}: синхронізацію вимкнено.",
+  "Servidores com falha: {failed}. {detail}": "Сервери з помилкою: {failed}. {detail}",
+  "Informe o valor do {vale}.": "Вкажіть суму {vale}.",
+  "Coeficiente da faixa {tier} inválido.": "Недійсний коефіцієнт діапазону {tier}.",
+  "Poder mínimo da faixa {tier} inválido.": "Недійсна мінімальна сила діапазону {tier}.",
+  "Baú de {month} salvo: {chests} baú(s) para {members} membro(s).":
+    "Скрині {month} збережено: {chests} скринь для {members} учасників.",
+  "Servidor inválido ou sem permissão para gerenciar os recursos.":
+    "Сервер недійсний або немає дозволу керувати ресурсами.",
+  "Lançamento inválido.": "Недійсна операція.",
+  "Informe apenas valores positivos em darksteel e gold.":
+    "Вкажіть лише додатні значення в darksteel і gold.",
+  "Informe darksteel ou gold no lançamento.": "Вкажіть darksteel або gold в операції.",
+  "Valor acima do limite permitido.": "Сума перевищує дозволений ліміт.",
+  "Lançamento não encontrado neste mês.": "Операцію не знайдено цього місяця.",
+  "Lançamento adicionado em {month}: {darksteel} darksteel e {gold} gold.":
+    "Операцію додано в {month}: {darksteel} darksteel і {gold} gold.",
+  "Lançamento removido de {month}.": "Операцію видалено з {month}.",
+  "falha ao sincronizar.": "помилка синхронізації.",
+  "ranking vazio.": "порожній рейтинг.",
+  "{label}: {read} jogadores lidos, {created} novos, {updated} atualizados.":
+    "{label}: прочитано {read} гравців, нових {created}, оновлених {updated}.",
+  "Servidores sincronizados: {count} · novos: {created} · atualizados: {updated}.":
+    "Серверів синхронізовано: {count} · нових: {created} · оновлених: {updated}.",
+  "Selecione um jogador do ranking geral do jogo.": "Виберіть гравця із загального рейтингу гри.",
+  "Jogador não encontrado no ranking geral do jogo.": "Гравця не знайдено в загальному рейтингу гри.",
+  "Esse jogador é deste servidor: marque a presença dele na tabela acima.":
+    "Цей гравець із цього сервера: позначте його відвідування в таблиці вище.",
+  "Esse jogador já está no bloco custom.": "Цей гравець уже у власному блоці.",
+  "Não foi possível adicionar o membro.": "Не вдалося додати учасника.",
+  "Servidor inválido ou sem permissão para montar o bloco custom.":
+    "Сервер недійсний або немає дозволу формувати власний блок.",
+  "Sem permissão para mexer no bloco custom deste servidor.":
+    "Немає дозволу змінювати власний блок цього сервера.",
+  "Membro inválido ou sem permissão para removê-lo.": "Недійсний учасник або немає дозволу його видалити.",
+  "Membro removido do bloco custom junto com as presenças dele.":
+    "Учасника видалено з власного блоку разом з його відвідуваннями.",
+  "{name} entrou no bloco custom.": "{name} увійшов до власного блоку.",
+  "Presenças do bloco custom salvas: {marks} em {fights} encontro(s).":
+    "Відвідування власного блоку збережено: {marks} у {fights} зустрічах.",
+  "A seleção inclui um membro que não está no bloco custom deste servidor.":
+    "Вибір містить учасника, якого немає у власному блоці цього сервера.",
+  "Pagamento do jogador marcado como pago.": "Виплату гравця позначено як виплачену.",
+  "Pagamento do jogador marcado como pendente.": "Виплату гравця позначено як таку, що очікує.",
+  "Membro inválido.": "Недійсний учасник.",
+  "Membro não tem baú neste mês.": "Учасник не має скрині цього місяця.",
+  "Baús de {name} marcados como entregues.": "Скрині {name} позначено як видані.",
+  "Entrega dos baús de {name} desmarcada.": "Позначку видачі скринь {name} знято.",
+  "Escolha um membro de outro clã aliado.": "Виберіть учасника з іншого клану-союзника.",
+  "Esse membro não é convidado deste plano.": "Цей учасник не є гостем цього плану.",
+  "{name} entrou na CE de {clan} como convidado.": "{name} увійшов до CE {clan} як гість.",
+  "Convidado removido da CE de {clan}.": "Гостя видалено з CE {clan}.",
+};
+
+const tables: Record<Locale, Record<string, string>> = { pt: {}, en, es, ko, uk };
 
 export function translateMessage(locale: Locale, message: string, vars?: Vars): string {
   const template = locale === DEFAULT_LOCALE ? message : tables[locale]?.[message] ?? message;

@@ -634,6 +634,8 @@ const pt = {
   "castleRes.entriesBadge": "{count} lançamentos",
   "castleRes.empty": "Nenhum lançamento neste mês ainda.",
   "castleRes.footer": "Os totais somam todos os lançamentos do mês selecionado.",
+  "castleRes.edit": "Editar",
+  "castleRes.save": "Salvar",
   "castleRes.remove": "Remover",
   "castleRes.removeConfirm": "Remover este lançamento do mês?",
   "prize.legendary": "Lendário",

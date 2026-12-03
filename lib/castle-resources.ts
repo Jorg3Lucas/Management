@@ -92,6 +92,47 @@ export function addCastleResourceEntry(input: {
   return { ok: true };
 }
 
+/** Atualiza descrição e valores de um lançamento do mês. */
+export function updateCastleResourceEntry(input: {
+  serverId: number;
+  monthStart: string;
+  entryId: number;
+  label: string;
+  darksteel: number;
+  gold: number;
+}): CastleResourceResult {
+  const darksteel = Math.trunc(Number(input.darksteel));
+  const gold = Math.trunc(Number(input.gold));
+
+  if (!Number.isFinite(darksteel) || !Number.isFinite(gold) || darksteel < 0 || gold < 0) {
+    return { ok: false, error: "Informe apenas valores positivos em darksteel e gold." };
+  }
+  if (darksteel > CASTLE_RESOURCE_MAX || gold > CASTLE_RESOURCE_MAX) {
+    return { ok: false, error: "Valor acima do limite permitido." };
+  }
+  if (darksteel === 0 && gold === 0) {
+    return { ok: false, error: "Informe darksteel ou gold no lançamento." };
+  }
+
+  const row = queryOne<{ id: number }>(
+    "SELECT id FROM castle_resource_entries WHERE id = ? AND server_id = ? AND month_start = ?",
+    input.entryId,
+    input.serverId,
+    input.monthStart,
+  );
+  if (!row) return { ok: false, error: "Lançamento não encontrado neste mês." };
+
+  execute(
+    "UPDATE castle_resource_entries SET label = ?, darksteel = ?, gold = ? WHERE id = ?",
+    input.label,
+    darksteel,
+    gold,
+    input.entryId,
+  );
+
+  return { ok: true };
+}
+
 /** Remove um lançamento do mês; recusa se ele não pertence a esse servidor/mês. */
 export function removeCastleResourceEntry(input: {
   serverId: number;

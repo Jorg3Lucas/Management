@@ -181,6 +181,7 @@ const en: Record<string, string> = {
   "Lançamento não encontrado neste mês.": "Entry not found in this month.",
   "Lançamento adicionado em {month}: {darksteel} darksteel e {gold} gold.":
     "Entry added in {month}: {darksteel} darksteel and {gold} gold.",
+  "Lançamento atualizado em {month}.": "Entry updated in {month}.",
   "Lançamento removido de {month}.": "Entry removed from {month}.",
   "falha ao sincronizar.": "sync failed.",
   "ranking vazio.": "empty ranking.",
@@ -399,6 +400,7 @@ const es: Record<string, string> = {
   "Lançamento não encontrado neste mês.": "Movimiento no encontrado en este mes.",
   "Lançamento adicionado em {month}: {darksteel} darksteel e {gold} gold.":
     "Movimiento añadido en {month}: {darksteel} darksteel y {gold} gold.",
+  "Lançamento atualizado em {month}.": "Movimiento actualizado en {month}.",
   "Lançamento removido de {month}.": "Movimiento eliminado de {month}.",
   "falha ao sincronizar.": "fallo al sincronizar.",
   "ranking vazio.": "ranking vacío.",
@@ -618,6 +620,7 @@ const ko: Record<string, string> = {
   "Lançamento não encontrado neste mês.": "이번 달에서 내역을 찾을 수 없습니다.",
   "Lançamento adicionado em {month}: {darksteel} darksteel e {gold} gold.":
     "{month} 내역 추가됨: 다크스틸 {darksteel} · 골드 {gold}.",
+  "Lançamento atualizado em {month}.": "{month} 내역이 업데이트되었습니다.",
   "Lançamento removido de {month}.": "{month} 내역이 삭제되었습니다.",
   "falha ao sincronizar.": "동기화 실패.",
   "ranking vazio.": "랭킹이 비어 있음.",
@@ -835,6 +838,7 @@ const uk: Record<string, string> = {
   "Lançamento não encontrado neste mês.": "Операцію не знайдено цього місяця.",
   "Lançamento adicionado em {month}: {darksteel} darksteel e {gold} gold.":
     "Операцію додано в {month}: {darksteel} darksteel і {gold} gold.",
+  "Lançamento atualizado em {month}.": "Операцію оновлено в {month}.",
   "Lançamento removido de {month}.": "Операцію видалено з {month}.",
   "falha ao sincronizar.": "помилка синхронізації.",
   "ranking vazio.": "порожній рейтинг.",

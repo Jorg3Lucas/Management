@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { accessibleServers, canEditServer, requireUser } from "@/lib/auth";
-import { addCastleResourceAction, removeCastleResourceAction } from "./actions";
+import { addCastleResourceAction, removeCastleResourceAction, updateCastleResourceAction } from "./actions";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/ui";
 import { castleResourceEntries, castleResourceUpdatedAt, type CastleResourceEntry } from "@/lib/castle-resources";
@@ -50,7 +50,7 @@ export default async function CastleResourcesPage({ searchParams }: { searchPara
   const monthHref = (month: string) => `/castle-resources?server=${selected?.code ?? ""}&month=${month}`;
   const returnTo = monthHref(monthStart);
 
-  // Coluna de um recurso: cabeçalho com o total e a lista dos lançamentos que o movimentaram.
+  // Coluna de um recurso: total no topo e, abaixo, os lançamentos que o movimentaram.
   const resourceColumn = (
     tone: "res-ds" | "res-gold",
     title: string,
@@ -59,60 +59,97 @@ export default async function CastleResourcesPage({ searchParams }: { searchPara
     amountOf: (entry: CastleResourceEntry) => number,
   ) => (
     <section className={`card res-card ${tone}`}>
-      <div className="card-head">
-        <div>
-          <div className="card-title res-title">
-            <span className="res-dot" aria-hidden="true" />
-            {title}
+      <div className="card-head res-head">
+        <div className="res-head-main">
+          <span className="res-dot" aria-hidden="true" />
+          <div>
+            <div className="res-title">{title}</div>
+            <div className="card-sub">{t("castleRes.entriesBadge", { count: formatNumber(rows.length, locale) })}</div>
           </div>
-          <div className="card-sub">{t("castleRes.entriesBadge", { count: formatNumber(rows.length, locale) })}</div>
         </div>
         <div className="res-total">{formatNumber(total, locale)}</div>
       </div>
 
-      <div className="table-wrap">
-        <table className="data table-cards">
-          <thead>
-            <tr>
-              <th>{t("castleRes.colDate")}</th>
-              <th>{t("castleRes.colLabel")}</th>
-              <th className="num">{title}</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={4}>
-                  <span className="small muted">{t("castleRes.empty")}</span>
-                </td>
-              </tr>
-            ) : (
-              rows.map((entry) => (
-                <tr key={`${tone}-${entry.id}`}>
-                  <td className="mono" data-label={t("castleRes.colDate")}>
-                    {formatDate(entry.created_at, locale)}
-                  </td>
-                  <td data-label={t("castleRes.colLabel")}>
-                    {entry.label ? entry.label : <span className="small muted">{t("castleRes.noLabel")}</span>}
-                  </td>
-                  <td className="num mono res-amount" data-label={title}>
-                    {formatNumber(amountOf(entry), locale)}
-                  </td>
-                  <td className="cell-action">
-                    <form action={removeCastleResourceAction}>
-                      <input type="hidden" name="serverId" value={selected?.id ?? ""} />
-                      <input type="hidden" name="month" value={monthStart} />
-                      <input type="hidden" name="entryId" value={entry.id} />
-                      <input type="hidden" name="redirectTo" value={returnTo} />
-                      <ConfirmButton message={t("castleRes.removeConfirm")}>{t("castleRes.remove")}</ConfirmButton>
-                    </form>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+      <div className="res-list">
+        {rows.length === 0 ? (
+          <div className="empty res-empty">{t("castleRes.empty")}</div>
+        ) : (
+          rows.map((entry) => (
+            <details className="res-item" key={`${tone}-${entry.id}`}>
+              <summary className="res-item-summary" title={t("castleRes.edit")}>
+                <span className="res-item-info">
+                  <span className="res-item-label">
+                    {entry.label ? entry.label : <span className="muted">{t("castleRes.noLabel")}</span>}
+                  </span>
+                  <span className="res-item-date mono">{formatDate(entry.created_at, locale)}</span>
+                </span>
+                <span className="res-item-side">
+                  <span className="res-amount">{formatNumber(amountOf(entry), locale)}</span>
+                  <span className="res-item-hint">{t("castleRes.edit")}</span>
+                  <span className="res-chevron" aria-hidden="true">
+                    ▾
+                  </span>
+                </span>
+              </summary>
+
+              <div className="res-item-body">
+                <form action={updateCastleResourceAction} className="res-edit-form">
+                  <input type="hidden" name="serverId" value={selected?.id ?? ""} />
+                  <input type="hidden" name="month" value={monthStart} />
+                  <input type="hidden" name="entryId" value={entry.id} />
+                  <input type="hidden" name="redirectTo" value={returnTo} />
+
+                  <div className="field res-edit-label">
+                    <label htmlFor={`${tone}-label-${entry.id}`}>{t("castleRes.label")}</label>
+                    <input
+                      id={`${tone}-label-${entry.id}`}
+                      name="label"
+                      type="text"
+                      maxLength={80}
+                      defaultValue={entry.label}
+                      placeholder={t("castleRes.labelPlaceholder")}
+                    />
+                  </div>
+                  <div className="field res-field-ds">
+                    <label htmlFor={`${tone}-ds-${entry.id}`}>{t("castleRes.darksteel")}</label>
+                    <input
+                      id={`${tone}-ds-${entry.id}`}
+                      name="darksteel"
+                      type="text"
+                      inputMode="numeric"
+                      defaultValue={entry.darksteel || ""}
+                      placeholder="0"
+                    />
+                  </div>
+                  <div className="field res-field-gold">
+                    <label htmlFor={`${tone}-gold-${entry.id}`}>{t("castleRes.gold")}</label>
+                    <input
+                      id={`${tone}-gold-${entry.id}`}
+                      name="gold"
+                      type="text"
+                      inputMode="numeric"
+                      defaultValue={entry.gold || ""}
+                      placeholder="0"
+                    />
+                  </div>
+                  <div className="res-edit-actions">
+                    <button className="btn sm primary" type="submit">
+                      {t("castleRes.save")}
+                    </button>
+                  </div>
+                </form>
+
+                <form action={removeCastleResourceAction} className="res-remove-form">
+                  <input type="hidden" name="serverId" value={selected?.id ?? ""} />
+                  <input type="hidden" name="month" value={monthStart} />
+                  <input type="hidden" name="entryId" value={entry.id} />
+                  <input type="hidden" name="redirectTo" value={returnTo} />
+                  <ConfirmButton message={t("castleRes.removeConfirm")}>{t("castleRes.remove")}</ConfirmButton>
+                </form>
+              </div>
+            </details>
+          ))
+        )}
       </div>
     </section>
   );
@@ -126,7 +163,7 @@ export default async function CastleResourcesPage({ searchParams }: { searchPara
           <p className="page-sub">{t("castleRes.sub")}</p>
         </div>
         <div className="head-actions">
-          {managed.slice(0, 6).map((server) => (
+          {managed.map((server) => (
             <Link
               key={server.id}
               className={`btn sm${selected?.id === server.id ? " primary" : " ghost"}`}
@@ -144,25 +181,30 @@ export default async function CastleResourcesPage({ searchParams }: { searchPara
 
       {selected ? (
         <>
-          <div className="row" style={{ marginBottom: 12, flexWrap: "wrap" }}>
-            <Link className="btn sm ghost" href={monthHref(shiftMonth(monthStart, -1))} aria-label={t("castle.prevMonth")}>
-              ←
-            </Link>
-            <span className="badge gold">{castleMonthTitle(monthStart, locale)}</span>
-            {monthStart === currentMonth ? <span className="badge">{t("castle.thisMonth")}</span> : null}
-            <Link className="btn sm ghost" href={monthHref(shiftMonth(monthStart, 1))} aria-label={t("castle.nextMonth")}>
-              →
-            </Link>
-            {monthStart !== currentMonth ? (
-              <Link className="btn sm" href={monthHref(currentMonth)}>
-                {t("castle.goCurrent")}
+          <div className="res-toolbar">
+            <div className="res-toolbar-group">
+              <Link className="btn sm ghost" href={monthHref(shiftMonth(monthStart, -1))} aria-label={t("castle.prevMonth")}>
+                ←
               </Link>
-            ) : null}
-            {updatedAt ? (
-              <span className="small muted">{t("castle.savedAt", { date: formatDateTime(updatedAt, locale) })}</span>
-            ) : (
-              <span className="small muted">{t("castle.notDistributed")}</span>
-            )}
+              <span className="badge gold">{castleMonthTitle(monthStart, locale)}</span>
+              <Link className="btn sm ghost" href={monthHref(shiftMonth(monthStart, 1))} aria-label={t("castle.nextMonth")}>
+                →
+              </Link>
+              {monthStart === currentMonth ? <span className="badge">{t("castle.thisMonth")}</span> : null}
+              {monthStart !== currentMonth ? (
+                <Link className="btn sm" href={monthHref(currentMonth)}>
+                  {t("castle.goCurrent")}
+                </Link>
+              ) : null}
+            </div>
+            <div className="res-toolbar-group">
+              <span className="badge">{t("castleRes.entriesBadge", { count: formatNumber(entries.length, locale) })}</span>
+              {updatedAt ? (
+                <span className="small muted">{t("castle.savedAt", { date: formatDateTime(updatedAt, locale) })}</span>
+              ) : (
+                <span className="small muted">{t("castle.notDistributed")}</span>
+              )}
+            </div>
           </div>
 
           <section className="card">
@@ -173,12 +215,12 @@ export default async function CastleResourcesPage({ searchParams }: { searchPara
               </div>
             </div>
             <div className="card-body">
-              <form action={addCastleResourceAction} className="row" style={{ gap: 10, flexWrap: "wrap" }}>
+              <form action={addCastleResourceAction} className="res-form">
                 <input type="hidden" name="serverId" value={selected.id} />
                 <input type="hidden" name="month" value={monthStart} />
                 <input type="hidden" name="redirectTo" value={returnTo} />
 
-                <div className="field" style={{ flex: "1 1 260px" }}>
+                <div className="field res-form-label">
                   <label htmlFor="label">{t("castleRes.label")}</label>
                   <input
                     id="label"
@@ -188,15 +230,15 @@ export default async function CastleResourcesPage({ searchParams }: { searchPara
                     placeholder={t("castleRes.labelPlaceholder")}
                   />
                 </div>
-                <div className="field" style={{ flex: "0 1 170px" }}>
+                <div className="field res-field-ds">
                   <label htmlFor="darksteel">{t("castleRes.darksteel")}</label>
                   <input id="darksteel" name="darksteel" type="text" inputMode="numeric" placeholder="0" />
                 </div>
-                <div className="field" style={{ flex: "0 1 170px" }}>
+                <div className="field res-field-gold">
                   <label htmlFor="gold">{t("castleRes.gold")}</label>
                   <input id="gold" name="gold" type="text" inputMode="numeric" placeholder="0" />
                 </div>
-                <button className="btn primary" type="submit" style={{ alignSelf: "flex-end" }}>
+                <button className="btn primary res-form-submit" type="submit">
                   {t("castleRes.add")}
                 </button>
               </form>

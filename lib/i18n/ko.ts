@@ -614,6 +614,8 @@ const ko: Record<MessageKey, string> = {
   "castleRes.entriesBadge": "내역 {count}건",
   "castleRes.empty": "이번 달 내역이 없습니다.",
   "castleRes.footer": "합계는 선택한 달의 모든 내역을 더한 값입니다.",
+  "castleRes.edit": "수정",
+  "castleRes.save": "저장",
   "castleRes.remove": "삭제",
   "castleRes.removeConfirm": "이번 달에서 이 내역을 삭제할까요?",
   "prize.legendary": "전설",

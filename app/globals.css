@@ -3662,10 +3662,23 @@ table.data tfoot td.num {
   border-color: var(--gold-metal-line);
 }
 
-.res-title {
+.res-head {
+  padding: 15px 18px;
+}
+
+.res-head-main {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 11px;
+  min-width: 0;
+}
+
+.res-title {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--res-accent);
 }
 
 .res-dot {
@@ -3704,6 +3717,203 @@ table.data tfoot td.num {
 
 .res-card.res-gold .res-amount {
   color: var(--gold-metal);
+}
+
+/* Cabeçalho do mês: navegação à esquerda, contexto à direita. */
+.res-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(100deg, rgba(124, 108, 245, 0.07), transparent 60%),
+    var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+
+.res-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Formulário de lançamento: descrição larga e cada recurso na sua cor. */
+.res-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.6fr) minmax(0, 0.6fr) auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.res-field-ds > label {
+  color: var(--violet);
+}
+
+.res-field-gold > label {
+  color: var(--gold-metal);
+}
+
+.res-field-ds input:focus {
+  border-color: rgba(192, 132, 252, 0.6);
+  box-shadow: 0 0 0 3px rgba(192, 132, 252, 0.12);
+}
+
+.res-field-gold input:focus {
+  border-color: rgba(245, 196, 83, 0.55);
+  box-shadow: 0 0 0 3px rgba(245, 196, 83, 0.12);
+}
+
+@media (max-width: 900px) {
+  .res-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .res-form-label,
+  .res-form-submit {
+    grid-column: 1 / -1;
+  }
+
+  .res-form-submit {
+    justify-self: start;
+  }
+}
+
+/* Lista de lançamentos: cada linha abre o editor inline. */
+.res-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.res-item + .res-item {
+  border-top: 1px solid var(--border-soft);
+}
+
+.res-item-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 18px;
+  cursor: pointer;
+  list-style: none;
+  transition: background 0.14s ease;
+}
+
+.res-item-summary::-webkit-details-marker {
+  display: none;
+}
+
+.res-item-summary:hover {
+  background: rgba(255, 255, 255, 0.022);
+}
+
+.res-item-summary:focus-visible {
+  outline: 2px solid var(--res-accent);
+  outline-offset: -2px;
+}
+
+.res-card.res-ds .res-item[open] > .res-item-summary {
+  background: rgba(192, 132, 252, 0.06);
+}
+
+.res-card.res-gold .res-item[open] > .res-item-summary {
+  background: rgba(245, 196, 83, 0.06);
+}
+
+.res-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.res-item-label {
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.res-item-date {
+  font-size: 11px;
+  color: var(--muted-2);
+}
+
+.res-item-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.res-item-hint {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted-2);
+}
+
+@media (max-width: 560px) {
+  .res-item-hint {
+    display: none;
+  }
+}
+
+.res-chevron {
+  font-size: 10px;
+  line-height: 1;
+  color: var(--muted-2);
+  transition: transform 0.16s ease;
+}
+
+.res-item[open] .res-chevron {
+  transform: rotate(180deg);
+  color: var(--res-accent);
+}
+
+.res-item[open] .res-item-hint {
+  visibility: hidden;
+}
+
+.res-item-body {
+  padding: 12px 18px 16px;
+  border-top: 1px dashed var(--border-soft);
+  background: rgba(5, 7, 14, 0.35);
+}
+
+.res-edit-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+}
+
+.res-edit-label {
+  grid-column: 1 / -1;
+}
+
+.res-edit-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  justify-content: space-between;
+}
+
+.res-remove-form {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
+.res-empty {
+  padding: 26px 18px;
 }
 
 .res-foot {

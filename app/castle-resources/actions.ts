@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { addCastleResourceEntry, removeCastleResourceEntry } from "@/lib/castle-resources";
+import { addCastleResourceEntry, removeCastleResourceEntry, updateCastleResourceEntry } from "@/lib/castle-resources";
 import { canEditServer, requireUser } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { getT } from "@/lib/i18n";
@@ -67,6 +67,43 @@ export async function addCastleResourceAction(formData: FormData): Promise<void>
       }),
     ),
   );
+}
+
+/** Atualiza descrição e valores de um lançamento do livro do mês. */
+export async function updateCastleResourceAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const serverId = Number(formData.get("serverId"));
+  const redirectTo = safePath(formData.get("redirectTo"), PAGE);
+  const monthStart = castleMonthStart(String(formData.get("month") ?? ""));
+  const entryId = Number(formData.get("entryId"));
+  const server = getServerById(serverId);
+
+  if (!server || !canEditServer(user, serverId)) {
+    redirect(back(redirectTo, "error", "Servidor inválido ou sem permissão para gerenciar os recursos."));
+  }
+  if (!Number.isInteger(entryId) || entryId <= 0) {
+    redirect(back(redirectTo, "error", "Lançamento inválido."));
+  }
+
+  const label = String(formData.get("label") ?? "").trim().slice(0, 80);
+  const darksteel = amountOf(formData.get("darksteel"));
+  const gold = amountOf(formData.get("gold"));
+
+  const result = updateCastleResourceEntry({ serverId, monthStart, entryId, label, darksteel, gold });
+  if (!result.ok) redirect(back(redirectTo, "error", result.error));
+
+  logAudit({
+    user,
+    action: "castle.resources.update",
+    entity: "server",
+    entityId: serverId,
+    serverId,
+    detail: `Recursos de ${castleMonthTitle(monthStart)} · lançamento #${entryId} atualizado para ${darksteel} darksteel e ${gold} gold${label ? ` (${label})` : ""}`,
+  });
+
+  revalidatePath(PAGE);
+  const { m } = await getT();
+  redirect(back(redirectTo, "ok", m("Lançamento atualizado em {month}.", { month: castleMonthTitle(monthStart) })));
 }
 
 /** Remove um lançamento do livro do mês. */

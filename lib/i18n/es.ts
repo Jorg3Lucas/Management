@@ -614,6 +614,8 @@ const es: Record<MessageKey, string> = {
   "castleRes.entriesBadge": "{count} movimientos",
   "castleRes.empty": "Todavía no hay movimientos este mes.",
   "castleRes.footer": "Los totales suman todos los movimientos del mes seleccionado.",
+  "castleRes.edit": "Editar",
+  "castleRes.save": "Guardar",
   "castleRes.remove": "Eliminar",
   "castleRes.removeConfirm": "¿Eliminar este movimiento del mes?",
   "prize.legendary": "Legendario",

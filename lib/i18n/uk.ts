@@ -636,6 +636,8 @@ const uk: Record<MessageKey, string> = {
   "castleRes.entriesBadge": "{count} операцій",
   "castleRes.empty": "Цього місяця ще немає операцій.",
   "castleRes.footer": "Підсумки сумують усі операції вибраного місяця.",
+  "castleRes.edit": "Редагувати",
+  "castleRes.save": "Зберегти",
   "castleRes.remove": "Видалити",
   "castleRes.removeConfirm": "Видалити цю операцію місяця?",
   "prize.legendary": "Легендарна",

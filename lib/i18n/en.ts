@@ -614,6 +614,8 @@ const en: Record<MessageKey, string> = {
   "castleRes.entriesBadge": "{count} entries",
   "castleRes.empty": "No entry this month yet.",
   "castleRes.footer": "The totals sum every entry of the selected month.",
+  "castleRes.edit": "Edit",
+  "castleRes.save": "Save",
   "castleRes.remove": "Remove",
   "castleRes.removeConfirm": "Remove this entry from the month?",
   "prize.legendary": "Legendary",

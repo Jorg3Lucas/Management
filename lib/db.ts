@@ -643,6 +643,8 @@ function migrate(db: DatabaseSync) {
   ensureColumn(db, "characters", "gone_at", "TEXT");
   ensureColumn(db, "user_servers", "role", "TEXT NOT NULL DEFAULT 'editor'");
   ensureColumn(db, "salary_entries", "slot", "INTEGER");
+  // Custo pago pelo vale (desconta) ou pelo castelo (pago por hora, não desconta).
+  ensureColumn(db, "salary_entries", "source", "TEXT NOT NULL DEFAULT 'vale'");
   ensureColumn(db, "salary_members", "preference", "TEXT NOT NULL DEFAULT 'darksteel'");
   ensureColumn(db, "salary_members", "stone_split", "TEXT NOT NULL DEFAULT 'half'");
   ensureColumn(db, "salary_members", "attended_heist", "INTEGER NOT NULL DEFAULT 0");

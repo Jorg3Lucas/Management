@@ -40,6 +40,21 @@ export const SALARY_VALES = [
 /** Teto de salário por membro na semana; o excedente é redistribuído aos demais. */
 export const SALARY_MEMBER_CAP = 20_000_000;
 
+/**
+ * De onde sai o custo da semana: do vale (desconta da produção) ou do castelo
+ * (pago por hora e não desconta do vale).
+ */
+export const SALARY_COST_SOURCES = [
+  { value: "vale", label: "Vale" },
+  { value: "castle", label: "Castelo" },
+] as const;
+
+export type SalaryCostSource = (typeof SALARY_COST_SOURCES)[number]["value"];
+
+export function isSalaryCostSource(value: string): value is SalaryCostSource {
+  return SALARY_COST_SOURCES.some((entry) => entry.value === value);
+}
+
 /** Atividades que contam presença; cada uma paga 1/3 da faixa. */
 export const SALARY_ACTIVITIES = [
   { field: "heist", label: "Heist" },
@@ -145,6 +160,7 @@ export type SalaryEntryRow = {
   slot: number | null;
   name: string;
   amount: number;
+  source: SalaryCostSource;
   note: string | null;
   created_at: string;
 };
@@ -185,7 +201,10 @@ export type SalaryTierSummary = {
 
 export type SalarySummary = {
   production: number;
+  /** Custos marcados como vale: são os que descontam da produção. */
   fixedCosts: number;
+  /** Custos marcados como castelo: pagos por hora, não descontam do vale. */
+  castleCosts: number;
   pool: number;
   totalWeight: number;
   base: number;
@@ -247,7 +266,7 @@ export function listSalaryPeriods(serverId: number, limit = 24): SalaryPeriodSum
             (SELECT COALESCE(SUM(e.amount), 0) FROM salary_entries e
               WHERE e.period_id = p.id AND e.kind = 'production') AS production,
             (SELECT COALESCE(SUM(e.amount), 0) FROM salary_entries e
-              WHERE e.period_id = p.id AND e.kind = 'fixed') AS fixed_costs,
+              WHERE e.period_id = p.id AND e.kind = 'fixed' AND e.source = 'vale') AS fixed_costs,
             (SELECT COUNT(*) FROM salary_members m
               JOIN characters c ON c.id = m.character_id AND c.server_id = p.server_id AND c.gone_at IS NULL
               JOIN clan_relations r ON r.server_id = c.server_id AND r.clan_id = c.clan_id AND r.stance = 'ally'
@@ -338,17 +357,19 @@ export function addSalaryEntry(input: {
   kind: "production" | "fixed";
   name: string;
   amount: number;
+  source?: SalaryCostSource;
   note?: string | null;
   slot?: number | null;
 }): number {
   const result = execute(
-    `INSERT INTO salary_entries (period_id, kind, slot, name, amount, note, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO salary_entries (period_id, kind, slot, name, amount, source, note, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     input.periodId,
     input.kind,
     input.slot ?? null,
     input.name,
     input.amount,
+    input.source ?? "vale",
     input.note ?? null,
     new Date().toISOString(),
   );
@@ -741,9 +762,17 @@ export function salarySummary(periodId: number, tiers: SalaryTierSetting[]): Sal
       periodId,
     )?.total ?? 0;
 
+  // Só o custo pago pelo vale desconta da produção; o do castelo é pago por hora
+  // e fica fora da conta do salário.
   const fixedCosts =
     queryOne<{ total: number }>(
-      "SELECT COALESCE(SUM(amount), 0) AS total FROM salary_entries WHERE period_id = ? AND kind = 'fixed'",
+      "SELECT COALESCE(SUM(amount), 0) AS total FROM salary_entries WHERE period_id = ? AND kind = 'fixed' AND source = 'vale'",
+      periodId,
+    )?.total ?? 0;
+
+  const castleCosts =
+    queryOne<{ total: number }>(
+      "SELECT COALESCE(SUM(amount), 0) AS total FROM salary_entries WHERE period_id = ? AND kind = 'fixed' AND source = 'castle'",
       periodId,
     )?.total ?? 0;
 
@@ -862,6 +891,7 @@ export function salarySummary(periodId: number, tiers: SalaryTierSetting[]): Sal
   return {
     production,
     fixedCosts,
+    castleCosts,
     pool,
     totalWeight,
     base,

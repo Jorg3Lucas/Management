@@ -15,6 +15,7 @@ import {
   deleteSalaryPeriod,
   getSalaryEntry,
   getSalaryPeriod,
+  isSalaryCostSource,
   isSalaryPreference,
   isSalaryTier,
   isStoneSplit,
@@ -179,7 +180,13 @@ export async function addSalaryEntryAction(formData: FormData): Promise<void> {
   if (!name) redirect(back(periodPath(period), "error", "Informe o nome do lançamento."));
   if (amount === null) redirect(back(periodPath(period), "error", "Informe um valor válido."));
 
-  const entryId = addSalaryEntry({ periodId: period.id, kind, name, amount });
+  // Custo do vale desconta da produção; custo do castelo é pago por hora e não desconta.
+  const sourceRaw = String(formData.get("source") ?? "vale");
+  if (!isSalaryCostSource(sourceRaw)) {
+    redirect(back(periodPath(period), "error", "Origem do custo inválida."));
+  }
+
+  const entryId = addSalaryEntry({ periodId: period.id, kind, name, amount, source: sourceRaw });
 
   logAudit({
     user,
@@ -187,7 +194,7 @@ export async function addSalaryEntryAction(formData: FormData): Promise<void> {
     entity: "salary_entry",
     entityId: entryId,
     serverId: period.server_id,
-    detail: `Custo fixo: ${name} ${amount}`,
+    detail: `Custo fixo (${sourceRaw === "castle" ? "castelo" : "vale"}): ${name} ${amount}`,
   });
 
   revalidatePath("/salaries");

@@ -431,7 +431,16 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
                       <div className="card-title">{t("salary.costsTitle")}</div>
                       <div className="card-sub">{t("salary.costsSub")}</div>
                     </div>
-                    <span className="badge">{formatNumber(summary.fixedCosts, locale)}</span>
+                    <div className="row">
+                      <span className="badge gold">
+                        {t("salary.costsFromVale", { amount: formatNumber(summary.fixedCosts, locale) })}
+                      </span>
+                      {summary.castleCosts > 0 ? (
+                        <span className="badge">
+                          {t("salary.costsFromCastle", { amount: formatNumber(summary.castleCosts, locale) })}
+                        </span>
+                      ) : null}
+                    </div>
                   </div>
                   <div className="card-body">
                     <form action={addSalaryEntryAction} className="filters" style={{ marginBottom: 12 }}>
@@ -460,6 +469,13 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
                           placeholder={t("salary.valuePlaceholder")}
                         />
                       </div>
+                      <div className="field" style={{ flex: "0 1 130px" }}>
+                        <label htmlFor="fixed-source">{t("salary.costSource")}</label>
+                        <select id="fixed-source" name="source" defaultValue="vale">
+                          <option value="vale">{t("salary.costSourceVale")}</option>
+                          <option value="castle">{t("salary.costSourceCastle")}</option>
+                        </select>
+                      </div>
                       <button className="btn" type="submit">
                         {t("salary.post")}
                       </button>
@@ -472,7 +488,14 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
                           <div key={entry.id} className="list-row" style={{ padding: "9px 0" }}>
                             <div>
                               <div style={{ fontWeight: 600 }}>{entry.name}</div>
-                              <div className="small muted mono">{formatNumber(entry.amount, locale)}</div>
+                              <div className="small muted mono">
+                                {formatNumber(entry.amount, locale)}
+                                <span className={`badge${entry.source === "vale" ? " gold" : ""}`} style={{ marginLeft: 8 }}>
+                                  {entry.source === "vale"
+                                    ? t("salary.costSourceVale")
+                                    : t("salary.costSourceCastle")}
+                                </span>
+                              </div>
                             </div>
                             <form action={deleteSalaryEntryAction} className="inline-form">
                               <input type="hidden" name="entryId" value={entry.id} />
@@ -484,9 +507,15 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
                           </div>
                         ))}
                         <div className="list-row" style={{ padding: "9px 0", fontWeight: 650 }}>
-                          <span>{t("common.total")}</span>
+                          <span>{t("salary.totalFromVale")}</span>
                           <span className="mono">{formatNumber(summary.fixedCosts, locale)}</span>
                         </div>
+                        {summary.castleCosts > 0 ? (
+                          <div className="list-row" style={{ padding: "9px 0", fontWeight: 650 }}>
+                            <span>{t("salary.totalFromCastle")}</span>
+                            <span className="mono">{formatNumber(summary.castleCosts, locale)}</span>
+                          </div>
+                        ) : null}
                       </div>
                     )}
                   </div>

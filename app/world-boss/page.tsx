@@ -159,6 +159,13 @@ export default async function WorldBossPage({ searchParams }: { searchParams: Pr
                 {t("week.goCurrent")}
               </Link>
             ) : null}
+            <form className="filters" action="/world-boss" method="get" style={{ margin: 0 }}>
+              <input type="hidden" name="server" value={selected.code} />
+              <input type="date" name="week" defaultValue={weekStart} aria-label={t("week.openAria")} />
+              <button className="btn sm" type="submit">
+                {t("week.open")}
+              </button>
+            </form>
           </div>
 
           <div className="grid cols-4" style={{ marginBottom: 16 }}>

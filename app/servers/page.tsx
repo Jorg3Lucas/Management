@@ -72,7 +72,9 @@ export default async function ServersPage({
                     <tr key={server.id}>
                       <td>
                         <div className="row" style={{ gap: 7 }}>
-                          <span style={{ fontWeight: 650 }}>{server.label}</span>
+                          <Link href={`/servers/${server.id}`} style={{ fontWeight: 650 }}>
+                            {server.label}
+                          </Link>
                           <span className="small muted">{server.code}</span>
                         </div>
                         {server.last_sync_message ? (
@@ -112,7 +114,7 @@ export default async function ServersPage({
                               {t("servers.syncNow")}
                             </button>
                           </form>
-                          <Link className="btn sm ghost" href={`/players?server=${server.code}`}>
+                          <Link className="btn sm ghost" href={`/servers/${server.id}`}>
                             {t("servers.view")}
                           </Link>
                         </div>

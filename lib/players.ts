@@ -352,6 +352,36 @@ export function listPlayerJourneys(
   return { rows, total, page, pageSize, pages: Math.max(1, Math.ceil(total / pageSize)) };
 }
 
+/**
+ * Transferências registradas de um servidor para outro dentro da janela
+ * (padrão: 30 dias), da mais recente para a mais antiga.
+ */
+export function movesFromServer(serverId: number, days = 30): ServerMoveView[] {
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+  return queryAll<ServerMoveView>(
+    `${MOVE_SELECT}
+     WHERE m.from_server_id = ? AND m.status <> 'pending' AND m.detected_at >= ?
+     ORDER BY m.detected_at DESC, m.id DESC`,
+    serverId,
+    since,
+  );
+}
+
+/**
+ * Transferências de outros servidores para este dentro da janela
+ * (padrão: 30 dias), da mais recente para a mais antiga.
+ */
+export function movesToServer(serverId: number, days = 30): ServerMoveView[] {
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
+  return queryAll<ServerMoveView>(
+    `${MOVE_SELECT}
+     WHERE m.to_server_id = ? AND m.status <> 'pending' AND m.detected_at >= ?
+     ORDER BY m.detected_at DESC, m.id DESC`,
+    serverId,
+    since,
+  );
+}
+
 export function movesForPlayer(playerId: number, limit = 10): ServerMoveView[] {
   return queryAll<ServerMoveView>(
     `${MOVE_SELECT} WHERE m.player_id = ? ORDER BY m.detected_at DESC LIMIT ?`,

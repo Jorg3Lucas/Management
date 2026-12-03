@@ -4,7 +4,7 @@ import { accessibleServers, canEditServer, requireUser } from "@/lib/auth";
 import { addCastleResourceAction, removeCastleResourceAction } from "./actions";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash } from "@/components/ui";
-import { castleResourceEntries, castleResourceUpdatedAt } from "@/lib/castle-resources";
+import { castleResourceEntries, castleResourceUpdatedAt, type CastleResourceEntry } from "@/lib/castle-resources";
 import { castleMonthStart, castleMonthTitle, shiftMonth } from "@/lib/castle-prizes";
 import { formatNumber } from "@/lib/format";
 import { getT } from "@/lib/i18n";
@@ -42,8 +42,80 @@ export default async function CastleResourcesPage({ searchParams }: { searchPara
   const totalGold = entries.reduce((total, entry) => total + entry.gold, 0);
   const updatedAt = selected ? castleResourceUpdatedAt(selected.id, monthStart) : null;
 
+  // Cada recurso tem sua própria coluna, então só entram nela os lançamentos
+  // que realmente movimentaram aquele recurso.
+  const darksteelEntries = entries.filter((entry) => entry.darksteel > 0);
+  const goldEntries = entries.filter((entry) => entry.gold > 0);
+
   const monthHref = (month: string) => `/castle-resources?server=${selected?.code ?? ""}&month=${month}`;
   const returnTo = monthHref(monthStart);
+
+  // Coluna de um recurso: cabeçalho com o total e a lista dos lançamentos que o movimentaram.
+  const resourceColumn = (
+    tone: "res-ds" | "res-gold",
+    title: string,
+    total: number,
+    rows: CastleResourceEntry[],
+    amountOf: (entry: CastleResourceEntry) => number,
+  ) => (
+    <section className={`card res-card ${tone}`}>
+      <div className="card-head">
+        <div>
+          <div className="card-title res-title">
+            <span className="res-dot" aria-hidden="true" />
+            {title}
+          </div>
+          <div className="card-sub">{t("castleRes.entriesBadge", { count: formatNumber(rows.length, locale) })}</div>
+        </div>
+        <div className="res-total">{formatNumber(total, locale)}</div>
+      </div>
+
+      <div className="table-wrap">
+        <table className="data table-cards">
+          <thead>
+            <tr>
+              <th>{t("castleRes.colDate")}</th>
+              <th>{t("castleRes.colLabel")}</th>
+              <th className="num">{title}</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.length === 0 ? (
+              <tr>
+                <td colSpan={4}>
+                  <span className="small muted">{t("castleRes.empty")}</span>
+                </td>
+              </tr>
+            ) : (
+              rows.map((entry) => (
+                <tr key={`${tone}-${entry.id}`}>
+                  <td className="mono" data-label={t("castleRes.colDate")}>
+                    {formatDate(entry.created_at, locale)}
+                  </td>
+                  <td data-label={t("castleRes.colLabel")}>
+                    {entry.label ? entry.label : <span className="small muted">{t("castleRes.noLabel")}</span>}
+                  </td>
+                  <td className="num mono res-amount" data-label={title}>
+                    {formatNumber(amountOf(entry), locale)}
+                  </td>
+                  <td className="cell-action">
+                    <form action={removeCastleResourceAction}>
+                      <input type="hidden" name="serverId" value={selected?.id ?? ""} />
+                      <input type="hidden" name="month" value={monthStart} />
+                      <input type="hidden" name="entryId" value={entry.id} />
+                      <input type="hidden" name="redirectTo" value={returnTo} />
+                      <ConfirmButton message={t("castleRes.removeConfirm")}>{t("castleRes.remove")}</ConfirmButton>
+                    </form>
+                  </td>
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
 
   return (
     <>
@@ -93,14 +165,6 @@ export default async function CastleResourcesPage({ searchParams }: { searchPara
             )}
           </div>
 
-          <div className="row" style={{ marginBottom: 12, flexWrap: "wrap" }}>
-            <span className="badge gold">
-              {t("castleRes.darksteelTotal", { value: formatNumber(totalDarksteel, locale) })}
-            </span>
-            <span className="badge gold">{t("castleRes.goldTotal", { value: formatNumber(totalGold, locale) })}</span>
-            <span className="badge">{t("castleRes.entriesBadge", { count: formatNumber(entries.length, locale) })}</span>
-          </div>
-
           <section className="card">
             <div className="card-head">
               <div>
@@ -139,77 +203,14 @@ export default async function CastleResourcesPage({ searchParams }: { searchPara
             </div>
           </section>
 
-          <section className="card">
-            <div className="card-head">
-              <div>
-                <div className="card-title">{t("castleRes.listTitle")}</div>
-                <div className="card-sub">{t("castleRes.listSub")}</div>
-              </div>
-            </div>
+          <div className="res-grid">
+            {resourceColumn("res-ds", t("castleRes.darksteel"), totalDarksteel, darksteelEntries, (entry) => entry.darksteel)}
+            {resourceColumn("res-gold", t("castleRes.gold"), totalGold, goldEntries, (entry) => entry.gold)}
+          </div>
 
-            <div className="table-wrap">
-              <table className="data">
-                <thead>
-                  <tr>
-                    <th>{t("castleRes.colDate")}</th>
-                    <th>{t("castleRes.colLabel")}</th>
-                    <th className="num">{t("castleRes.darksteel")}</th>
-                    <th className="num">{t("castleRes.gold")}</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {entries.length === 0 ? (
-                    <tr>
-                      <td colSpan={5}>
-                        <span className="small muted">{t("castleRes.empty")}</span>
-                      </td>
-                    </tr>
-                  ) : (
-                    entries.map((entry) => (
-                      <tr key={entry.id}>
-                        <td className="mono" data-label={t("castleRes.colDate")}>
-                          {formatDate(entry.created_at, locale)}
-                        </td>
-                        <td data-label={t("castleRes.colLabel")}>
-                          {entry.label ? entry.label : <span className="small muted">{t("castleRes.noLabel")}</span>}
-                        </td>
-                        <td className="num mono" data-label={t("castleRes.darksteel")}>
-                          {formatNumber(entry.darksteel, locale)}
-                        </td>
-                        <td className="num mono" data-label={t("castleRes.gold")}>
-                          {formatNumber(entry.gold, locale)}
-                        </td>
-                        <td className="cell-action">
-                          <form action={removeCastleResourceAction}>
-                            <input type="hidden" name="serverId" value={selected.id} />
-                            <input type="hidden" name="month" value={monthStart} />
-                            <input type="hidden" name="entryId" value={entry.id} />
-                            <input type="hidden" name="redirectTo" value={returnTo} />
-                            <ConfirmButton message={t("castleRes.removeConfirm")}>{t("castleRes.remove")}</ConfirmButton>
-                          </form>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-                {entries.length > 0 ? (
-                  <tfoot>
-                    <tr>
-                      <td colSpan={2}>{t("common.total")}</td>
-                      <td className="num mono">{formatNumber(totalDarksteel, locale)}</td>
-                      <td className="num mono">{formatNumber(totalGold, locale)}</td>
-                      <td />
-                    </tr>
-                  </tfoot>
-                ) : null}
-              </table>
-            </div>
-
-            <div className="panel-body">
-              <span className="small muted">{t("castleRes.footer")}</span>
-            </div>
-          </section>
+          <div className="res-foot">
+            <span className="small muted">{t("castleRes.footer")}</span>
+          </div>
         </>
       ) : null}
     </>

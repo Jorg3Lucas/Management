@@ -148,9 +148,12 @@ export default async function TeamsPage({
                 <div className="list">
                   {clan.members.map((member) => (
                     <div key={member.character_id} className="list-row">
-                      <Link className="player-name" href={`/players/${member.character_id}`}>
-                        {member.character_name}
-                      </Link>
+                      <div className="row" style={{ gap: 8, minWidth: 0 }}>
+                        <Link className="player-name" href={`/players/${member.character_id}`}>
+                          {member.character_name}
+                        </Link>
+                        <span className="small muted">{member.class_name ?? "—"}</span>
+                      </div>
                       <span className="small mono">{formatPower(member.power_score, locale)}</span>
                     </div>
                   ))}

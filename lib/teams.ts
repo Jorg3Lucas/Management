@@ -244,6 +244,7 @@ export type AllianceMemberRow = {
   clan_name: string;
   character_id: number;
   character_name: string;
+  class_name: string | null;
   power_score: number;
 };
 
@@ -258,6 +259,7 @@ export function allianceRoster(serverId: number): AllianceMemberRow[] {
             c.name AS clan_name,
             ch.id AS character_id,
             ch.name AS character_name,
+            ch.class_name AS class_name,
             ch.peak_power AS power_score
      FROM characters ch
      JOIN clans c ON c.id = ch.clan_id

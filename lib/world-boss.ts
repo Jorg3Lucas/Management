@@ -12,12 +12,22 @@ import { execute, queryAll, queryOne, transaction } from "./db";
  * ficam prontas sem precisar cadastrar encontro por encontro.
  */
 export const WORLD_BOSS_SLOTS = [
-  { at: "00:00", label: "Mirage" },
   { at: "10:00", label: "Lab" },
   { at: "12:00", label: "Valley" },
   { at: "20:00", label: "Lab" },
   { at: "22:00", label: "Valley" },
+  { at: "00:00", label: "Mirage" },
 ] as const;
+
+/**
+ * Peso do horário dentro do dia. O encontro das 00:00 fecha a noite, então ele
+ * vem depois das 22:00 em vez de abrir o dia.
+ */
+function timeRank(at: string): number {
+  const [hour, minute] = at.split(":").map(Number);
+  const minutes = hour * 60 + minute;
+  return minutes === 0 ? 24 * 60 : minutes;
+}
 
 export const WORLD_BOSS_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 export const WORLD_BOSS_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -263,7 +273,11 @@ export function worldBossFights(serverId: number, from: string, to: string): Wor
     from,
     to,
   );
-  return rows.map((row) => ({ ...row }));
+  return rows.map((row) => ({ ...row })).sort((a, b) =>
+    a.fought_on === b.fought_on
+      ? timeRank(a.fought_at) - timeRank(b.fought_at) || a.id - b.id
+      : a.fought_on.localeCompare(b.fought_on),
+  );
 }
 
 /** Presenças marcadas nos encontros do servidor no intervalo. */

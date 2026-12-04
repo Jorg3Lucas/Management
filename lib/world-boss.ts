@@ -1,4 +1,4 @@
-import { ceWeekEnd, weekDays } from "./ce";
+import { addDays, ceWeekEnd, ceWeekStart, weekDays } from "./ce";
 import { execute, queryAll, queryOne, transaction } from "./db";
 
 /**
@@ -21,6 +21,38 @@ export const WORLD_BOSS_SLOTS = [
 
 export const WORLD_BOSS_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 export const WORLD_BOSS_TIME_PATTERN = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+/** Maior período personalizado aceito, em dias (inclusive o primeiro). */
+export const WORLD_BOSS_RANGE_MAX_DAYS = 31;
+
+function cleanDate(value?: string | null): string | null {
+  const raw = String(value ?? "").trim();
+  if (!WORLD_BOSS_DATE_PATTERN.test(raw)) return null;
+  return Number.isNaN(new Date(`${raw}T00:00:00Z`).getTime()) ? null : raw;
+}
+
+/**
+ * Intervalo de datas do painel: período personalizado quando vêm `from` e `to`
+ * válidos, senão a semana que contém `week` (padrão: semana atual).
+ */
+export function worldBossRange(input: {
+  from?: string | null;
+  to?: string | null;
+  week?: string | null;
+}): { from: string; to: string; custom: boolean } {
+  const from = cleanDate(input.from);
+  const to = cleanDate(input.to);
+
+  if (from && to) {
+    const start = from <= to ? from : to;
+    const requestedEnd = from <= to ? to : from;
+    const limit = addDays(start, WORLD_BOSS_RANGE_MAX_DAYS - 1);
+    return { from: start, to: requestedEnd < limit ? requestedEnd : limit, custom: true };
+  }
+
+  const start = ceWeekStart(input.week ?? null);
+  return { from: start, to: ceWeekEnd(start), custom: false };
+}
 
 export type WorldBossFightRow = {
   id: number;
@@ -339,11 +371,12 @@ export type WorldBossAttendanceSaveResult =
  */
 export function saveWorldBossAttendance(input: {
   serverId: number;
-  weekStart: string;
+  from: string;
+  to: string;
   userId: number;
   attendance: Record<string, number[] | undefined>;
 }): WorldBossAttendanceSaveResult {
-  const fights = worldBossFights(input.serverId, input.weekStart, ceWeekEnd(input.weekStart));
+  const fights = worldBossFights(input.serverId, input.from, input.to);
   const fightIds = new Set(fights.map((fight) => fight.id));
   const eligible = new Set(worldBossMembers(input.serverId).map((member) => member.character_id));
 
@@ -390,10 +423,11 @@ export function saveWorldBossAttendance(input: {
 /** Substitui as presenças do bloco custom dos encontros da semana. */
 export function saveWorldBossCustomAttendance(input: {
   serverId: number;
-  weekStart: string;
+  from: string;
+  to: string;
   attendance: Record<string, number[] | undefined>;
 }): WorldBossAttendanceSaveResult {
-  const fights = worldBossFights(input.serverId, input.weekStart, ceWeekEnd(input.weekStart));
+  const fights = worldBossFights(input.serverId, input.from, input.to);
   const fightIds = new Set(fights.map((fight) => fight.id));
   const eligible = new Set(worldBossCustomMembers(input.serverId).map((member) => member.id));
 

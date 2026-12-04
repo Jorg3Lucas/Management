@@ -6,10 +6,9 @@ import { WorldBossBoard } from "@/components/WorldBossBoard";
 import { WorldBossTabs } from "@/components/WorldBossTabs";
 import { Flash, StatCard } from "@/components/ui";
 import {
-  ceWeekEnd,
+  addDays,
   ceWeekStart,
   ceWeekTitle,
-  shiftWeek,
   shortDay,
   shortWeekday,
   weekDays,
@@ -25,6 +24,7 @@ import {
   worldBossCustomMembers,
   worldBossFights,
   worldBossMembers,
+  worldBossRange,
 } from "@/lib/world-boss";
 import { addWorldBossFightAction, deleteWorldBossFightAction } from "./actions";
 
@@ -38,9 +38,22 @@ export const dynamic = "force-dynamic";
 type SearchParams = {
   server?: string;
   week?: string;
+  from?: string;
+  to?: string;
   ok?: string;
   error?: string;
 };
+
+/** Todos os dias entre duas datas, inclusive as pontas. */
+function daysInRange(from: string, to: string): string[] {
+  const days: string[] = [];
+  let day = from;
+  while (day <= to && days.length < 40) {
+    days.push(day);
+    day = addDays(day, 1);
+  }
+  return days;
+}
 
 /** Hoje (AAAA-MM-DD) no fuso da app, para o campo de data do encontro. */
 function todayInApp(): string {
@@ -63,18 +76,23 @@ export default async function WorldBossPage({ searchParams }: { searchParams: Pr
 
   const currentWeek = ceWeekStart();
   const weekStart = ceWeekStart(params.week ?? currentWeek);
-  const weekEnd = ceWeekEnd(weekStart);
+  // Período personalizado (de uma data a outra) ou a semana pedida.
+  const range = worldBossRange({ from: params.from, to: params.to, week: params.week });
+  const rangeFrom = range.from;
+  const rangeTo = range.to;
+  const rangeDays = rangeFrom === rangeTo ? 1 : daysInRange(rangeFrom, rangeTo).length;
 
   // A grade fixa de encontros nasce junto com a semana: as caixas de presença
-  // já aparecem prontas. Semanas passadas ficam como foram registradas.
-  if (selected && weekStart >= currentWeek) ensureWorldBossWeek(selected.id, weekStart);
+  // já aparecem prontas. Semanas passadas e períodos personalizados ficam como
+  // foram registrados.
+  if (selected && !range.custom && weekStart >= currentWeek) ensureWorldBossWeek(selected.id, weekStart);
 
-  const fights = selected ? worldBossFights(selected.id, weekStart, weekEnd) : [];
+  const fights = selected ? worldBossFights(selected.id, rangeFrom, rangeTo) : [];
   const members = selected ? worldBossMembers(selected.id) : [];
-  const attendance = selected ? worldBossAttendance(selected.id, weekStart, weekEnd) : [];
+  const attendance = selected ? worldBossAttendance(selected.id, rangeFrom, rangeTo) : [];
   // Bloco custom: membros que lutam em outros servidores, sem personagem aqui.
   const customMembers = selected ? worldBossCustomMembers(selected.id) : [];
-  const customAttendance = selected ? worldBossCustomAttendance(selected.id, weekStart, weekEnd) : [];
+  const customAttendance = selected ? worldBossCustomAttendance(selected.id, rangeFrom, rangeTo) : [];
 
   const initial: Record<number, number[]> = {};
   for (const fight of fights) initial[fight.id] = [];
@@ -105,11 +123,19 @@ export default async function WorldBossPage({ searchParams }: { searchParams: Pr
   }
   const top = topId === null ? null : members.find((member) => member.character_id === topId) ?? null;
 
-  const weekHref = (week: string) => `/world-boss?server=${selected?.code ?? ""}&week=${week}`;
-  const returnTo = weekHref(weekStart);
+  const serverCode = selected?.code ?? "";
+  const periodHref = (from: string, to: string) =>
+    range.custom
+      ? `/world-boss?server=${serverCode}&from=${from}&to=${to}`
+      : `/world-boss?server=${serverCode}&week=${from}`;
+  const serverHref = (code: string) =>
+    range.custom
+      ? `/world-boss?server=${code}&from=${rangeFrom}&to=${rangeTo}`
+      : `/world-boss?server=${code}&week=${weekStart}`;
+  const returnTo = periodHref(rangeFrom, rangeTo);
   const today = todayInApp();
-  const defaultDate = today >= weekStart && today <= weekEnd ? today : weekStart;
-  const days = weekDays(weekStart);
+  const defaultDate = today >= rangeFrom && today <= rangeTo ? today : rangeFrom;
+  const days = range.custom ? daysInRange(rangeFrom, rangeTo) : weekDays(weekStart);
   // Horário livre para um encontro extra (fora da grade fixa) do dia padrão.
   const extraTime =
     WORLD_BOSS_SLOTS.map((slot) => slot.at).find(
@@ -129,7 +155,7 @@ export default async function WorldBossPage({ searchParams }: { searchParams: Pr
             <Link
               key={server.id}
               className={`btn sm${selected?.id === server.id ? " primary" : " ghost"}`}
-              href={`/world-boss?server=${server.code}&week=${weekStart}`}
+              href={serverHref(server.code)}
             >
               {server.label}
             </Link>
@@ -146,24 +172,45 @@ export default async function WorldBossPage({ searchParams }: { searchParams: Pr
       {selected ? (
         <>
           <div className="row" style={{ marginBottom: 12, flexWrap: "wrap" }}>
-            <Link className="btn sm ghost" href={weekHref(shiftWeek(weekStart, -1))} aria-label={t("week.prev")}>
+            <Link
+              className="btn sm ghost"
+              href={periodHref(addDays(rangeFrom, -rangeDays), addDays(rangeTo, -rangeDays))}
+              aria-label={t("week.prev")}
+            >
               ←
             </Link>
-            <span className="badge gold">{ceWeekTitle(weekStart, locale)}</span>
-            {weekStart === currentWeek ? <span className="badge">{t("week.current")}</span> : null}
-            <Link className="btn sm ghost" href={weekHref(shiftWeek(weekStart, 1))} aria-label={t("week.next")}>
+            {range.custom ? (
+              <span className="badge gold">
+                {shortDay(rangeFrom, locale)} – {shortDay(rangeTo, locale)}
+              </span>
+            ) : (
+              <span className="badge gold">{ceWeekTitle(weekStart, locale)}</span>
+            )}
+            {!range.custom && weekStart === currentWeek ? <span className="badge">{t("week.current")}</span> : null}
+            <Link
+              className="btn sm ghost"
+              href={periodHref(addDays(rangeFrom, rangeDays), addDays(rangeTo, rangeDays))}
+              aria-label={t("week.next")}
+            >
               →
             </Link>
-            {weekStart !== currentWeek ? (
-              <Link className="btn sm" href={weekHref(currentWeek)}>
+            {range.custom || weekStart !== currentWeek ? (
+              <Link className="btn sm" href={`/world-boss?server=${serverCode}&week=${currentWeek}`}>
                 {t("week.goCurrent")}
               </Link>
             ) : null}
             <form className="filters" action="/world-boss" method="get" style={{ margin: 0 }}>
               <input type="hidden" name="server" value={selected.code} />
-              <input type="date" name="week" defaultValue={weekStart} aria-label={t("week.openAria")} />
+              <input
+                type="date"
+                name="from"
+                defaultValue={rangeFrom}
+                aria-label={t("boss.periodFrom")}
+                required
+              />
+              <input type="date" name="to" defaultValue={rangeTo} aria-label={t("boss.periodTo")} required />
               <button className="btn sm" type="submit">
-                {t("week.open")}
+                {t("boss.periodOpen")}
               </button>
             </form>
           </div>
@@ -219,8 +266,8 @@ export default async function WorldBossPage({ searchParams }: { searchParams: Pr
                     name="foughtOn"
                     type="date"
                     required
-                    min={weekStart}
-                    max={weekEnd}
+                    min={rangeFrom}
+                    max={rangeTo}
                     defaultValue={defaultDate}
                   />
                 </div>
@@ -333,9 +380,10 @@ export default async function WorldBossPage({ searchParams }: { searchParams: Pr
             <div className="alert">{t("boss.needFight")}</div>
           ) : (
             <WorldBossBoard
-              key={`${selected.id}-${weekStart}`}
+              key={`${selected.id}-${rangeFrom}-${rangeTo}`}
               serverId={selected.id}
-              weekStart={weekStart}
+              from={rangeFrom}
+              to={rangeTo}
               redirectTo={returnTo}
               members={members}
               fights={fights}

@@ -47,7 +47,8 @@ type Selection = Record<number, Record<number, true>>;
 
 type Props = {
   serverId: number;
-  weekStart: string;
+  from: string;
+  to: string;
   redirectTo: string;
   members: Member[];
   fights: Fight[];
@@ -100,7 +101,8 @@ function signature(selection: Selection, fights: Fight[]): string {
 
 export function WorldBossBoard({
   serverId,
-  weekStart,
+  from,
+  to,
   redirectTo,
   members,
   fights,
@@ -295,7 +297,8 @@ export function WorldBossBoard({
     <>
       <form ref={formRef} action={saveWorldBossAttendanceAction}>
         <input type="hidden" name="serverId" value={serverId} />
-        <input type="hidden" name="week" value={weekStart} />
+        <input type="hidden" name="from" value={from} />
+        <input type="hidden" name="to" value={to} />
         <input type="hidden" name="redirectTo" value={redirectTo} />
         <input type="hidden" name="attendance" value={JSON.stringify(payload)} />
 
@@ -562,7 +565,8 @@ export function WorldBossBoard({
         ) : (
           <form ref={customFormRef} action={saveWorldBossCustomAttendanceAction}>
             <input type="hidden" name="serverId" value={serverId} />
-            <input type="hidden" name="week" value={weekStart} />
+            <input type="hidden" name="from" value={from} />
+            <input type="hidden" name="to" value={to} />
             <input type="hidden" name="redirectTo" value={redirectTo} />
             <input type="hidden" name="customAttendance" value={JSON.stringify(customPayload)} />
             <input type="hidden" name="customId" ref={removeMemberRef} defaultValue="" />

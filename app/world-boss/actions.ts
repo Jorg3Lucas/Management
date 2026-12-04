@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { canEditServer, requireUser } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
-import { ceWeekStart, shortDay } from "@/lib/ce";
+import { shortDay } from "@/lib/ce";
 import { getT } from "@/lib/i18n";
 import { getServerById } from "@/lib/queries";
 import {
@@ -16,6 +16,7 @@ import {
   saveWorldBossAttendance,
   saveWorldBossCustomAttendance,
   searchWorldBossRanking,
+  worldBossRange,
   type WorldBossRankingPlayer,
 } from "@/lib/world-boss";
 
@@ -65,7 +66,7 @@ export async function addWorldBossFightAction(formData: FormData): Promise<void>
   const { m } = await getT();
   redirect(
     back(
-      `/world-boss?server=${server.code}&week=${ceWeekStart(foughtOn)}`,
+      redirectTo,
       "ok",
       m("Encontro de {date} às {time} registrado.", {
         date: shortDay(foughtOn),
@@ -105,7 +106,11 @@ export async function saveWorldBossAttendanceAction(formData: FormData): Promise
   const user = await requireUser();
   const serverId = Number(formData.get("serverId"));
   const redirectTo = safePath(formData.get("redirectTo"), "/world-boss");
-  const weekStart = ceWeekStart(String(formData.get("week") ?? ""));
+  const range = worldBossRange({
+    from: String(formData.get("from") ?? ""),
+    to: String(formData.get("to") ?? ""),
+    week: String(formData.get("week") ?? ""),
+  });
   const server = getServerById(serverId);
 
   if (!server || !canEditServer(user, serverId)) {
@@ -133,7 +138,13 @@ export async function saveWorldBossAttendanceAction(formData: FormData): Promise
       .filter((entry) => Number.isInteger(entry) && entry > 0);
   }
 
-  const result = saveWorldBossAttendance({ serverId, weekStart, userId: user.id, attendance });
+  const result = saveWorldBossAttendance({
+    serverId,
+    from: range.from,
+    to: range.to,
+    userId: user.id,
+    attendance,
+  });
   if (!result.ok) redirect(back(redirectTo, "error", result.error));
 
   logAudit({
@@ -142,7 +153,9 @@ export async function saveWorldBossAttendanceAction(formData: FormData): Promise
     entity: "server",
     entityId: serverId,
     serverId,
-    detail: `Semana ${weekStart}: ${result.marks} presença(s) em ${result.fights} encontro(s)`,
+    detail: `${range.custom ? "Período" : "Semana"} ${range.from}${
+      range.custom ? ` a ${range.to}` : ""
+    }: ${result.marks} presença(s) em ${result.fights} encontro(s)`,
   });
 
   revalidatePath("/world-boss");
@@ -228,7 +241,11 @@ export async function saveWorldBossCustomAttendanceAction(formData: FormData): P
   const user = await requireUser();
   const serverId = Number(formData.get("serverId"));
   const redirectTo = safePath(formData.get("redirectTo"), "/world-boss");
-  const weekStart = ceWeekStart(String(formData.get("week") ?? ""));
+  const range = worldBossRange({
+    from: String(formData.get("from") ?? ""),
+    to: String(formData.get("to") ?? ""),
+    week: String(formData.get("week") ?? ""),
+  });
   const server = getServerById(serverId);
 
   if (!server || !canEditServer(user, serverId)) {
@@ -256,7 +273,7 @@ export async function saveWorldBossCustomAttendanceAction(formData: FormData): P
       .filter((entry) => Number.isInteger(entry) && entry > 0);
   }
 
-  const result = saveWorldBossCustomAttendance({ serverId, weekStart, attendance });
+  const result = saveWorldBossCustomAttendance({ serverId, from: range.from, to: range.to, attendance });
   if (!result.ok) redirect(back(redirectTo, "error", result.error));
 
   logAudit({
@@ -265,7 +282,9 @@ export async function saveWorldBossCustomAttendanceAction(formData: FormData): P
     entity: "server",
     entityId: serverId,
     serverId,
-    detail: `Semana ${weekStart}: ${result.marks} presença(s) do bloco custom em ${result.fights} encontro(s)`,
+    detail: `${range.custom ? "Período" : "Semana"} ${range.from}${
+      range.custom ? ` a ${range.to}` : ""
+    }: ${result.marks} presença(s) do bloco custom em ${result.fights} encontro(s)`,
   });
 
   revalidatePath("/world-boss");

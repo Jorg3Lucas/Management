@@ -922,6 +922,11 @@ const ko: Record<MessageKey, string> = {
   "bossBoard.all": "전체",
   "bossBoard.memberAria": "{name} · {date} {time}",
   "bossBoard.colMarks": "참석",
+  "bossBoard.exportImage": "이미지 내보내기",
+  "bossBoard.exportImageHint": "참석한 인원만 백분율 순으로 정렬해 PNG로 만듭니다",
+  "bossBoard.exportImageTitle": "월드 보스 참석",
+  "bossBoard.exportEmpty": "내보낼 참석자가 없습니다.",
+  "bossBoard.exportFoot": "{members}명 · {fights}회",
   "bossCustom.title": "다른 서버 멤버",
   "bossCustom.sub":
     "다른 서버에서 활동하는 멤버는 이 서버 명단에 없습니다. 게임 전체 랭킹에서 플레이어를 찾아 추가하고 같은 주간 일정에 참석을 표시하세요.",

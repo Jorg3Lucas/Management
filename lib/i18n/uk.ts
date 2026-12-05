@@ -946,6 +946,11 @@ const uk: Record<MessageKey, string> = {
   "bossBoard.all": "усі",
   "bossBoard.memberAria": "{name} на {date} о {time}",
   "bossBoard.colMarks": "Відвідування",
+  "bossBoard.exportImage": "Експорт зображення",
+  "bossBoard.exportImageHint": "Створює PNG з тими, хто відвідав, за спаданням відсотка",
+  "bossBoard.exportImageTitle": "Відвідування World Boss",
+  "bossBoard.exportEmpty": "Немає гравців з відвідуванням для експорту.",
+  "bossBoard.exportFoot": "{members} гравців · {fights} зустрічей",
   "bossCustom.title": "Учасники з інших серверів",
   "bossCustom.sub":
     "Ті, хто б'ється на інших серверах, не з'являються в складі цього сервера: знайдіть гравця в загальному рейтингу гри, додайте сюди та позначте його відвідування на тих самих зустрічах тижня.",

@@ -944,6 +944,11 @@ const pt = {
   "bossBoard.all": "todos",
   "bossBoard.memberAria": "{name} em {date} às {time}",
   "bossBoard.colMarks": "Presenças",
+  "bossBoard.exportImage": "Exportar imagem",
+  "bossBoard.exportImageHint": "Gera um PNG com quem tem presença, ordenado pelo percentual",
+  "bossBoard.exportImageTitle": "Presença no World Boss",
+  "bossBoard.exportEmpty": "Nenhum jogador com presença para exportar.",
+  "bossBoard.exportFoot": "{members} jogadores · {fights} encontros",
   "bossCustom.title": "Membros em outros servidores",
   "bossCustom.sub":
     "Quem luta em outros servidores não aparece no elenco deste servidor: busque o jogador no ranking geral do jogo, adicione aqui e marque a presença dele nos mesmos encontros da semana.",

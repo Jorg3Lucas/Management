@@ -922,6 +922,11 @@ const es: Record<MessageKey, string> = {
   "bossBoard.all": "todos",
   "bossBoard.memberAria": "{name} el {date} a las {time}",
   "bossBoard.colMarks": "Presencias",
+  "bossBoard.exportImage": "Exportar imagen",
+  "bossBoard.exportImageHint": "Genera un PNG con quienes tienen presencia, ordenado por porcentaje",
+  "bossBoard.exportImageTitle": "Asistencia al World Boss",
+  "bossBoard.exportEmpty": "Ningún jugador con presencia para exportar.",
+  "bossBoard.exportFoot": "{members} jugadores · {fights} encuentros",
   "bossCustom.title": "Miembros en otros servidores",
   "bossCustom.sub":
     "Quien lucha en otros servidores no aparece en la plantilla de este servidor: busca al jugador en la clasificación general del juego, añádelo aquí y marca su presencia en los mismos encuentros de la semana.",

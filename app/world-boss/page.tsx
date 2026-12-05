@@ -382,6 +382,12 @@ export default async function WorldBossPage({ searchParams }: { searchParams: Pr
             <WorldBossBoard
               key={`${selected.id}-${rangeFrom}-${rangeTo}`}
               serverId={selected.id}
+              serverLabel={selected.label}
+              periodLabel={
+                range.custom
+                  ? `${shortDay(rangeFrom, locale)} – ${shortDay(rangeTo, locale)}`
+                  : ceWeekTitle(weekStart, locale)
+              }
               from={rangeFrom}
               to={rangeTo}
               redirectTo={returnTo}

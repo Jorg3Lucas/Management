@@ -47,6 +47,8 @@ type Selection = Record<number, Record<number, true>>;
 
 type Props = {
   serverId: number;
+  serverLabel: string;
+  periodLabel: string;
   from: string;
   to: string;
   redirectTo: string;
@@ -56,6 +58,146 @@ type Props = {
   customMembers: CustomMember[];
   initialCustom: Record<number, number[]>;
 };
+
+type ExportRow = { name: string; detail: string; attended: number; percent: number };
+
+const IMAGE_FONT = '"Inter", "Segoe UI", system-ui, sans-serif';
+
+/** Corta o texto com reticências para caber na largura dada. */
+function fitText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string {
+  if (ctx.measureText(text).width <= maxWidth) return text;
+  let cut = text;
+  while (cut.length > 1 && ctx.measureText(`${cut}…`).width > maxWidth) cut = cut.slice(0, -1);
+  return `${cut.trimEnd()}…`;
+}
+
+/**
+ * Monta o PNG da lista de presença para publicar no Discord: só quem tem
+ * presença, ordenado do maior para o menor percentual.
+ */
+function drawAttendanceImage(opts: {
+  title: string;
+  serverLabel: string;
+  periodLabel: string;
+  subtitle: string;
+  labels: { player: string; detail: string; marks: string };
+  rows: ExportRow[];
+  foot: string;
+}): HTMLCanvasElement {
+  const scale = 2;
+  const width = 1000;
+  const pad = 48;
+  const rowH = 46;
+  const headerH = 260;
+  const footerH = 78;
+  const height = headerH + Math.max(opts.rows.length, 1) * rowH + footerH;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return canvas;
+  ctx.scale(scale, scale);
+
+  // Fundo e painel
+  ctx.fillStyle = "#060811";
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = "#0d1322";
+  ctx.fillRect(16, 16, width - 32, height - 32);
+  ctx.strokeStyle = "#26324e";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(16.5, 16.5, width - 33, height - 33);
+
+  ctx.textBaseline = "alphabetic";
+
+  // Cabeçalho
+  ctx.fillStyle = "#a99bff";
+  ctx.font = `600 13px ${IMAGE_FONT}`;
+  ctx.fillText(opts.title.toUpperCase(), pad, 76);
+
+  ctx.fillStyle = "#eef2ff";
+  ctx.font = `700 38px ${IMAGE_FONT}`;
+  ctx.fillText(fitText(ctx, opts.serverLabel, width - pad * 2), pad, 124);
+
+  ctx.fillStyle = "#c084fc";
+  ctx.font = `600 19px ${IMAGE_FONT}`;
+  ctx.fillText(fitText(ctx, opts.periodLabel, width - pad * 2), pad, 158);
+
+  ctx.fillStyle = "#9aa6c5";
+  ctx.font = `400 15px ${IMAGE_FONT}`;
+  ctx.fillText(fitText(ctx, opts.subtitle, width - pad * 2), pad, 186);
+
+  ctx.strokeStyle = "#26324e";
+  ctx.beginPath();
+  ctx.moveTo(pad, 208.5);
+  ctx.lineTo(width - pad, 208.5);
+  ctx.stroke();
+
+  // Colunas
+  const rankX = pad + 6;
+  const nameX = pad + 52;
+  const nameMax = 350;
+  const detailX = pad + 420;
+  const detailMax = 210;
+  const marksX = width - pad - 120;
+  const pctX = width - pad;
+
+  ctx.fillStyle = "#6e7a9e";
+  ctx.font = `600 12px ${IMAGE_FONT}`;
+  ctx.fillText("#", rankX, 238);
+  ctx.fillText(opts.labels.player.toUpperCase(), nameX, 238);
+  ctx.fillText(opts.labels.detail.toUpperCase(), detailX, 238);
+  ctx.textAlign = "right";
+  ctx.fillText(opts.labels.marks.toUpperCase(), marksX, 238);
+  ctx.fillText("%", pctX, 238);
+  ctx.textAlign = "left";
+
+  // Linhas
+  const medals = ["#f5c453", "#cbd5e1", "#d99a6c"];
+  opts.rows.forEach((row, index) => {
+    const y = headerH + index * rowH;
+    if (index % 2 === 1) {
+      ctx.fillStyle = "rgba(255,255,255,0.03)";
+      ctx.fillRect(pad - 12, y, width - (pad - 12) * 2, rowH - 4);
+    }
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = medals[index] ?? "#6e7a9e";
+    ctx.font = `700 16px ${IMAGE_FONT}`;
+    ctx.fillText(String(index + 1), rankX, y + 29);
+
+    ctx.fillStyle = "#eef2ff";
+    ctx.font = `600 17px ${IMAGE_FONT}`;
+    ctx.fillText(fitText(ctx, row.name, nameMax), nameX, y + 29);
+
+    ctx.fillStyle = "#9aa6c5";
+    ctx.font = `400 14px ${IMAGE_FONT}`;
+    ctx.fillText(fitText(ctx, row.detail, detailMax), detailX, y + 29);
+
+    ctx.fillStyle = "#9aa6c5";
+    ctx.font = `500 15px ${IMAGE_FONT}`;
+    ctx.textAlign = "right";
+    ctx.fillText(String(row.attended), marksX, y + 29);
+
+    ctx.fillStyle = medals[index] ?? "#a99bff";
+    ctx.font = `700 18px ${IMAGE_FONT}`;
+    ctx.fillText(`${row.percent}%`, pctX, y + 29);
+  });
+
+  // Rodapé
+  const footY = headerH + Math.max(opts.rows.length, 1) * rowH + 30;
+  ctx.textAlign = "left";
+  ctx.strokeStyle = "#1a2439";
+  ctx.beginPath();
+  ctx.moveTo(pad, footY - 22.5);
+  ctx.lineTo(width - pad, footY - 22.5);
+  ctx.stroke();
+  ctx.fillStyle = "#6e7a9e";
+  ctx.font = `400 13px ${IMAGE_FONT}`;
+  ctx.fillText(fitText(ctx, opts.foot, width - pad * 2), pad, footY);
+
+  return canvas;
+}
 
 function selectionFrom(initial: Record<number, number[]>, fights: Fight[]): Selection {
   const selection: Selection = {};
@@ -101,6 +243,8 @@ function signature(selection: Selection, fights: Fight[]): string {
 
 export function WorldBossBoard({
   serverId,
+  serverLabel,
+  periodLabel,
   from,
   to,
   redirectTo,
@@ -280,8 +424,81 @@ export function WorldBossBoard({
     });
   }
 
-  function toggleCustomColumn(fightId: number) {
-    const ids = customMembers.map((member) => member.id);
+  // Imagem pronta para o Discord: só quem tem presença, do maior % para o menor.
+  function exportImage() {
+    const rows: ExportRow[] = [];
+    for (const member of members) {
+      const attended = fights.reduce(
+        (total, fight) => total + (selection[fight.id]?.[member.character_id] ? 1 : 0),
+        0,
+      );
+      if (attended === 0) continue;
+      rows.push({
+        name: member.name,
+        detail: member.clan_name,
+        attended,
+        percent: Math.round((attended / fights.length) * 100),
+      });
+    }
+    for (const member of customMembers) {
+      const attended = fights.reduce(
+        (total, fight) => total + (customSelection[fight.id]?.[member.id] ? 1 : 0),
+        0,
+      );
+      if (attended === 0) continue;
+      rows.push({
+        name: member.name,
+        detail: member.server_label ?? "",
+        attended,
+        percent: Math.round((attended / fights.length) * 100),
+      });
+    }
+
+    if (rows.length === 0) {
+      window.alert(t("bossBoard.exportEmpty"));
+      return;
+    }
+
+    rows.sort(
+      (a, b) =>
+        b.percent - a.percent || b.attended - a.attended || collator.compare(a.name, b.name),
+    );
+
+    const generated = new Intl.DateTimeFormat(INTL_LOCALE[locale], { dateStyle: "short" }).format(
+      new Date(),
+    );
+    const canvas = drawAttendanceImage({
+      title: t("bossBoard.exportImageTitle"),
+      serverLabel,
+      periodLabel,
+      subtitle: t("bossBoard.marks", {
+        marks: formatNumber(marks, locale),
+        capacity: formatNumber(capacity, locale),
+      }),
+      labels: { player: t("common.player"), detail: t("common.clan"), marks: t("bossBoard.colMarks") },
+      rows,
+      foot: `${t("bossBoard.exportFoot", {
+        members: formatNumber(rows.length, locale),
+        fights: formatNumber(fights.length, locale),
+      })} · ${generated}`,
+    });
+
+    canvas.toBlob((blob) => {
+      if (!blob) return;
+      const slug = `${serverLabel}-${from}-${to}`
+        .toLowerCase()
+        .replace(/[^a-z0-9-]+/g, "-")
+        .replace(/^-+|-+$/g, "");
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `wb-attendance-${slug}.png`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }, "image/png");
+  }
+
+  function toggleCustomColumn(fightId: number) {    const ids = customMembers.map((member) => member.id);
     const allMarked = ids.length > 0 && ids.every((id) => customSelection[fightId]?.[id]);
     setCustomSelection((previous) => {
       const next = { ...previous, [fightId]: { ...(previous[fightId] ?? {}) } };
@@ -310,6 +527,15 @@ export function WorldBossBoard({
             </div>
             <div className="row">
               {dirty ? <span className="badge warn">{t("castleBoard.unsaved")}</span> : null}
+              <button
+                type="button"
+                className="btn sm"
+                onClick={exportImage}
+                disabled={marks === 0}
+                title={t("bossBoard.exportImageHint")}
+              >
+                {t("bossBoard.exportImage")}
+              </button>
               <span className="badge gold">
                 {t("bossBoard.marks", {
                   marks: formatNumber(marks, locale),

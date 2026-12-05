@@ -922,6 +922,11 @@ const en: Record<MessageKey, string> = {
   "bossBoard.all": "all",
   "bossBoard.memberAria": "{name} on {date} at {time}",
   "bossBoard.colMarks": "Attendance",
+  "bossBoard.exportImage": "Export image",
+  "bossBoard.exportImageHint": "Builds a PNG with everyone who attended, sorted by percentage",
+  "bossBoard.exportImageTitle": "World Boss attendance",
+  "bossBoard.exportEmpty": "No player with attendance to export.",
+  "bossBoard.exportFoot": "{members} players · {fights} encounters",
   "bossCustom.title": "Members on other servers",
   "bossCustom.sub":
     "Players fighting on other servers are not in this server's roster: search the game's overall ranking, add them here and mark their attendance on the same weekly encounters.",

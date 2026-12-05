@@ -381,7 +381,11 @@ export default async function CePage({ searchParams }: { searchParams: Promise<S
                                     <td style={{ fontWeight: 700 }}>CE{ce.no}</td>
                                     <td>{ce.name}</td>
                                     <td>
+                                      {/* React 19 zera os campos não controlados depois da server action e o
+                                          <select> não reassume o novo defaultValue: a key faz o elemento ser
+                                          recriado com o run salvo (e ao trocar de semana/clã). */}
                                       <select
+                                        key={`${weekStart}-${activeClan.clan.id}-${run}`}
                                         name={`run_${ce.no}`}
                                         defaultValue={run}
                                         aria-label={t("ce.runsAria", { clan: activeClan.clan.name, no: ce.no })}

@@ -17,8 +17,12 @@ import { sessionSeconds, summarizeByCharacter, summarizeByWarServer, totalWarSec
 import { AutoSave } from "@/components/AutoSave";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash, SyncBadge } from "@/components/ui";
-import { getTeam, listTeams, teamForClan } from "@/lib/teams";
-import { assignCharacterTeamAction } from "@/app/teams/actions";
+import { externalTeamServersForCharacter, getTeam, listTeams, teamForClan } from "@/lib/teams";
+import {
+  assignCharacterTeamAction,
+  linkExternalTeamMemberAction,
+  unlinkExternalTeamMemberAction,
+} from "@/app/teams/actions";
 import {
   addWarSessionAction,
   deleteWarSessionAction,
@@ -90,6 +94,12 @@ export default async function PlayerDetailPage({
   const clanTeam = character.clan_id ? teamForClan(character.server_id, character.clan_id) : undefined;
   const effectiveTeam = individualTeam ?? clanTeam;
   const className = character.class_name ?? t("player.noClass");
+  // Servidores que o usuário administra e onde dá para inscrever este personagem
+  // mesmo jogando em outro: o time do servidor passa a listá-lo como membro externo.
+  const externalServers = servers.filter(
+    (server) => server.id !== character.server_id && canEditServer(user, server.id),
+  );
+  const externalTeamLinks = externalTeamServersForCharacter(character.id);
 
   return (
     <>
@@ -379,6 +389,69 @@ export default async function PlayerDetailPage({
             )}
             <p className="small muted" style={{ margin: 0 }}>
               {t("player.teamNote", { team: clanTeam ? ` (${clanTeam.name})` : "" })}
+            </p>
+          </div>
+        </section>
+      ) : null}
+
+      {externalServers.length > 0 ? (
+        <section className="card" style={{ marginBottom: 16 }}>
+          <div className="card-head">
+            <div>
+              <div className="card-title">{t("player.externalTeamTitle")}</div>
+              <div className="card-sub">{t("player.externalTeamSub", { server: character.server_label })}</div>
+            </div>
+            <span className="badge purple">
+              {t("player.externalTeamCount", { count: externalTeamLinks.length })}
+            </span>
+          </div>
+          <div className="card-body stack">
+            {externalTeamLinks.length === 0 ? (
+              <p className="small muted" style={{ margin: 0 }}>
+                {t("player.externalTeamNone")}
+              </p>
+            ) : (
+              <div className="list">
+                {externalTeamLinks.map((link) => (
+                  <div key={link.server_id} className="list-row">
+                    <div>
+                      <span className="player-name">{t("player.externalTeamLinked", { server: link.label })}</span>
+                      <div className="small muted">{link.code}</div>
+                    </div>
+                    <form action={unlinkExternalTeamMemberAction} className="inline-form">
+                      <input type="hidden" name="characterId" value={character.id} />
+                      <input type="hidden" name="serverId" value={link.server_id} />
+                      <input type="hidden" name="redirectTo" value={path} />
+                      <ConfirmButton message={t("player.externalTeamRemoveConfirm", { server: link.label })}>
+                        {t("common.remove")}
+                      </ConfirmButton>
+                    </form>
+                  </div>
+                ))}
+              </div>
+            )}
+            <form action={linkExternalTeamMemberAction} className="filters" style={{ margin: 0 }}>
+              <input type="hidden" name="characterId" value={character.id} />
+              <input type="hidden" name="redirectTo" value={path} />
+              <div className="field" style={{ flex: "1 1 240px" }}>
+                <label htmlFor="externalTeamServer">{t("player.externalTeamServer")}</label>
+                <select id="externalTeamServer" name="serverId" defaultValue="">
+                  <option value="" disabled>
+                    {t("player.externalTeamPick")}
+                  </option>
+                  {externalServers.map((server) => (
+                    <option key={server.id} value={server.id}>
+                      {server.label} — {server.group_name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <button className="btn" type="submit">
+                {t("player.externalTeamAdd")}
+              </button>
+            </form>
+            <p className="small muted" style={{ margin: 0 }}>
+              {t("player.externalTeamNote")}
             </p>
           </div>
         </section>

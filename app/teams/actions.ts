@@ -14,10 +14,13 @@ import {
   createTeam,
   deleteTeam,
   getTeam,
+  isExternalTeamMember,
   isValidTeamColor,
+  linkExternalTeamMember,
   TEAM_COLORS,
   TEAM_SERVER_COOKIE,
   saveTeamTickets,
+  unlinkExternalTeamMember,
   updateTeam,
 } from "@/lib/teams";
 
@@ -227,18 +230,98 @@ export async function saveTeamTicketsAction(formData: FormData): Promise<void> {
   const characterId = Number(formData.get("characterId"));
   const character = getCharacterWithServer(characterId);
   if (!character) return;
-  if (!canEditServer(user, character.server_id)) return;
+
+  // O time pode ter membros de outros servidores: a permissão é do servidor do time.
+  const rawServerId = String(formData.get("serverId") ?? "").trim();
+  const serverId = rawServerId === "" ? character.server_id : Number(rawServerId);
+  if (!canEditServer(user, serverId)) return;
+  if (serverId !== character.server_id && !isExternalTeamMember(serverId, characterId)) return;
 
   const raw = String(formData.get("yellowTickets") ?? "").trim();
   if (!/^\d{1,6}$/.test(raw)) return;
 
   saveTeamTickets({
     characterId,
-    serverId: character.server_id,
+    serverId,
     yellowTickets: Number(raw),
   });
 
   revalidatePath("/teams");
+}
+
+/**
+ * Adiciona o personagem ao time de outro servidor (a pessoa joga em outro
+ * servidor, mas faz parte do time deste). É chamado no perfil do jogador.
+ */
+export async function linkExternalTeamMemberAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const characterId = Number(formData.get("characterId"));
+  const serverId = Number(formData.get("serverId"));
+  const returnTo = safePath(formData.get("redirectTo"), `/players/${characterId}`);
+  const server = getServerById(serverId);
+  const character = getCharacterWithServer(characterId);
+
+  if (!character) redirect(back(returnTo, "error", "Personagem não encontrado."));
+  if (!server) redirect(back(returnTo, "error", "Servidor inválido."));
+  if (!canEditServer(user, serverId)) {
+    redirect(back(returnTo, "error", "Servidor inválido ou sem permissão para administrá-lo."));
+  }
+  if (character.server_id === serverId) {
+    redirect(back(returnTo, "error", "Esse personagem já joga neste servidor."));
+  }
+
+  const ok = linkExternalTeamMember({ serverId, characterId, userId: user.id });
+  if (!ok) redirect(back(returnTo, "error", "Não foi possível adicionar o personagem ao time."));
+
+  logAudit({
+    user,
+    action: "team.external.add",
+    entity: "character",
+    entityId: characterId,
+    serverId,
+    detail: `${character.name} no time de ${server.label}`,
+  });
+
+  revalidatePath("/teams");
+  revalidatePath(`/players/${characterId}`);
+  const { m } = await getT();
+  redirect(
+    back(returnTo, "ok", m("{name} entrou no time de {server}.", { name: character.name, server: server.label })),
+  );
+}
+
+/** Remove o personagem do time de outro servidor. */
+export async function unlinkExternalTeamMemberAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const characterId = Number(formData.get("characterId"));
+  const serverId = Number(formData.get("serverId"));
+  const returnTo = safePath(formData.get("redirectTo"), `/players/${characterId}`);
+  const server = getServerById(serverId);
+  const character = getCharacterWithServer(characterId);
+
+  if (!character) redirect(back(returnTo, "error", "Personagem não encontrado."));
+  if (!server) redirect(back(returnTo, "error", "Servidor inválido."));
+  if (!canEditServer(user, serverId)) {
+    redirect(back(returnTo, "error", "Servidor inválido ou sem permissão para administrá-lo."));
+  }
+
+  unlinkExternalTeamMember(serverId, characterId);
+
+  logAudit({
+    user,
+    action: "team.external.remove",
+    entity: "character",
+    entityId: characterId,
+    serverId,
+    detail: `${character.name} fora do time de ${server.label}`,
+  });
+
+  revalidatePath("/teams");
+  revalidatePath(`/players/${characterId}`);
+  const { m } = await getT();
+  redirect(
+    back(returnTo, "ok", m("{name} saiu do time de {server}.", { name: character.name, server: server.label })),
+  );
 }
 
 /** Vínculo individual: vale só para o personagem e tem prioridade sobre o time do clã. */

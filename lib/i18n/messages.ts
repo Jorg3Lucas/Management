@@ -219,6 +219,10 @@ const en: Record<string, string> = {
   "Esse membro não é convidado deste plano.": "That member is not a guest of this plan.",
   "{name} entrou na CE de {clan} como convidado.": "{name} joined {clan}'s CE as a guest.",
   "Convidado removido da CE de {clan}.": "Guest removed from {clan}'s CE.",
+  "Esse personagem já joga neste servidor.": "That character already plays on this server.",
+  "Não foi possível adicionar o personagem ao time.": "Could not add the character to the team.",
+  "{name} entrou no time de {server}.": "{name} joined the {server} team.",
+  "{name} saiu do time de {server}.": "{name} left the {server} team.",
 };
 
 const es: Record<string, string> = {
@@ -442,6 +446,10 @@ const es: Record<string, string> = {
   "Esse membro não é convidado deste plano.": "Ese miembro no es invitado de este plan.",
   "{name} entrou na CE de {clan} como convidado.": "{name} entró en la CE de {clan} como invitado.",
   "Convidado removido da CE de {clan}.": "Invitado eliminado de la CE de {clan}.",
+  "Esse personagem já joga neste servidor.": "Ese personaje ya juega en este servidor.",
+  "Não foi possível adicionar o personagem ao time.": "No se pudo añadir el personaje al equipo.",
+  "{name} entrou no time de {server}.": "{name} entró en el equipo de {server}.",
+  "{name} saiu do time de {server}.": "{name} salió del equipo de {server}.",
 };
 
 const ko: Record<string, string> = {
@@ -663,6 +671,10 @@ const ko: Record<string, string> = {
   "Esse membro não é convidado deste plano.": "이 멤버는 이 계획의 게스트가 아닙니다.",
   "{name} entrou na CE de {clan} como convidado.": "{name}님이 {clan} CE에 게스트로 참여했습니다.",
   "Convidado removido da CE de {clan}.": "{clan} CE에서 게스트를 제거했습니다.",
+  "Esse personagem já joga neste servidor.": "이 캐릭터는 이미 이 서버에서 플레이합니다.",
+  "Não foi possível adicionar o personagem ao time.": "캐릭터를 팀에 추가하지 못했습니다.",
+  "{name} entrou no time de {server}.": "{name}이(가) {server} 팀에 들어갔습니다.",
+  "{name} saiu do time de {server}.": "{name}이(가) {server} 팀에서 나갔습니다.",
 };
 
 const uk: Record<string, string> = {
@@ -882,6 +894,10 @@ const uk: Record<string, string> = {
   "Esse membro não é convidado deste plano.": "Цей учасник не є гостем цього плану.",
   "{name} entrou na CE de {clan} como convidado.": "{name} увійшов до CE {clan} як гість.",
   "Convidado removido da CE de {clan}.": "Гостя видалено з CE {clan}.",
+  "Esse personagem já joga neste servidor.": "Цей персонаж уже грає на цьому сервері.",
+  "Não foi possível adicionar o personagem ao time.": "Не вдалося додати персонажа до команди.",
+  "{name} entrou no time de {server}.": "{name} приєднався до команди {server}.",
+  "{name} saiu do time de {server}.": "{name} вийшов з команди {server}.",
 };
 
 const tables: Record<Locale, Record<string, string>> = { pt: {}, en, es, ko, uk };

@@ -283,6 +283,103 @@ export function allianceRoster(serverId: number): AllianceMemberRow[] {
   );
 }
 
+export type ExternalTeamMemberRow = {
+  character_id: number;
+  character_name: string;
+  class_name: string | null;
+  power_score: number;
+  yellow_tickets: number;
+  tickets_updated_at: string | null;
+  current_server_code: string | null;
+  current_server_label: string | null;
+};
+
+/**
+ * Jogadores adicionados à mão ao time deste servidor mesmo jogando em outro:
+ * a pessoa faz parte da organização, mas a conta está em outro servidor.
+ */
+export function externalTeamMembers(serverId: number): ExternalTeamMemberRow[] {
+  return queryAll<ExternalTeamMemberRow>(
+    `SELECT ch.id AS character_id,
+            ch.name AS character_name,
+            ch.class_name AS class_name,
+            ch.peak_power AS power_score,
+            COALESCE(tk.yellow_tickets, 0) AS yellow_tickets,
+            tk.updated_at AS tickets_updated_at,
+            COALESCE(hs.code, cs.code) AS current_server_code,
+            COALESCE(hs.label, cs.label) AS current_server_label
+     FROM team_external_members m
+     JOIN characters ch ON ch.id = m.character_id
+     LEFT JOIN team_tickets tk ON tk.character_id = ch.id
+     LEFT JOIN players pl ON pl.id = ch.player_id
+     LEFT JOIN servers cs ON cs.id = ch.server_id
+     LEFT JOIN servers hs ON hs.id = pl.home_server_id
+     WHERE m.server_id = ? AND ch.gone_at IS NULL
+     ORDER BY ch.peak_power DESC, ch.name COLLATE NOCASE ASC`,
+    serverId,
+  );
+}
+
+export function isExternalTeamMember(serverId: number, characterId: number): boolean {
+  return Boolean(
+    queryOne<{ ok: number }>(
+      "SELECT 1 AS ok FROM team_external_members WHERE server_id = ? AND character_id = ?",
+      serverId,
+      characterId,
+    ),
+  );
+}
+
+/**
+ * Adiciona um personagem de outro servidor ao time do servidor escolhido.
+ * Não cria vínculo duplicado e ignora o servidor onde o personagem já joga.
+ */
+export function linkExternalTeamMember(input: {
+  serverId: number;
+  characterId: number;
+  userId?: number | null;
+}): boolean {
+  const character = queryOne<{ server_id: number }>("SELECT server_id FROM characters WHERE id = ?", input.characterId);
+  if (!character || character.server_id === input.serverId) return false;
+
+  execute(
+    `INSERT INTO team_external_members (server_id, character_id, added_by, added_at)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(server_id, character_id) DO NOTHING`,
+    input.serverId,
+    input.characterId,
+    input.userId ?? null,
+    new Date().toISOString(),
+  );
+  return true;
+}
+
+export function unlinkExternalTeamMember(serverId: number, characterId: number): void {
+  execute(
+    "DELETE FROM team_external_members WHERE server_id = ? AND character_id = ?",
+    serverId,
+    characterId,
+  );
+}
+
+export type ExternalTeamServerRow = {
+  server_id: number;
+  code: string;
+  label: string;
+};
+
+/** Times de outros servidores em que o personagem foi adicionado à mão. */
+export function externalTeamServersForCharacter(characterId: number): ExternalTeamServerRow[] {
+  return queryAll<ExternalTeamServerRow>(
+    `SELECT s.id AS server_id, s.code AS code, s.label AS label
+     FROM team_external_members m
+     JOIN servers s ON s.id = m.server_id
+     WHERE m.character_id = ?
+     ORDER BY s.label COLLATE NOCASE ASC`,
+    characterId,
+  );
+}
+
 /** Um mês sem revisar os tickets amarelos do membro já conta como vencido. */
 export const TEAM_TICKETS_STALE_MS = 30 * 24 * 60 * 60 * 1000;
 

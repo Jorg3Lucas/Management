@@ -212,6 +212,16 @@ function migrate(db: DatabaseSync) {
       updated_at TEXT NOT NULL
     );
 
+    -- Membros do time que jogam em outro servidor: adicionados à mão no perfil
+    -- do jogador e exibidos no time do servidor escolhido.
+    CREATE TABLE IF NOT EXISTS team_external_members (
+      server_id INTEGER NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+      character_id INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+      added_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      added_at TEXT NOT NULL,
+      PRIMARY KEY (server_id, character_id)
+    );
+
     CREATE TABLE IF NOT EXISTS salary_periods (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       server_id INTEGER NOT NULL REFERENCES servers(id) ON DELETE CASCADE,

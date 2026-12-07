@@ -1125,6 +1125,130 @@ td.nowrap {
   align-items: start;
 }
 
+/* CE: clãs aliados em cartões */
+.ce-clan-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+}
+
+.ce-clan-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(180deg, var(--panel), var(--bg-soft));
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.ce-clan-card:hover {
+  border-color: rgba(124, 108, 245, 0.24);
+  box-shadow: var(--shadow-sm);
+}
+
+.ce-clan-card.is-active {
+  border-color: var(--gold-line);
+  box-shadow: var(--shadow-glow);
+}
+
+.ce-clan-figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  margin: 0;
+}
+
+.ce-clan-figures dt {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--muted-2);
+  font-weight: 700;
+}
+
+.ce-clan-figures dd {
+  margin: 2px 0 0;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  font-family: var(--mono);
+}
+
+/* CE: barra de progresso das doações */
+.ce-meter {
+  height: 6px;
+  margin-top: 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+}
+
+.ce-meter > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--gold-metal), var(--gold));
+  transition: width 0.25s ease;
+}
+
+.ce-head-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ce-donation-summary {
+  display: grid;
+  gap: 12px;
+  padding: 16px 20px;
+}
+
+.ce-meter-block {
+  display: grid;
+  gap: 2px;
+}
+
+.ce-donation-stats {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ce-amount-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ce-amount-input {
+  width: 118px;
+  text-align: right;
+}
+
+/* CE: esconder os dados das doações na tela */
+.ce-donations {
+  position: relative;
+}
+
+.ce-donations.is-hidden table {
+  filter: blur(6px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.ce-hidden-cover {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  background: rgba(6, 8, 17, 0.55);
+}
+
 .badge.ok {
   color: var(--ok);
   border-color: rgba(52, 211, 153, 0.3);

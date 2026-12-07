@@ -1,8 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { accessibleServers, canEditServer, requireUser } from "@/lib/auth";
-import { AutoSave } from "@/components/AutoSave";
-import { CopyPlayerName } from "@/components/CopyPlayerName";
+import { CeDonationsBoard, type CeDonationRow, type CeGuestOption } from "@/components/CeDonationsBoard";
 import { Flash, StatCard } from "@/components/ui";
 import { formatNumber } from "@/lib/format";
 import { getT } from "@/lib/i18n";
@@ -15,6 +14,7 @@ import {
   ceAlliedClans,
   ceDonors,
   ceGuestCandidates,
+  ceRunCounts,
   ceSummary,
   ceWeekStart,
   ceWeekTitle,
@@ -23,7 +23,8 @@ import {
   listCePlans,
   shiftWeek,
 } from "@/lib/ce";
-import { addCeGuestAction, removeCeGuestAction, saveCeDonationAction, saveCePlanAction } from "./actions";
+import { AutoSave } from "@/components/AutoSave";
+import { saveCePlanAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -83,12 +84,6 @@ export default async function CePage({ searchParams }: { searchParams: Promise<S
   // Gente de outro clã aliado que pode entrar na CE desta semana como convidada.
   const guestCandidates =
     selected && activeClan ? ceGuestCandidates(selected.id, activeClan.clan.id) : [];
-  const guestGroups = new Map<string, typeof guestCandidates>();
-  for (const candidate of guestCandidates) {
-    const list = guestGroups.get(candidate.clan_name) ?? [];
-    list.push(candidate);
-    guestGroups.set(candidate.clan_name, list);
-  }
 
   const donParam = donationFilter === "all" ? "" : `&don=${donationFilter}`;
   const kindParam = donorScope === "all" ? "" : `&kind=${donorScope}`;
@@ -110,19 +105,39 @@ export default async function CePage({ searchParams }: { searchParams: Promise<S
   const clanDonors = activeClan ? activeClan.donors.filter((donor) => donor.is_guest !== 1) : [];
   const guestDonors = activeClan ? activeClan.donors.filter((donor) => donor.is_guest === 1) : [];
   const scopedDonors =
-    donorScope === "members" ? clanDonors : donorScope === "guests" ? guestDonors : (activeClan?.donors ?? []);
-  const scopedDonated = scopedDonors.filter((donor) => donor.gold_done === 1).length;
-  const visibleDonors = scopedDonors.filter((donor) =>
-    donationFilter === "done"
-      ? donor.gold_done === 1
-      : donationFilter === "pending"
-        ? donor.gold_done !== 1
-        : true,
-  );
+    donorScope === "members"
+      ? clanDonors
+      : donorScope === "guests"
+        ? guestDonors
+        : (activeClan?.donors ?? []);
+  const donatedInScope = scopedDonors.filter((donor) => donor.gold_done === 1).length;
+  const goldInScope = scopedDonors.reduce((total, donor) => total + donor.gold_amount, 0);
+  const expectedInScope =
+    (activeClan?.expected ?? 0) * scopedDonors.length;
   const pendingDonors = scopedDonors.filter((donor) => donor.gold_done !== 1);
   const pendingShown = pendingDonors.slice(0, 8);
   const pendingRest = pendingDonors.length - pendingShown.length;
   const returnTo = activeClan ? clanHref(activeClan.clan.id) : weekHref(weekStart);
+
+  const runCounts = activeClan ? ceRunCounts(activeClan.plan.runs) : { running: 0, double: 0 };
+  const donationPercent =
+    expectedInScope > 0 ? Math.min(100, Math.round((goldInScope / expectedInScope) * 100)) : 0;
+
+  const donationRows: CeDonationRow[] = scopedDonors.map((donor) => ({
+    character_id: donor.character_id,
+    name: donor.name,
+    power_score: donor.power_score,
+    clan_name: donor.clan_name,
+    is_guest: donor.is_guest,
+    gold_done: donor.gold_done,
+    gold_amount: donor.gold_amount,
+  }));
+  const guestOptions: CeGuestOption[] = guestCandidates.map((candidate) => ({
+    id: candidate.id,
+    name: candidate.name,
+    power_score: candidate.power_score,
+    clan_name: candidate.clan_name,
+  }));
 
   return (
     <>
@@ -222,59 +237,67 @@ export default async function CePage({ searchParams }: { searchParams: Promise<S
                     <span className="badge">{t("ce.clanCount", { count: clanPlans.length })}</span>
                   </div>
                 </div>
-                <div className="table-wrap">
-                  <table className="data">
-                    <thead>
-                      <tr>
-                        <th>{t("common.clan")}</th>
-                        <th className="num">{t("clans.colMembers")}</th>
-                        <th className="num">{t("ce.colStatues")}</th>
-                        <th className="num">{t("ce.colDsEnergy")}</th>
-                        <th className="num">{t("ce.colGoldGt")}</th>
-                        <th className="num">{t("ce.colDonations")}</th>
-                        <th />
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {clanPlans.map((entry) => {
-                        const active = activeClan?.clan.id === entry.clan.id;
-                        return (
-                          <tr
-                            key={entry.clan.id}
-                            style={active ? { background: "rgba(124, 108, 245, 0.07)" } : undefined}
-                          >
-                            <td className="cell-title" data-label={t("common.clan")}>
-                              <Link className="player-name" href={clanHref(entry.clan.id)}>
-                                {entry.clan.name}
-                              </Link>{" "}
-                              {active ? <span className="badge gold">{t("ce.open")}</span> : null}
-                            </td>
-                            <td className="num mono" data-label={t("clans.colMembers")}>
-                              {formatNumber(entry.clan.members, locale)}
-                            </td>
-                            <td className="num mono" data-label={t("ce.colStatues")}>
-                              {formatNumber(entry.summary.statues, locale)}
-                            </td>
-                            <td className="num mono" data-label={t("ce.colDsEnergy")}>
-                              {formatNumber(entry.summary.darksteel, locale)} /{" "}
-                              {formatNumber(entry.summary.energy, locale)}
-                            </td>
-                            <td className="num mono" data-label={t("ce.colGoldGt")}>
-                              {formatNumber(Math.round(entry.summary.requiredGold), locale)}
-                            </td>
-                            <td className="num mono" data-label={t("ce.colDonations")}>
-                              {formatNumber(entry.donated, locale)}/{formatNumber(entry.donors.length, locale)}
-                            </td>
-                            <td className="num">
-                              <Link className={`btn sm ${active ? "primary" : "ghost"}`} href={clanHref(entry.clan.id)}>
-                                {t("ce.openAction")}
-                              </Link>
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                <div className="card-body">
+                  <div className="ce-clan-grid">
+                    {clanPlans.map((entry) => {
+                      const active = activeClan?.clan.id === entry.clan.id;
+                      const percent =
+                        entry.plan.participants > 0
+                          ? Math.min(100, Math.round((entry.donated / entry.plan.participants) * 100))
+                          : 0;
+                      return (
+                        <div key={entry.clan.id} className={`ce-clan-card${active ? " is-active" : ""}`}>
+                          <div className="spread" style={{ gap: 8 }}>
+                            <Link className="player-name" href={clanHref(entry.clan.id)}>
+                              {entry.clan.name}
+                            </Link>
+                            {active ? <span className="badge gold">{t("ce.open")}</span> : null}
+                          </div>
+
+                          <dl className="ce-clan-figures">
+                            <div>
+                              <dt>{t("clans.colMembers")}</dt>
+                              <dd>{formatNumber(entry.clan.members, locale)}</dd>
+                            </div>
+                            <div>
+                              <dt>{t("ce.colStatues")}</dt>
+                              <dd>{formatNumber(entry.summary.statues, locale)}</dd>
+                            </div>
+                            <div>
+                              <dt>{t("ce.colDsEnergy")}</dt>
+                              <dd>
+                                {formatNumber(entry.summary.darksteel, locale)} /{" "}
+                                {formatNumber(entry.summary.energy, locale)}
+                              </dd>
+                            </div>
+                            <div>
+                              <dt>{t("ce.colGoldGt")}</dt>
+                              <dd>{formatNumber(Math.round(entry.summary.requiredGold), locale)}</dd>
+                            </div>
+                          </dl>
+
+                          <div className="ce-clan-donations">
+                            <div className="spread" style={{ gap: 8 }}>
+                              <span className="small muted">
+                                {t("ce.clanProgress", {
+                                  donated: formatNumber(entry.donated, locale),
+                                  participants: formatNumber(entry.plan.participants, locale),
+                                })}
+                              </span>
+                              <span className="badge">{percent}%</span>
+                            </div>
+                            <div className="ce-meter" aria-hidden="true">
+                              <span style={{ width: `${percent}%` }} />
+                            </div>
+                          </div>
+
+                          <Link className="btn sm ghost" href={clanHref(entry.clan.id)}>
+                            {t("ce.openAction")} →
+                          </Link>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </section>
 
@@ -306,17 +329,54 @@ export default async function CePage({ searchParams }: { searchParams: Promise<S
                     <StatCard
                       label={t("ce.statDarksteel")}
                       value={formatNumber(activeClan.summary.darksteel, locale)}
-                      foot={t("ce.fromClan")}
-                    />
-                    <StatCard
-                      label={t("ce.statEnergy")}
-                      value={formatNumber(activeClan.summary.energy, locale)}
-                      foot={t("ce.fromClan")}
+                      foot={t("ce.statEnergyFoot", {
+                        energy: formatNumber(activeClan.summary.energy, locale),
+                      })}
                     />
                     <StatCard
                       label={t("ce.statGold")}
                       value={formatNumber(Math.round(activeClan.summary.requiredGold), locale)}
-                      foot={t("ce.statGoldFoot", { gold: formatNumber(activeClan.summary.gold, locale) })}
+                      foot={t("ce.statGoldFoot", {
+                        gold: formatNumber(activeClan.summary.gold, locale),
+                      })}
+                    />
+                    <StatCard
+                      label={t("ce.statRuns")}
+                      value={`${formatNumber(runCounts.running, locale)}/${CE_EXPEDITIONS.length}`}
+                      foot={t("ce.statRunsFoot", { double: formatNumber(runCounts.double, locale) })}
+                    />
+                    <StatCard
+                      label={t("ce.participantsLabel")}
+                      value={formatNumber(activeClan.plan.participants, locale)}
+                      foot={t("ce.statParticipantsFoot", {
+                        members: formatNumber(activeClan.clan.members, locale),
+                      })}
+                    />
+                    <StatCard
+                      label={t("ce.collected")}
+                      value={formatNumber(goldInScope, locale)}
+                      foot={t("ce.statCollectedFoot", {
+                        gold: formatNumber(expectedInScope, locale),
+                        percent: donationPercent,
+                      })}
+                    />
+                    <StatCard
+                      label={t("ce.statExpected")}
+                      value={
+                        activeClan.expected > 0
+                          ? formatNumber(Math.round(activeClan.expected), locale)
+                          : "—"
+                      }
+                      foot={t("ce.statExpectedFoot", {
+                        count: formatNumber(activeClan.plan.participants, locale),
+                      })}
+                    />
+                    <StatCard
+                      label={t("ce.statPending")}
+                      value={formatNumber(pendingDonors.length, locale)}
+                      foot={t("ce.statPendingFoot", {
+                        percent: donationPercent,
+                      })}
                     />
                   </div>
 
@@ -371,6 +431,7 @@ export default async function CePage({ searchParams }: { searchParams: Promise<S
                                 <th>{t("ce.colExpedition")}</th>
                                 <th>{t("ce.colClanPlan")}</th>
                                 <th className="num">{t("ce.colStatues")}</th>
+                                <th className="num">{t("ce.colDsEnergy")}</th>
                               </tr>
                             </thead>
                             <tbody>
@@ -398,6 +459,11 @@ export default async function CePage({ searchParams }: { searchParams: Promise<S
                                       </select>
                                     </td>
                                     <td className="num mono">{formatNumber(epicStatues(ce.no, run), locale)}</td>
+                                    <td className="num mono">
+                                      {run === "x0"
+                                        ? "—"
+                                        : formatNumber(ce.no * 125_000, locale)}
+                                    </td>
                                   </tr>
                                 );
                               })}
@@ -405,7 +471,7 @@ export default async function CePage({ searchParams }: { searchParams: Promise<S
                           </table>
                         </div>
 
-                        <div className="panel-body spread" style={{ gap: 12 }}>
+                        <div className="panel-body" style={{ display: "grid", gap: 6 }}>
                           <span className="small muted">
                             {t("ce.footer", {
                               statues: formatNumber(activeClan.summary.statues, locale),
@@ -415,238 +481,49 @@ export default async function CePage({ searchParams }: { searchParams: Promise<S
                               gt: formatNumber(Math.round(activeClan.summary.requiredGold), locale),
                             })}
                           </span>
+                          <span className="small muted">
+                            {t("ce.ghostTradeNote", {
+                              tax: Math.round(CE_GHOST_TRADE_TAX * 100),
+                              rounded: Math.round(CE_GHOST_TRADE_TAX_ROUNDED * 100),
+                            })}
+                          </span>
                         </div>
                       </form>
                     </section>
 
-                    <section className="card">
-                      <div className="card-head">
-                        <div>
-                          <div className="card-title">{t("ce.donationsTitle")}</div>
-                          <div className="card-sub">
-                            {t("ce.donationsSub", {
-                              clan: activeClan.clan.name,
-                              amount:
-                                activeClan.plan.participants > 0
-                                  ? formatNumber(Math.round(activeClan.expected), locale)
-                                  : "—",
-                            })}
-                          </div>
-                          {scopedDonors.length > 0 ? (
-                            <div
-                              className="small muted"
-                              style={{ marginTop: 4 }}
-                              title={pendingDonors.map((donor) => donor.name).join(", ")}
-                            >
-                              {pendingDonors.length === 0
-                                ? t("ce.pendingAllDone")
-                                : t("ce.pendingSummary", {
-                                    count: formatNumber(pendingDonors.length, locale),
-                                    names: pendingShown.map((donor) => donor.name).join(", "),
-                                  })}
-                              {pendingRest > 0
-                                ? ` ${t("ce.pendingMore", {
-                                    count: formatNumber(pendingRest, locale),
-                                  })}`
-                                : null}
-                            </div>
-                          ) : null}
-                        </div>
-                        <div
-                          style={{
-                            display: "flex",
-                            flexDirection: "column",
-                            gap: 6,
-                            alignItems: "flex-end",
-                          }}
-                        >
-                          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-                            <Link
-                              className={`btn sm ${donationFilter === "all" ? "primary" : "ghost"}`}
-                              href={donationHref("all")}
-                            >
-                              {t("ce.filterAll")} · {formatNumber(scopedDonors.length, locale)}
-                            </Link>
-                            <Link
-                              className={`btn sm ${donationFilter === "done" ? "primary" : "ghost"}`}
-                              href={donationHref("done")}
-                            >
-                              {t("ce.filterDone")} · {formatNumber(scopedDonated, locale)}
-                            </Link>
-                            <Link
-                              className={`btn sm ${donationFilter === "pending" ? "primary" : "ghost"}`}
-                              href={donationHref("pending")}
-                            >
-                              {t("ce.filterPending")} ·{" "}
-                              {formatNumber(scopedDonors.length - scopedDonated, locale)}
-                            </Link>
-                          </div>
-                          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
-                            <Link
-                              className={`btn sm ${donorScope === "all" ? "primary" : "ghost"}`}
-                              href={scopeHref("all")}
-                            >
-                              {t("ce.kindAll")}
-                            </Link>
-                            <Link
-                              className={`btn sm ${donorScope === "members" ? "primary" : "ghost"}`}
-                              href={scopeHref("members")}
-                            >
-                              {t("ce.kindMembers")} · {formatNumber(clanDonors.length, locale)}
-                            </Link>
-                            <Link
-                              className={`btn sm ${donorScope === "guests" ? "primary" : "ghost"}`}
-                              href={scopeHref("guests")}
-                            >
-                              {t("ce.kindGuests")} · {formatNumber(guestDonors.length, locale)}
-                            </Link>
-                          </div>
-                        </div>
-                      </div>
-
-                      {activeClan.donors.length === 0 ? (
-                        <div className="card-body">
-                          <p className="small muted" style={{ margin: 0 }}>
-                            {t("ce.noMembersSynced")}
-                          </p>
-                        </div>
-                      ) : visibleDonors.length === 0 ? (
-                        <div className="card-body">
-                          <p className="small muted" style={{ margin: 0 }}>
-                            {t("ce.filterEmpty")}
-                          </p>
-                        </div>
-                      ) : (
-                        <div className="table-wrap">
-                          <table className="data">
-                            <thead>
-                              <tr>
-                                <th>{t("common.player")}</th>
-                                <th className="num">{t("players.colPower")}</th>
-                                <th>{t("ce.colGold")}</th>
-                                <th />
-                              </tr>
-                            </thead>
-                            <tbody>
-                              {visibleDonors.map((donor) => (
-                                <tr
-                                  key={donor.character_id}
-                                  className={donor.gold_done === 1 ? "row-ok" : undefined}
-                                >
-                                  <td className="cell-title" data-label={t("common.player")}>
-                                    <CopyPlayerName
-                                      name={donor.name}
-                                      href={`/players/${donor.character_id}`}
-                                    />{" "}
-                                    {donor.is_guest === 1 ? (
-                                      <span className="badge" title={t("ce.guestTag")}>
-                                        {donor.clan_name}
-                                      </span>
-                                    ) : null}
-                                  </td>
-                                  <td className="num mono" data-label={t("players.colPower")}>
-                                    {formatNumber(donor.power_score, locale)}
-                                  </td>
-                                  <td data-label={t("ce.colGold")}>
-                                    <form action={saveCeDonationAction} className="row" style={{ gap: 8 }}>
-                                      <AutoSave delay={300} />
-                                      <input type="hidden" name="serverId" value={selected.id} />
-                                      <input type="hidden" name="clanId" value={activeClan.clan.id} />
-                                      <input type="hidden" name="week" value={weekStart} />
-                                      <input type="hidden" name="redirectTo" value={returnTo} />
-                                      <input type="hidden" name="characterId" value={donor.character_id} />
-                                      <input type="hidden" name="name" value={donor.name} />
-                                      <label className="small">
-                                        <input
-                                          type="checkbox"
-                                          name="gold"
-                                          value="1"
-                                          defaultChecked={donor.gold_done === 1}
-                                        />{" "}
-                                        {t("ce.donated")}
-                                      </label>
-                                    </form>
-                                  </td>
-                                  <td className="cell-action">
-                                    {donor.is_guest === 1 ? (
-                                      <form
-                                        action={removeCeGuestAction}
-                                        className="inline-form"
-                                        style={{ justifyContent: "flex-end" }}
-                                      >
-                                        <input type="hidden" name="serverId" value={selected.id} />
-                                        <input type="hidden" name="clanId" value={activeClan.clan.id} />
-                                        <input type="hidden" name="week" value={weekStart} />
-                                        <input type="hidden" name="redirectTo" value={returnTo} />
-                                        <input
-                                          type="hidden"
-                                          name="characterId"
-                                          value={donor.character_id}
-                                        />
-                                        <button
-                                          className="btn sm ghost"
-                                          type="submit"
-                                          title={t("ce.removeGuestHint")}
-                                        >
-                                          {t("ce.removeGuest")}
-                                        </button>
-                                      </form>
-                                    ) : null}
-                                  </td>
-                                </tr>
-                              ))}
-                            </tbody>
-                          </table>
-                        </div>
-                      )}
-
-                      <div className="card-body" style={{ borderTop: "1px solid var(--border-soft)" }}>
-                        {guestCandidates.length === 0 ? (
-                          <p className="small muted" style={{ margin: 0 }}>
-                            {t("ce.guestEmpty")}
-                          </p>
-                        ) : (
-                          <form action={addCeGuestAction} className="filters" style={{ margin: 0 }}>
-                            <input type="hidden" name="serverId" value={selected.id} />
-                            <input type="hidden" name="clanId" value={activeClan.clan.id} />
-                            <input type="hidden" name="week" value={weekStart} />
-                            <input type="hidden" name="redirectTo" value={returnTo} />
-                            <div className="field" style={{ flex: "1 1 240px" }}>
-                              <label htmlFor="ce-guest">{t("ce.guestLabel")}</label>
-                              <select id="ce-guest" name="characterId" defaultValue="" required>
-                                <option value="" disabled>
-                                  {t("ce.guestPlaceholder")}
-                                </option>
-                                {Array.from(guestGroups.entries()).map(([clanName, list]) => (
-                                  <optgroup key={clanName} label={clanName}>
-                                    {list.map((candidate) => (
-                                      <option key={candidate.id} value={candidate.id}>
-                                        {candidate.name} · {formatNumber(candidate.power_score, locale)}
-                                      </option>
-                                    ))}
-                                  </optgroup>
-                                ))}
-                              </select>
-                            </div>
-                            <button className="btn" type="submit">
-                              {t("ce.addGuestAction")}
-                            </button>
-                          </form>
-                        )}
-                        <p className="small muted" style={{ marginTop: 8 }}>
-                          {t("ce.guestHint", { clan: activeClan.clan.name })}
-                        </p>
-                      </div>
-
-                      <div className="panel-body">
-                        <p className="small muted" style={{ margin: 0 }}>
-                          {t("ce.ghostTradeNote", {
-                            tax: Math.round(CE_GHOST_TRADE_TAX * 100),
-                            rounded: Math.round(CE_GHOST_TRADE_TAX_ROUNDED * 100),
-                          })}
-                        </p>
-                      </div>
-                    </section>
+                    <CeDonationsBoard
+                      serverId={selected.id}
+                      clanId={activeClan.clan.id}
+                      clanName={activeClan.clan.name}
+                      weekStart={weekStart}
+                      weekLabel={ceWeekTitle(weekStart, locale)}
+                      redirectTo={returnTo}
+                      expected={activeClan.expected}
+                      filter={donationFilter}
+                      scope={donorScope}
+                      filterHrefs={{
+                        all: donationHref("all"),
+                        done: donationHref("done"),
+                        pending: donationHref("pending"),
+                      }}
+                      scopeHrefs={{
+                        all: scopeHref("all"),
+                        members: scopeHref("members"),
+                        guests: scopeHref("guests"),
+                      }}
+                      donors={donationRows}
+                      counts={{
+                        all: scopedDonors.length,
+                        done: donatedInScope,
+                        pending: scopedDonors.length - donatedInScope,
+                      }}
+                      scopeCounts={{
+                        all: activeClan.donors.length,
+                        members: clanDonors.length,
+                        guests: guestDonors.length,
+                      }}
+                      guestCandidates={guestOptions}
+                    />
                   </div>
 
                   <details className="panel" style={{ marginTop: 16 }}>

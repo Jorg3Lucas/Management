@@ -98,14 +98,18 @@ export async function saveCeDonationAction(formData: FormData): Promise<void> {
     redirect(back(redirectTo, "error", m("Membro inválido para este clã.")));
   }
 
-  const gold = formData.get("gold") === "1";
+  // Ouro personalizado: o valor digitado é o que o membro doou (0 = nada).
+  const goldRaw = Number(formData.get("gold"));
+  const goldAmount = Number.isFinite(goldRaw)
+    ? Math.max(0, Math.min(1_000_000_000, Math.round(goldRaw)))
+    : 0;
   const planId = getOrCreateCePlan({ serverId, weekStart, clanId, userId: user.id });
 
   if (!ceDonorAllowed(planId, characterId, serverId, clanId)) {
     redirect(back(redirectTo, "error", m("Membro inválido para este clã.")));
   }
 
-  setCeDonation({ planId, characterId, gold });
+  setCeDonation({ planId, characterId, goldAmount });
 
   logAudit({
     user,
@@ -113,7 +117,7 @@ export async function saveCeDonationAction(formData: FormData): Promise<void> {
     entity: "clan",
     entityId: clanId,
     serverId,
-    detail: `Semana ${weekStart} · ${clan.name}: ${name || `personagem ${characterId}`} — ouro ${gold ? "doado" : "pendente"}`,
+    detail: `Semana ${weekStart} · ${clan.name}: ${name || `personagem ${characterId}`} — ouro doado ${goldAmount}`,
   });
 
   revalidatePath("/ce");

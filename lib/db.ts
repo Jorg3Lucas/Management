@@ -273,6 +273,7 @@ function migrate(db: DatabaseSync) {
       plan_id INTEGER NOT NULL REFERENCES ce_plans(id) ON DELETE CASCADE,
       character_id INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
       gold_done INTEGER NOT NULL DEFAULT 0,
+      gold_amount INTEGER NOT NULL DEFAULT 0,
       updated_at TEXT NOT NULL,
       PRIMARY KEY (plan_id, character_id)
     );
@@ -645,6 +646,8 @@ function migrate(db: DatabaseSync) {
   ensureColumn(db, "salary_entries", "slot", "INTEGER");
   // Custo pago pelo vale (desconta) ou pelo castelo (pago por hora, não desconta).
   ensureColumn(db, "salary_entries", "source", "TEXT NOT NULL DEFAULT 'vale'");
+  // Ouro personalizado por membro da CE: o valor doado de fato na semana.
+  ensureColumn(db, "ce_donations", "gold_amount", "INTEGER NOT NULL DEFAULT 0");
   ensureColumn(db, "salary_members", "preference", "TEXT NOT NULL DEFAULT 'darksteel'");
   ensureColumn(db, "salary_members", "stone_split", "TEXT NOT NULL DEFAULT 'half'");
   ensureColumn(db, "salary_members", "attended_heist", "INTEGER NOT NULL DEFAULT 0");

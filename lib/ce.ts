@@ -91,6 +91,18 @@ export type CeSummary = {
   requiredGold: number;
 };
 
+/** Quantas CEs entram no plano e quantas vão de x2 (as que pagam ouro). */
+export function ceRunCounts(runs: CePlan): { running: number; double: number } {
+  let running = 0;
+  let double = 0;
+  for (const ce of CE_EXPEDITIONS) {
+    const run = runs[ce.no] ?? "x0";
+    if (run !== "x0") running += 1;
+    if (run === "x2") double += 1;
+  }
+  return { running, double };
+}
+
 export function ceSummary(runs: CePlan): CeSummary {
   let statues = 0;
   let darksteel = 0;
@@ -338,6 +350,8 @@ export type CeDonor = {
   /** 1 quando o membro é de outro clã aliado e foi trazido como convidado. */
   is_guest: number;
   gold_done: number;
+  /** Ouro doado de fato; 0 enquanto a doação não foi registrada. */
+  gold_amount: number;
 };
 
 /**
@@ -349,7 +363,8 @@ export function ceDonors(serverId: number, clanId: number, planId: number | null
     `SELECT c.id AS character_id, c.name, c.power_score,
             c.clan_id, cl.name AS clan_name,
             CASE WHEN c.clan_id = ? THEN 0 ELSE 1 END AS is_guest,
-            COALESCE(d.gold_done, 0) AS gold_done
+            COALESCE(d.gold_done, 0) AS gold_done,
+            COALESCE(d.gold_amount, 0) AS gold_amount
      FROM characters c
      JOIN clans cl ON cl.id = c.clan_id
      LEFT JOIN ce_donations d ON d.character_id = c.id AND d.plan_id = ?
@@ -454,13 +469,17 @@ export function characterInClan(characterId: number, serverId: number, clanId: n
   );
 }
 
-/** Grava a doação de ouro de um membro; desmarcado, a linha sai da tabela. */
+/**
+ * Grava o ouro doado de um membro (valor personalizado). Zero remove a
+ * doação; o valor máximo evita que um número colado quebre os totais.
+ */
 export function setCeDonation(input: {
   planId: number;
   characterId: number;
-  gold: boolean;
+  goldAmount: number;
 }): void {
-  if (!input.gold) {
+  const amount = Math.max(0, Math.min(1_000_000_000, Math.round(input.goldAmount)));
+  if (amount <= 0) {
     execute(
       "DELETE FROM ce_donations WHERE plan_id = ? AND character_id = ?",
       input.planId,
@@ -470,13 +489,15 @@ export function setCeDonation(input: {
   }
 
   execute(
-    `INSERT INTO ce_donations (plan_id, character_id, gold_done, updated_at)
-     VALUES (?, ?, 1, ?)
+    `INSERT INTO ce_donations (plan_id, character_id, gold_done, gold_amount, updated_at)
+     VALUES (?, ?, 1, ?, ?)
      ON CONFLICT(plan_id, character_id) DO UPDATE SET
        gold_done = 1,
+       gold_amount = excluded.gold_amount,
        updated_at = excluded.updated_at`,
     input.planId,
     input.characterId,
+    amount,
     new Date().toISOString(),
   );
 }

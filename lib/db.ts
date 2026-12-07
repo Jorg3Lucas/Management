@@ -203,6 +203,15 @@ function migrate(db: DatabaseSync) {
 
     CREATE INDEX IF NOT EXISTS idx_clan_teams_team ON clan_teams (team_id);
 
+    -- Tickets amarelos de cada membro do time: preenchidos à mão. A data da
+    -- última alteração alimenta o aviso de um mês sem revisão.
+    CREATE TABLE IF NOT EXISTS team_tickets (
+      character_id INTEGER PRIMARY KEY REFERENCES characters(id) ON DELETE CASCADE,
+      server_id INTEGER NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+      yellow_tickets INTEGER NOT NULL DEFAULT 0,
+      updated_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS salary_periods (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       server_id INTEGER NOT NULL REFERENCES servers(id) ON DELETE CASCADE,

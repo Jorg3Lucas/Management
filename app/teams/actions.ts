@@ -17,6 +17,7 @@ import {
   isValidTeamColor,
   TEAM_COLORS,
   TEAM_SERVER_COOKIE,
+  saveTeamTickets,
   updateTeam,
 } from "@/lib/teams";
 
@@ -215,6 +216,29 @@ export async function assignTeamClanAction(formData: FormData): Promise<void> {
         : m("{clan} sem time.", { clan: clan.name }),
     ),
   );
+}
+
+/**
+ * Salva os tickets amarelos de um membro direto da tabela da página Times.
+ * Sem redirect: o autosave recarrega os dados no lugar.
+ */
+export async function saveTeamTicketsAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const characterId = Number(formData.get("characterId"));
+  const character = getCharacterWithServer(characterId);
+  if (!character) return;
+  if (!canEditServer(user, character.server_id)) return;
+
+  const raw = String(formData.get("yellowTickets") ?? "").trim();
+  if (!/^\d{1,6}$/.test(raw)) return;
+
+  saveTeamTickets({
+    characterId,
+    serverId: character.server_id,
+    yellowTickets: Number(raw),
+  });
+
+  revalidatePath("/teams");
 }
 
 /** Vínculo individual: vale só para o personagem e tem prioridade sobre o time do clã. */

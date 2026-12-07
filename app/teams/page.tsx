@@ -3,15 +3,18 @@ import { cookies } from "next/headers";
 import type { Metadata } from "next";
 import { accessibleServers, canEditServer, requireUser } from "@/lib/auth";
 import { formatNumber, formatPower } from "@/lib/format";
+import { formatDate } from "@/lib/time";
 import { getT } from "@/lib/i18n";
 import {
   TEAM_SERVER_COOKIE,
   allianceRoster,
   ensureAllianceTeam,
+  teamTicketsFresh,
   type AllianceMemberRow,
 } from "@/lib/teams";
 import { Flash, StatCard } from "@/components/ui";
-import { selectTeamServerAction } from "./actions";
+import { AutoSave } from "@/components/AutoSave";
+import { saveTeamTicketsAction, selectTeamServerAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -126,6 +129,8 @@ export default async function TeamsPage({
 
           {clans.length === 0 ? <div className="alert">{t("teams.noAllies", { server: selected.label })}</div> : null}
 
+          {clans.length > 0 ? <p className="table-hint">{t("teams.ticketsHint")}</p> : null}
+
           {clans.map((clan) => (
             <section key={clan.id} className="card" style={{ marginBottom: 16 }}>
               <div className="card-head">
@@ -144,22 +149,68 @@ export default async function TeamsPage({
                 </div>
               </div>
               <div className="card-body tight">
-                <div className="roster-toolbar">
-                  <span className="small muted">{t("teams.members")}</span>
-                  <span className="badge">{formatNumber(clan.members.length, locale)}</span>
-                </div>
-                <div className="list">
-                  {clan.members.map((member) => (
-                    <div key={member.character_id} className="list-row">
-                      <div className="row" style={{ gap: 8, minWidth: 0 }}>
-                        <Link className="player-name" href={`/players/${member.character_id}`}>
-                          {member.character_name}
-                        </Link>
-                        <span className="small muted">{member.class_name ?? "—"}</span>
-                      </div>
-                      <span className="small mono">{formatPower(member.power_score, locale)}</span>
-                    </div>
-                  ))}
+                <div className="table-wrap">
+                  <table className="data">
+                    <thead>
+                      <tr>
+                        <th>{t("teams.colPlayer")}</th>
+                        <th>{t("teams.colClass")}</th>
+                        <th className="num">{t("teams.colPower")}</th>
+                        <th>{t("teams.colTickets")}</th>
+                        <th>{t("teams.colStatus")}</th>
+                        <th>{t("teams.colServer")}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {clan.members.map((member) => {
+                        const fresh = teamTicketsFresh(member.tickets_updated_at);
+                        return (
+                          <tr key={member.character_id}>
+                            <td>
+                              <Link className="player-name" href={`/players/${member.character_id}`}>
+                                {member.character_name}
+                              </Link>
+                            </td>
+                            <td className="small muted nowrap">{member.class_name ?? "—"}</td>
+                            <td className="num mono">{formatPower(member.power_score, locale)}</td>
+                            <td>
+                              <form action={saveTeamTicketsAction} className="inline-form">
+                                <AutoSave delay={600} />
+                                <input type="hidden" name="characterId" value={member.character_id} />
+                                <input
+                                  className="ticket-input"
+                                  type="number"
+                                  name="yellowTickets"
+                                  min={0}
+                                  max={999999}
+                                  step={1}
+                                  inputMode="numeric"
+                                  defaultValue={member.yellow_tickets}
+                                  placeholder="0"
+                                  aria-label={t("teams.ticketsAria", { player: member.character_name })}
+                                />
+                              </form>
+                            </td>
+                            <td className="nowrap">
+                              <span className={`badge ${fresh ? "ok" : "err"}`}>
+                                {fresh ? t("teams.ticketsFresh") : t("teams.ticketsStale")}
+                              </span>
+                              <div className="player-clan">
+                                {member.tickets_updated_at
+                                  ? t("teams.ticketsUpdatedOn", {
+                                      date: formatDate(member.tickets_updated_at, locale),
+                                    })
+                                  : t("teams.ticketsNever")}
+                              </div>
+                            </td>
+                            <td className="nowrap">
+                              <span className="badge">{member.current_server_label ?? "—"}</span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
                 </div>
               </div>
             </section>

@@ -4194,3 +4194,19 @@ table.data tfoot td.num {
 .card > summary.card-head {
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.022), transparent 85%);
 }
+
+/* ---------- Times: tickets amarelos ---------- */
+
+.ticket-input {
+  width: 96px;
+  min-height: 32px;
+  padding: 5px 8px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+  color: var(--gold);
+}
+
+.ticket-input::placeholder {
+  color: var(--muted-2);
+}

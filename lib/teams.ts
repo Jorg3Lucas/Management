@@ -246,6 +246,10 @@ export type AllianceMemberRow = {
   character_name: string;
   class_name: string | null;
   power_score: number;
+  yellow_tickets: number;
+  tickets_updated_at: string | null;
+  current_server_code: string | null;
+  current_server_label: string | null;
 };
 
 /**
@@ -260,14 +264,56 @@ export function allianceRoster(serverId: number): AllianceMemberRow[] {
             ch.id AS character_id,
             ch.name AS character_name,
             ch.class_name AS class_name,
-            ch.peak_power AS power_score
+            ch.peak_power AS power_score,
+            COALESCE(tk.yellow_tickets, 0) AS yellow_tickets,
+            tk.updated_at AS tickets_updated_at,
+            COALESCE(hs.code, cs.code) AS current_server_code,
+            COALESCE(hs.label, cs.label) AS current_server_label
      FROM characters ch
      JOIN clans c ON c.id = ch.clan_id
      JOIN clan_relations r
        ON r.server_id = ch.server_id AND r.clan_id = ch.clan_id AND r.stance = 'ally'
+     LEFT JOIN team_tickets tk ON tk.character_id = ch.id
+     LEFT JOIN players pl ON pl.id = ch.player_id
+     LEFT JOIN servers cs ON cs.id = ch.server_id
+     LEFT JOIN servers hs ON hs.id = pl.home_server_id
      WHERE ch.server_id = ? AND ch.gone_at IS NULL
      ORDER BY c.name COLLATE NOCASE ASC, ch.peak_power DESC, ch.name COLLATE NOCASE ASC`,
     serverId,
+  );
+}
+
+/** Um mês sem revisar os tickets amarelos do membro já conta como vencido. */
+export const TEAM_TICKETS_STALE_MS = 30 * 24 * 60 * 60 * 1000;
+
+export function teamTicketsFresh(updatedAt: string | null): boolean {
+  if (!updatedAt) return false;
+  const time = new Date(updatedAt).getTime();
+  if (Number.isNaN(time)) return false;
+  return Date.now() - time < TEAM_TICKETS_STALE_MS;
+}
+
+/**
+ * Grava os tickets amarelos de um personagem. Só muda a data da última
+ * atualização quando o número realmente muda, para salvar sem reiniciar o prazo.
+ */
+export function saveTeamTickets(input: {
+  characterId: number;
+  serverId: number;
+  yellowTickets: number;
+}): void {
+  execute(
+    `INSERT INTO team_tickets (character_id, server_id, yellow_tickets, updated_at)
+     VALUES (?, ?, ?, ?)
+     ON CONFLICT(character_id) DO UPDATE SET
+       server_id = excluded.server_id,
+       yellow_tickets = excluded.yellow_tickets,
+       updated_at = excluded.updated_at
+     WHERE team_tickets.yellow_tickets <> excluded.yellow_tickets`,
+    input.characterId,
+    input.serverId,
+    input.yellowTickets,
+    new Date().toISOString(),
   );
 }
 

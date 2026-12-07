@@ -628,6 +628,7 @@ const es: Record<MessageKey, string> = {
   "castleBoard.unsaved": "cambios sin guardar",
   "castleBoard.distributed": "{used}/{total} cofres repartidos",
   "castleBoard.left": "restantes",
+  "castleBoard.goldEach": "{gold} gold cada uno",
   "castleBoard.all": "Todos · {count}",
   "castleBoard.searchPlaceholder": "Buscar jugador...",
   "castleBoard.searchAria": "Buscar jugador",

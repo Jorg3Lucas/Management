@@ -82,19 +82,21 @@ export async function saveCastlePrizesAction(formData: FormData): Promise<void> 
     entity: "server",
     entityId: serverId,
     serverId,
-    detail: `Baú de ${castleMonthTitle(monthStart)} · ${result.assigned} baú(s) para ${result.members} membro(s): ${detail}`,
+    detail: `Baú de ${castleMonthTitle(monthStart)} · ${result.assigned} baú(s) para ${result.members} membro(s): ${detail} · custo ${result.gold} gold`,
   });
 
   revalidatePath("/castle");
+  revalidatePath("/castle-resources");
   const { m } = await getT();
   redirect(
     back(
       redirectTo,
       "ok",
-      m("Baú de {month} salvo: {chests} baú(s) para {members} membro(s).", {
+      m("Baú de {month} salvo: {chests} baú(s) para {members} membro(s). Custo de {gold} gold lançado na gestão do castelo.", {
         month: castleMonthTitle(monthStart),
         chests: result.assigned,
         members: result.members,
+        gold: result.gold,
       }),
     ),
   );

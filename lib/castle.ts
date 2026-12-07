@@ -1,7 +1,9 @@
+import { syncCastlePrizeGoldCost } from "./castle-resources";
 import { execute, queryAll, queryOne, transaction } from "./db";
 import {
   CASTLE_PRIZES,
   castlePrizeCounts,
+  castlePrizeGoldCost,
   isCastlePrizeKey,
   sortCastlePrizes,
   type CastlePrizeCounts,
@@ -68,7 +70,7 @@ export function castlePrizeUpdatedAt(serverId: number, monthStart: string): stri
 }
 
 export type CastlePrizeSaveResult =
-  | { ok: true; assigned: number; members: number; counts: CastlePrizeCounts }
+  | { ok: true; assigned: number; members: number; counts: CastlePrizeCounts; gold: number }
   | { ok: false; error: string };
 
 /**
@@ -126,6 +128,7 @@ export function saveCastlePrizeDistribution(input: {
     }
   }
 
+  const gold = castlePrizeGoldCost(counts);
   const now = new Date().toISOString();
   transaction(() => {
     execute(
@@ -157,10 +160,18 @@ export function saveCastlePrizeDistribution(input: {
       input.serverId,
       input.monthStart,
     );
+    // Os baús são comprados com ouro do castelo: o custo entra sozinho no livro do mês.
+    syncCastlePrizeGoldCost({
+      serverId: input.serverId,
+      monthStart: input.monthStart,
+      userId: input.userId,
+      label: `Baús do castelo · ${chosen.length} baú(s)`,
+      gold,
+    });
   });
 
   const members = new Set(chosen.map((entry) => entry.characterId)).size;
-  return { ok: true, assigned: chosen.length, members, counts };
+  return { ok: true, assigned: chosen.length, members, counts, gold };
 }
 
 export type CastlePrizeDeliveryResult = { delivered: boolean; name: string };

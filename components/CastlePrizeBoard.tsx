@@ -230,6 +230,9 @@ export function CastlePrizeBoard({ serverId, monthStart, redirectTo, members, in
                   </div>
                   <div style={{ fontSize: 22, fontWeight: 650, marginTop: 6 }}>{formatNumber(left, locale)}</div>
                   <div className="small muted">{t("castleBoard.left")}</div>
+                  <div className="small muted">
+                    {t("castleBoard.goldEach", { gold: formatNumber(prize.gold, locale) })}
+                  </div>
                   <div className={`prize-meter ${prize.key}`} aria-hidden="true">
                     <span style={{ width: `${percent}%` }} />
                   </div>

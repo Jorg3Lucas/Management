@@ -628,6 +628,7 @@ const en: Record<MessageKey, string> = {
   "castleBoard.unsaved": "unsaved changes",
   "castleBoard.distributed": "{used}/{total} chests distributed",
   "castleBoard.left": "left",
+  "castleBoard.goldEach": "{gold} gold each",
   "castleBoard.all": "All · {count}",
   "castleBoard.searchPlaceholder": "Search player...",
   "castleBoard.searchAria": "Search player",

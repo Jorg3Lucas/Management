@@ -5,12 +5,13 @@
  */
 import { DEFAULT_LOCALE, INTL_LOCALE, type Locale } from "./i18n/locales";
 import { todayInApp } from "./time";
+/** `gold` é o preço de compra do baú no castelo; o custo do mês sai daí. */
 export const CASTLE_PRIZES = [
-  { key: "legendary", label: "Lendário", total: 1 },
-  { key: "epic", label: "Épico", total: 3 },
-  { key: "rare", label: "Raro", total: 5 },
-  { key: "uncommon", label: "Incomum", total: 10 },
-  { key: "common", label: "Comum", total: 50 },
+  { key: "legendary", label: "Lendário", total: 1, gold: 2000 },
+  { key: "epic", label: "Épico", total: 3, gold: 1000 },
+  { key: "rare", label: "Raro", total: 5, gold: 500 },
+  { key: "uncommon", label: "Incomum", total: 10, gold: 200 },
+  { key: "common", label: "Comum", total: 50, gold: 100 },
 ] as const;
 
 export type CastlePrizeKey = (typeof CASTLE_PRIZES)[number]["key"];
@@ -39,6 +40,17 @@ export function sortCastlePrizes(prizes: Iterable<CastlePrizeKey>): CastlePrizeK
 }
 
 export const CASTLE_PRIZE_TOTAL = CASTLE_PRIZES.reduce((total, prize) => total + prize.total, 0);
+
+/** Ouro que custa o baú inteiro do mês (uma de cada raridade). */
+export const CASTLE_PRIZE_GOLD_TOTAL = CASTLE_PRIZES.reduce(
+  (total, prize) => total + prize.gold * prize.total,
+  0,
+);
+
+/** Ouro gasto com os baús distribuídos, pela quantidade de cada raridade. */
+export function castlePrizeGoldCost(counts: CastlePrizeCounts): number {
+  return CASTLE_PRIZES.reduce((total, prize) => total + prize.gold * counts[prize.key], 0);
+}
 
 /**
  * Chave do período do baú: o baú é mensal, então vale o primeiro dia do mês.

@@ -171,8 +171,8 @@ const en: Record<string, string> = {
   "Informe o valor do {vale}.": "Enter the {vale} amount.",
   "Coeficiente da faixa {tier} inválido.": "Invalid coefficient for tier {tier}.",
   "Poder mínimo da faixa {tier} inválido.": "Invalid minimum power for tier {tier}.",
-  "Baú de {month} salvo: {chests} baú(s) para {members} membro(s).":
-    "Chests for {month} saved: chests {chests} · members {members}.",
+  "Baú de {month} salvo: {chests} baú(s) para {members} membro(s). Custo de {gold} gold lançado na gestão do castelo.":
+    "Chests for {month} saved: chests {chests} · members {members}. Cost of {gold} gold recorded in castle management.",
   "Servidor inválido ou sem permissão para gerenciar os recursos.":
     "Invalid server or no permission to manage the resources.",
   "Lançamento inválido.": "Invalid entry.",
@@ -392,8 +392,8 @@ const es: Record<string, string> = {
   "Informe o valor do {vale}.": "Indica el valor del {vale}.",
   "Coeficiente da faixa {tier} inválido.": "Coeficiente inválido para la franja {tier}.",
   "Poder mínimo da faixa {tier} inválido.": "Poder mínimo inválido para la franja {tier}.",
-  "Baú de {month} salvo: {chests} baú(s) para {members} membro(s).":
-    "Cofres de {month} guardados: cofres {chests} · miembros {members}.",
+  "Baú de {month} salvo: {chests} baú(s) para {members} membro(s). Custo de {gold} gold lançado na gestão do castelo.":
+    "Cofres de {month} guardados: cofres {chests} · miembros {members}. Coste de {gold} gold registrado en la gestión del castillo.",
   "Servidor inválido ou sem permissão para gerenciar os recursos.":
     "Servidor inválido o sin permiso para gestionar los recursos.",
   "Lançamento inválido.": "Movimiento inválido.",
@@ -614,8 +614,8 @@ const ko: Record<string, string> = {
   "Informe o valor do {vale}.": "{vale} 금액을 입력하세요.",
   "Coeficiente da faixa {tier} inválido.": "{tier} 구간의 계수가 잘못되었습니다.",
   "Poder mínimo da faixa {tier} inválido.": "{tier} 구간의 최소 전투력이 잘못되었습니다.",
-  "Baú de {month} salvo: {chests} baú(s) para {members} membro(s).":
-    "{month} 상자 저장됨: 상자 {chests}개 · 대상 {members}명.",
+  "Baú de {month} salvo: {chests} baú(s) para {members} membro(s). Custo de {gold} gold lançado na gestão do castelo.":
+    "{month} 상자 저장됨: 상자 {chests}개 · 대상 {members}명. {gold} 골드 비용이 캐슬 관리에 기록되었습니다.",
   "Servidor inválido ou sem permissão para gerenciar os recursos.":
     "서버가 잘못되었거나 자원 관리 권한이 없습니다.",
   "Lançamento inválido.": "내역이 잘못되었습니다.",
@@ -834,8 +834,8 @@ const uk: Record<string, string> = {
   "Informe o valor do {vale}.": "Вкажіть суму {vale}.",
   "Coeficiente da faixa {tier} inválido.": "Недійсний коефіцієнт діапазону {tier}.",
   "Poder mínimo da faixa {tier} inválido.": "Недійсна мінімальна сила діапазону {tier}.",
-  "Baú de {month} salvo: {chests} baú(s) para {members} membro(s).":
-    "Скрині {month} збережено: {chests} скринь для {members} учасників.",
+  "Baú de {month} salvo: {chests} baú(s) para {members} membro(s). Custo de {gold} gold lançado na gestão do castelo.":
+    "Скрині {month} збережено: {chests} скринь для {members} учасників. Витрату {gold} золота записано в управлінні замком.",
   "Servidor inválido ou sem permissão para gerenciar os recursos.":
     "Сервер недійсний або немає дозволу керувати ресурсами.",
   "Lançamento inválido.": "Недійсна операція.",

@@ -648,6 +648,7 @@ const pt = {
   "castleBoard.unsaved": "alterações não salvas",
   "castleBoard.distributed": "{used}/{total} baús distribuídos",
   "castleBoard.left": "restantes",
+  "castleBoard.goldEach": "{gold} gold cada",
   "castleBoard.all": "Todos · {count}",
   "castleBoard.searchPlaceholder": "Buscar jogador...",
   "castleBoard.searchAria": "Buscar jogador",

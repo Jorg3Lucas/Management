@@ -155,3 +155,53 @@ export function removeCastleResourceEntry(input: {
 export function deleteCastleResourceEntryById(entryId: number): void {
   execute("DELETE FROM castle_resource_entries WHERE id = ?", entryId);
 }
+
+/** Marca do lançamento que representa o ouro gasto com os baús do mês. */
+export const CASTLE_PRIZE_RESOURCE_KIND = "castle_prizes";
+
+/**
+ * Mantém um único lançamento de ouro por mês com o custo dos baús distribuídos.
+ * Salvar a distribuição de novo atualiza o mesmo registro; sem baús, ele sai.
+ */
+export function syncCastlePrizeGoldCost(input: {
+  serverId: number;
+  monthStart: string;
+  userId: number;
+  label: string;
+  gold: number;
+}): void {
+  const existing = queryOne<{ id: number }>(
+    "SELECT id FROM castle_resource_entries WHERE server_id = ? AND month_start = ? AND kind = ?",
+    input.serverId,
+    input.monthStart,
+    CASTLE_PRIZE_RESOURCE_KIND,
+  );
+
+  if (input.gold <= 0) {
+    if (existing) execute("DELETE FROM castle_resource_entries WHERE id = ?", existing.id);
+    return;
+  }
+
+  if (existing) {
+    execute(
+      "UPDATE castle_resource_entries SET label = ?, darksteel = 0, gold = ? WHERE id = ?",
+      input.label,
+      input.gold,
+      existing.id,
+    );
+    return;
+  }
+
+  execute(
+    `INSERT INTO castle_resource_entries
+       (server_id, month_start, label, darksteel, gold, kind, created_by, created_at)
+     VALUES (?, ?, ?, 0, ?, ?, ?, ?)`,
+    input.serverId,
+    input.monthStart,
+    input.label,
+    input.gold,
+    CASTLE_PRIZE_RESOURCE_KIND,
+    input.userId,
+    new Date().toISOString(),
+  );
+}

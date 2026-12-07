@@ -628,6 +628,7 @@ const ko: Record<MessageKey, string> = {
   "castleBoard.unsaved": "저장되지 않은 변경",
   "castleBoard.distributed": "상자 {used}/{total} 배분됨",
   "castleBoard.left": "남음",
+  "castleBoard.goldEach": "개당 {gold} 골드",
   "castleBoard.all": "전체 · {count}",
   "castleBoard.searchPlaceholder": "플레이어 검색...",
   "castleBoard.searchAria": "플레이어 검색",

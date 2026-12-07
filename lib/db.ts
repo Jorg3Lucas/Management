@@ -321,6 +321,7 @@ function migrate(db: DatabaseSync) {
       label TEXT,
       darksteel INTEGER NOT NULL DEFAULT 0,
       gold INTEGER NOT NULL DEFAULT 0,
+      kind TEXT,
       created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
       created_at TEXT NOT NULL
     );
@@ -658,6 +659,8 @@ function migrate(db: DatabaseSync) {
   // Custo do castelo espelha um lançamento em castle_resource_entries; o vínculo
   // permite remover o espelho junto quando o custo da semana for apagado.
   ensureColumn(db, "salary_entries", "castle_entry_id", "INTEGER");
+  // Lançamento gerado sozinho pelos baús do castelo (o dono não o cria à mão).
+  ensureColumn(db, "castle_resource_entries", "kind", "TEXT");
   const powerAdded = ensureColumn(db, "salary_tiers", "min_power", "INTEGER NOT NULL DEFAULT 0");
 
   // Presença única antiga vira presença no vale; faixas criadas antes ganham o poder mínimo padrão.

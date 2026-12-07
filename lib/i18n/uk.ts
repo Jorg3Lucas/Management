@@ -650,6 +650,7 @@ const uk: Record<MessageKey, string> = {
   "castleBoard.unsaved": "незбережені зміни",
   "castleBoard.distributed": "{used}/{total} скринь розподілено",
   "castleBoard.left": "залишилось",
+  "castleBoard.goldEach": "{gold} золота за кожен",
   "castleBoard.all": "Усі · {count}",
   "castleBoard.searchPlaceholder": "Пошук гравця...",
   "castleBoard.searchAria": "Пошук гравця",

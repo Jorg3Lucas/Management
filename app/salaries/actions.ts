@@ -6,10 +6,13 @@ import { canEditServer, requireUser } from "@/lib/auth";
 import { logAudit } from "@/lib/audit";
 import { getT } from "@/lib/i18n";
 import { getServerById } from "@/lib/queries";
+import { addCastleResourceEntry, CASTLE_RESOURCE_LABEL_MAX } from "@/lib/castle-resources";
+import { castleMonthStart, castleMonthTitle } from "@/lib/castle-prizes";
 import {
   addAlliedSalaryMembers,
   addSalaryEntry,
   addSalaryMembers,
+  attachSalaryCastleEntry,
   createSalaryPeriod,
   deleteSalaryEntry,
   deleteSalaryPeriod,
@@ -152,6 +155,7 @@ export async function deleteSalaryPeriodAction(formData: FormData): Promise<void
   });
 
   revalidatePath("/salaries");
+  revalidatePath("/castle-resources");
   redirect(
     back(
       `/salaries?server=${server?.code ?? ""}`,
@@ -188,18 +192,52 @@ export async function addSalaryEntryAction(formData: FormData): Promise<void> {
 
   const entryId = addSalaryEntry({ periodId: period.id, kind, name, amount, source: sourceRaw });
 
+  // Custo pago pelo castelo sai do ouro do castelo: entra sozinho no livro do mês
+  // da gestão do castelo, já vinculado ao lançamento da semana.
+  let castleEntryId: number | null = null;
+  if (sourceRaw === "castle") {
+    const monthStart = castleMonthStart(period.starts_on);
+    const label = `Custo do castelo: ${name} · semana ${period.starts_on} a ${period.ends_on}`.slice(
+      0,
+      CASTLE_RESOURCE_LABEL_MAX,
+    );
+    const mirrored = addCastleResourceEntry({
+      serverId: period.server_id,
+      monthStart,
+      userId: user.id,
+      label,
+      darksteel: 0,
+      gold: amount,
+    });
+    if (mirrored.ok) {
+      castleEntryId = mirrored.id;
+      attachSalaryCastleEntry(entryId, mirrored.id);
+    }
+  }
+
   logAudit({
     user,
     action: "salary.entry",
     entity: "salary_entry",
     entityId: entryId,
     serverId: period.server_id,
-    detail: `Custo fixo (${sourceRaw === "castle" ? "castelo" : "vale"}): ${name} ${amount}`,
+    detail: `Custo fixo (${sourceRaw === "castle" ? "castelo" : "vale"}): ${name} ${amount}${
+      castleEntryId ? ` · lançamento #${castleEntryId} na gestão do castelo` : ""
+    }`,
   });
 
   revalidatePath("/salaries");
+  revalidatePath("/castle-resources");
   const { m } = await getT();
-  redirect(back(periodPath(period), "ok", m("Custo lançado: {name}.", { name })));
+  redirect(
+    back(
+      periodPath(period),
+      "ok",
+      castleEntryId
+        ? m("Custo lançado: {name}. Registrado também na gestão do castelo.", { name })
+        : m("Custo lançado: {name}.", { name }),
+    ),
+  );
 }
 
 export async function setSalaryProductionSlotAction(formData: FormData): Promise<void> {
@@ -276,6 +314,7 @@ export async function deleteSalaryEntryAction(formData: FormData): Promise<void>
   });
 
   revalidatePath("/salaries");
+  if (entry.source === "castle") revalidatePath("/castle-resources");
   const { m } = await getT();
   redirect(back(periodPath(period), "ok", m("Lançamento removido: {name}.", { name: entry.name })));
 }

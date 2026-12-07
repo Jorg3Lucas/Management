@@ -144,6 +144,8 @@ const en: Record<string, string> = {
   "Usuário {username} criado. Defina os servidores liberados abaixo.":
     "User {username} created. Set the granted servers below.",
   "Custo lançado: {name}.": "Cost added: {name}.",
+  "Custo lançado: {name}. Registrado também na gestão do castelo.":
+    "Cost added: {name}. Also recorded in castle management.",
   "{vale} limpo.": "{vale} cleared.",
   "{vale} salvo.": "{vale} saved.",
   "Lançamento removido: {name}.": "Entry removed: {name}.",
@@ -363,6 +365,8 @@ const es: Record<string, string> = {
   "Usuário {username} criado. Defina os servidores liberados abaixo.":
     "Usuario {username} creado. Define los servidores liberados abajo.",
   "Custo lançado: {name}.": "Coste registrado: {name}.",
+  "Custo lançado: {name}. Registrado também na gestão do castelo.":
+    "Coste registrado: {name}. También registrado en la gestión del castillo.",
   "{vale} limpo.": "{vale} limpiado.",
   "{vale} salvo.": "{vale} guardado.",
   "Lançamento removido: {name}.": "Registro eliminado: {name}.",
@@ -583,6 +587,8 @@ const ko: Record<string, string> = {
   "Usuário {username} criado. Defina os servidores liberados abaixo.":
     "사용자 {username} 생성됨. 아래에서 권한 서버를 지정하세요.",
   "Custo lançado: {name}.": "비용 등록: {name}.",
+  "Custo lançado: {name}. Registrado também na gestão do castelo.":
+    "비용 등록: {name}. 캐슬 관리에도 기록되었습니다.",
   "{vale} limpo.": "{vale} 초기화됨.",
   "{vale} salvo.": "{vale} 저장됨.",
   "Lançamento removido: {name}.": "항목 삭제: {name}.",
@@ -801,6 +807,8 @@ const uk: Record<string, string> = {
   "Usuário {username} criado. Defina os servidores liberados abaixo.":
     "Користувача {username} створено. Вкажіть відкриті сервери нижче.",
   "Custo lançado: {name}.": "Витрату додано: {name}.",
+  "Custo lançado: {name}. Registrado também na gestão do castelo.":
+    "Витрату додано: {name}. Також записано в управлінні замком.",
   "{vale} limpo.": "{vale} очищено.",
   "{vale} salvo.": "{vale} збережено.",
   "Lançamento removido: {name}.": "Операцію видалено: {name}.",

@@ -224,6 +224,7 @@ function migrate(db: DatabaseSync) {
       name TEXT NOT NULL,
       amount INTEGER NOT NULL DEFAULT 0,
       note TEXT,
+      castle_entry_id INTEGER,
       created_at TEXT NOT NULL
     );
 
@@ -654,6 +655,9 @@ function migrate(db: DatabaseSync) {
   ensureColumn(db, "salary_members", "attended_altar", "INTEGER NOT NULL DEFAULT 0");
   const valeAdded = ensureColumn(db, "salary_members", "attended_vale", "INTEGER NOT NULL DEFAULT 0");
   ensureColumn(db, "salary_members", "paid_at", "TEXT");
+  // Custo do castelo espelha um lançamento em castle_resource_entries; o vínculo
+  // permite remover o espelho junto quando o custo da semana for apagado.
+  ensureColumn(db, "salary_entries", "castle_entry_id", "INTEGER");
   const powerAdded = ensureColumn(db, "salary_tiers", "min_power", "INTEGER NOT NULL DEFAULT 0");
 
   // Presença única antiga vira presença no vale; faixas criadas antes ganham o poder mínimo padrão.

@@ -52,7 +52,7 @@ export function castleResourceUpdatedAt(serverId: number, monthStart: string): s
   return row?.updated_at ?? null;
 }
 
-export type CastleResourceResult = { ok: true } | { ok: false; error: string };
+export type CastleResourceResult = { ok: true; id: number } | { ok: false; error: string };
 
 /** Registra um lançamento da distribuição do mês. */
 export function addCastleResourceEntry(input: {
@@ -76,7 +76,7 @@ export function addCastleResourceEntry(input: {
     return { ok: false, error: "Informe darksteel ou gold no lançamento." };
   }
 
-  execute(
+  const result = execute(
     `INSERT INTO castle_resource_entries
        (server_id, month_start, label, darksteel, gold, created_by, created_at)
      VALUES (?, ?, ?, ?, ?, ?, ?)`,
@@ -89,7 +89,7 @@ export function addCastleResourceEntry(input: {
     new Date().toISOString(),
   );
 
-  return { ok: true };
+  return { ok: true, id: result.lastInsertRowid };
 }
 
 /** Atualiza descrição e valores de um lançamento do mês. */
@@ -130,7 +130,7 @@ export function updateCastleResourceEntry(input: {
     input.entryId,
   );
 
-  return { ok: true };
+  return { ok: true, id: input.entryId };
 }
 
 /** Remove um lançamento do mês; recusa se ele não pertence a esse servidor/mês. */
@@ -148,5 +148,10 @@ export function removeCastleResourceEntry(input: {
   if (!row) return { ok: false, error: "Lançamento não encontrado neste mês." };
 
   execute("DELETE FROM castle_resource_entries WHERE id = ?", input.entryId);
-  return { ok: true };
+  return { ok: true, id: input.entryId };
+}
+
+/** Remove um lançamento pelo id, sem checar servidor/mês (usado pelo espelho do salário). */
+export function deleteCastleResourceEntryById(entryId: number): void {
+  execute("DELETE FROM castle_resource_entries WHERE id = ?", entryId);
 }

@@ -1,3 +1,4 @@
+import { deleteCastleResourceEntryById } from "./castle-resources";
 import { execute, queryAll, queryOne, transaction } from "./db";
 import { normalizeSearch } from "./format";
 import { DEFAULT_LOCALE, INTL_LOCALE, type Locale } from "./i18n/locales";
@@ -162,6 +163,8 @@ export type SalaryEntryRow = {
   amount: number;
   source: SalaryCostSource;
   note: string | null;
+  /** Lançamento espelhado na gestão do castelo (só custos pagos pelo castelo). */
+  castle_entry_id: number | null;
   created_at: string;
 };
 
@@ -305,7 +308,14 @@ export function createSalaryPeriod(input: {
 }
 
 export function deleteSalaryPeriod(periodId: number): void {
+  // O espelho do custo do castelo não tem FK: some junto com a semana.
+  const links = queryAll<{ castle_entry_id: number }>(
+    "SELECT castle_entry_id FROM salary_entries WHERE period_id = ? AND castle_entry_id IS NOT NULL",
+    periodId,
+  );
+
   execute("DELETE FROM salary_periods WHERE id = ?", periodId);
+  for (const link of links) deleteCastleResourceEntryById(link.castle_entry_id);
 }
 
 export function salaryEntries(periodId: number, kind: "production" | "fixed"): SalaryEntryRow[] {
@@ -381,7 +391,18 @@ export function getSalaryEntry(id: number): SalaryEntryRow | undefined {
 }
 
 export function deleteSalaryEntry(id: number): void {
+  const row = queryOne<{ castle_entry_id: number | null }>(
+    "SELECT castle_entry_id FROM salary_entries WHERE id = ?",
+    id,
+  );
+
   execute("DELETE FROM salary_entries WHERE id = ?", id);
+  if (row?.castle_entry_id) deleteCastleResourceEntryById(row.castle_entry_id);
+}
+
+/** Guarda no custo da semana o lançamento criado na gestão do castelo. */
+export function attachSalaryCastleEntry(entryId: number, castleEntryId: number): void {
+  execute("UPDATE salary_entries SET castle_entry_id = ? WHERE id = ?", castleEntryId, entryId);
 }
 
 /** Faixa sugerida pelo poder, respeitando os poderes mínimos configurados. */

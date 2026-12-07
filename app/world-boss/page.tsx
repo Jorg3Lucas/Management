@@ -215,23 +215,27 @@ export default async function WorldBossPage({ searchParams }: { searchParams: Pr
             </form>
           </div>
 
-          <div className="grid cols-4" style={{ marginBottom: 16 }}>
+          <div className="stat-grid">
             <StatCard
+              tone="gold"
               label={t("boss.statFights")}
               value={formatNumber(fights.length, locale)}
               foot={fights.length === 1 ? t("boss.statFightsFootOne") : t("boss.statFightsFoot")}
             />
             <StatCard
+              tone="ok"
               label={t("boss.statMarks")}
               value={formatNumber(totalMarks, locale)}
               foot={t("boss.statMarksFoot", { rate: presenceRate, capacity: formatNumber(capacity, locale) })}
             />
             <StatCard
+              tone="cyan"
               label={t("boss.statAverage")}
               value={formatNumber(average, locale)}
               foot={t("boss.statAverageFoot")}
             />
             <StatCard
+              tone="violet"
               label={t("boss.statTop")}
               value={top ? top.name : "—"}
               foot={

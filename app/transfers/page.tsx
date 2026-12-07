@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import { backfillServerMoves, listPlayerJourneys, recentMoves, refreshPlayerLinks } from "@/lib/players";
 import { formatDateTime } from "@/lib/time";
-import { EmptyState } from "@/components/ui";
+import { EmptyState, StatCard } from "@/components/ui";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -53,6 +53,20 @@ export default async function TransfersPage({
         <div className="head-actions">
           <span className="badge">{t("transfers.playersCount", { count: journeys.total })}</span>
         </div>
+      </div>
+
+      <div className="stat-grid">
+        <StatCard tone="gold" label={t("transfers.statPlayers")} value={journeys.total} />
+        <StatCard label={t("transfers.statMoves")} value={moves.length} />
+        <StatCard
+          tone="ok"
+          label={t("transfers.statConfirmed")}
+          value={moves.filter((move) => move.status !== "rejected").length}
+        />
+        <StatCard
+          label={t("transfers.statRejected")}
+          value={moves.filter((move) => move.status === "rejected").length}
+        />
       </div>
 
       <section className="card" style={{ marginBottom: 16 }}>

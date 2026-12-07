@@ -270,8 +270,9 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
       {selected ? (
         <>
           {summary ? (
-            <div className="grid cols-4" style={{ marginBottom: 16 }}>
+            <div className="stat-grid">
               <StatCard
+                tone="gold"
                 label={t("salary.statPool")}
                 value={formatNumber(summary.pool, locale)}
                 foot={t("salary.statPoolFoot", {
@@ -280,16 +281,19 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
                 })}
               />
               <StatCard
+                tone="ok"
                 label={t("salary.statPaid")}
                 value={formatNumber(summary.paid, locale)}
                 foot={t("salary.statPaidFoot", { attended: summary.attended, members: summary.members.length })}
               />
               <StatCard
+                tone="cyan"
                 label={t("salary.statLeft")}
                 value={formatNumber(summary.leftover, locale)}
                 foot={t("salary.statLeftFoot")}
               />
               <StatCard
+                tone="violet"
                 label={t("salary.statBase")}
                 value={formatNumber(Math.round(summary.base), locale)}
                 foot={t("salary.statBaseFoot", { weight: formatNumber(summary.totalWeight, locale) })}

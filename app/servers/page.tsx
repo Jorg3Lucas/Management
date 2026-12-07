@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { requireAdmin } from "@/lib/auth";
+import { formatNumber } from "@/lib/format";
 import { getT } from "@/lib/i18n";
 import { listServers, serverPlayerCounts } from "@/lib/queries";
 import { groupServers } from "@/lib/server-groups";
 import { formatDateTime } from "@/lib/time";
-import { Flash, RichText, SyncBadge } from "@/components/ui";
+import { Flash, RichText, StatCard, SyncBadge } from "@/components/ui";
 import { syncServerAction, toggleServerFlagAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,6 +28,7 @@ export default async function ServersPage({
   const counts = serverPlayerCounts();
   const groups = groupServers(servers);
   const enabledCount = servers.filter((server) => server.sync_enabled).length;
+  const totalPlayers = servers.reduce((total, server) => total + (counts.get(server.id) ?? 0), 0);
 
   return (
     <>
@@ -42,6 +44,26 @@ export default async function ServersPage({
       </div>
 
       <Flash ok={flash.ok} error={flash.error} />
+
+      <div className="stat-grid">
+        <StatCard tone="gold" label={t("servers.statTotal")} value={servers.length} />
+        <StatCard
+          tone="ok"
+          label={t("servers.statEnabled")}
+          value={enabledCount}
+          foot={t("servers.syncing", { count: enabledCount })}
+        />
+        <StatCard
+          tone="cyan"
+          label={t("common.players")}
+          value={formatNumber(totalPlayers, locale)}
+        />
+        <StatCard
+          tone="violet"
+          label={t("servers.statGroups")}
+          value={groups.length}
+        />
+      </div>
 
       <div className="alert">
         <RichText text={t("servers.alert")} />

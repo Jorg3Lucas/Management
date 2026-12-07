@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { accessibleServers, canEditServer, canManageWar, requireUser } from "@/lib/auth";
-import { formatDuration, warTypeLabel } from "@/lib/format";
+import { formatDuration, formatNumber, warTypeLabel } from "@/lib/format";
 import { getT } from "@/lib/i18n";
 import { getServerById, listCharacters, listServers, warSessionsForUser } from "@/lib/queries";
 import type { ServerRow } from "@/lib/types";
@@ -9,7 +9,7 @@ import { formatDateTime, nowIso, utcToZonedInput } from "@/lib/time";
 import { groupWarSessions, totalWarWindowSeconds, warWindowSeconds } from "@/lib/wars";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { ElapsedTime } from "@/components/ElapsedTime";
-import { EmptyState, Flash } from "@/components/ui";
+import { EmptyState, Flash, StatCard } from "@/components/ui";
 import { WarPartyPicker } from "@/components/WarPartyPicker";
 import { createWarAction, deleteWarGroupAction, endWarGroupAction } from "./actions";
 
@@ -90,6 +90,20 @@ export default async function WarsPage({
       </div>
 
       <Flash ok={params.ok} error={params.error} />
+
+      <div className="stat-grid">
+        <StatCard tone="gold" label={t("wars.statActive")} value={active.length} />
+        <StatCard label={t("wars.statClosed")} value={closed.length} />
+        <StatCard tone="violet" label={t("wars.statTime")} value={formatDuration(totalSeconds, locale)} />
+        <StatCard
+          tone="cyan"
+          label={t("wars.statPlayers")}
+          value={formatNumber(
+            groups.reduce((total, group) => total + group.sessions.length, 0),
+            locale,
+          )}
+        />
+      </div>
 
       <section className="card" style={{ marginBottom: 16 }}>
         <div className="card-head">

@@ -68,23 +68,27 @@ export default async function ServerDetailPage({
         </div>
       </div>
 
-      <div className="grid cols-4" style={{ marginBottom: 16 }}>
+      <div className="stat-grid">
         <StatCard
+          tone="gold"
           label={t("serverDetail.statPlayers")}
           value={formatNumber(ranking.total, locale)}
           foot={t("serverDetail.statPlayersFoot")}
         />
         <StatCard
+          tone="violet"
           label={t("dash.maxPower")}
           value={top ? formatPower(top.peak_power, locale) : "—"}
           foot={t("clanDetail.topPowerFoot")}
         />
         <StatCard
+          tone="ok"
           label={t("serverDetail.statEntering")}
           value={arrivals.length}
           foot={t("serverDetail.statEnteringFoot", { servers: origins })}
         />
         <StatCard
+          tone="cyan"
           label={t("serverDetail.statLeaving")}
           value={moves.length}
           foot={t("serverDetail.statLeavingFoot", { servers: destinations })}

@@ -1093,6 +1093,38 @@ const ko: Record<MessageKey, string> = {
 
   "app.description":
     "MIR4 포럼 랭킹 동기화, 서버 간 전쟁 추적, 접근 권한 관리를 위한 관리자 패널입니다.",
+
+  // 탭 지표
+  "players.statTotal": "추적 중인 플레이어",
+  "players.statShown": "현재 페이지",
+  "players.statWar": "전쟁 중",
+  "players.statServers": "허용된 서버",
+  "wars.statActive": "진행 중 전쟁",
+  "wars.statClosed": "종료된 전쟁",
+  "wars.statTime": "총 시간",
+  "wars.statPlayers": "참가 기록",
+  "castle.statMembers": "멤버",
+  "castle.statUsed": "사용한 상자",
+  "castle.statDelivered": "전달됨",
+  "castle.statGold": "골드 비용",
+  "transfers.statPlayers": "추적 중인 플레이어",
+  "transfers.statMoves": "최근 이동",
+  "transfers.statConfirmed": "확인됨",
+  "transfers.statRejected": "거부됨",
+  "servers.statTotal": "서버",
+  "servers.statEnabled": "동기화 활성",
+  "servers.statGroups": "그룹",
+  "users.statAdmins": "관리자",
+  "users.statActive": "활성 계정",
+  "users.statServers": "서버",
+  "audit.statToday": "오늘",
+  "audit.statActors": "담당자",
+  "audit.statActions": "작업 유형",
+  "boss.mapsStatFilled": "배치된 슬롯",
+  "boss.mapsStatMembers": "배정된 멤버",
+  "boss.mapsStatSlots": "사용 가능 슬롯: {count}",
+  "account.statAccess": "허용된 서버",
+  "account.statManaged": "관리 서버",
 };
 
 export default ko;

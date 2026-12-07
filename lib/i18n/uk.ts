@@ -1123,6 +1123,37 @@ const uk: Record<MessageKey, string> = {
   "app.description":
     "Адміністративна панель для синхронізації рейтингу форуму MIR4, відстеження війн між серверами та керування доступами.",
 
+  // Показники вкладок
+  "players.statTotal": "Відстежувані гравці",
+  "players.statShown": "На цій сторінці",
+  "players.statWar": "У війні",
+  "players.statServers": "Доступні сервери",
+  "wars.statActive": "Активні війни",
+  "wars.statClosed": "Завершені війни",
+  "wars.statTime": "Загальний час",
+  "wars.statPlayers": "Участі",
+  "castle.statMembers": "Учасники",
+  "castle.statUsed": "Використані скрині",
+  "castle.statDelivered": "Видано",
+  "castle.statGold": "Витрати золота",
+  "transfers.statPlayers": "Відстежувані гравці",
+  "transfers.statMoves": "Останні переходи",
+  "transfers.statConfirmed": "Підтверджено",
+  "transfers.statRejected": "Відхилено",
+  "servers.statTotal": "Сервери",
+  "servers.statEnabled": "Синхронізація активна",
+  "servers.statGroups": "Групи",
+  "users.statAdmins": "Адміністратори",
+  "users.statActive": "Активні облікові записи",
+  "users.statServers": "Сервери",
+  "audit.statToday": "Сьогодні",
+  "audit.statActors": "Відповідальні",
+  "audit.statActions": "Типи дій",
+  "boss.mapsStatFilled": "Заповнені слоти",
+  "boss.mapsStatMembers": "Призначені учасники",
+  "boss.mapsStatSlots": "Доступні слоти: {count}",
+  "account.statAccess": "Доступні сервери",
+  "account.statManaged": "Керовані сервери",
 };
 
 export default uk;

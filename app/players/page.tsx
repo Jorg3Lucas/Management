@@ -7,7 +7,7 @@ import { getT } from "@/lib/i18n";
 import { listCharacters, warSessionsForCharacters } from "@/lib/queries";
 import { formatDateTime } from "@/lib/time";
 import { summarizeByCharacter } from "@/lib/wars";
-import { EmptyState, Flash, Initials } from "@/components/ui";
+import { EmptyState, Flash, Initials, StatCard } from "@/components/ui";
 import { createCharacterAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -108,7 +108,29 @@ export default async function PlayersPage({
 
       <Flash ok={params.ok} error={params.error} />
 
-      <form className="filters" style={{ marginBottom: 18 }} action="/players" method="get">
+      <div className="stat-grid">
+        <StatCard
+          tone="gold"
+          label={t("players.statTotal")}
+          value={formatNumber(result.total, locale)}
+        />
+        <StatCard
+          label={t("players.statShown")}
+          value={formatNumber(result.rows.length, locale)}
+        />
+        <StatCard
+          tone="cyan"
+          label={t("players.statWar")}
+          value={formatNumber(warByCharacter.size, locale)}
+        />
+        <StatCard
+          tone="violet"
+          label={t("players.statServers")}
+          value={formatNumber(servers.length, locale)}
+        />
+      </div>
+
+      <form className="filters filter-bar" action="/players" method="get">
         <div className="field">
           <label htmlFor="server">{t("players.filterServer")}</label>
           <select id="server" name="server" defaultValue={selectedServer?.code ?? ""}>

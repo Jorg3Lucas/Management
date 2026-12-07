@@ -50,18 +50,21 @@ export default async function SyncPage({
 
       <Flash ok={flash.ok} error={flash.error} />
 
-      <div className="grid cols-3" style={{ marginBottom: 16 }}>
+      <div className="stat-grid">
         <StatCard
+          tone="gold"
           label={t("sync.queue")}
           value={servers.length}
           foot={servers.length ? servers.map((server) => server.label).join(", ") : t("sync.queueEmpty")}
         />
         <StatCard
+          tone="ok"
           label={t("sync.lastRun")}
           value={lastRun ? lastRun.server_label ?? "—" : "—"}
           foot={lastRun ? formatDateTime(lastRun.started_at, locale) : t("sync.lastRunNone")}
         />
         <StatCard
+          tone="cyan"
           label={t("sync.window")}
           value={t("sync.windowValue", { count: formatNumber(maxPages * 100, locale) })}
           foot={t("sync.windowFoot", { count: maxPages })}

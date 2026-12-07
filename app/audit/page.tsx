@@ -4,7 +4,7 @@ import { recentAudit } from "@/lib/audit";
 import { getT } from "@/lib/i18n";
 import type { MessageKey } from "@/lib/i18n/translate";
 import { formatDateTime } from "@/lib/time";
-import { EmptyState, Flash } from "@/components/ui";
+import { EmptyState, Flash, StatCard } from "@/components/ui";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -44,6 +44,10 @@ export default async function AuditPage({
   const { locale, t } = await getT();
   const flash = await searchParams;
   const entries = recentAudit(150);
+  const today = new Date().toISOString().slice(0, 10);
+  const todayCount = entries.filter((entry) => entry.created_at.slice(0, 10) === today).length;
+  const actors = new Set(entries.map((entry) => entry.actor ?? "")).size;
+  const actions = new Set(entries.map((entry) => entry.action)).size;
 
   return (
     <>
@@ -59,6 +63,13 @@ export default async function AuditPage({
       </div>
 
       <Flash ok={flash.ok} error={flash.error} />
+
+      <div className="stat-grid">
+        <StatCard tone="gold" label={t("nav.audit")} value={entries.length} />
+        <StatCard tone="cyan" label={t("audit.statToday")} value={todayCount} />
+        <StatCard label={t("audit.statActors")} value={actors} />
+        <StatCard tone="violet" label={t("audit.statActions")} value={actions} />
+      </div>
 
       <div className="card">
         <div className="table-wrap">

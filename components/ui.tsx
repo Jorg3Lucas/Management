@@ -19,13 +19,16 @@ export function StatCard({
   label,
   value,
   foot,
+  tone,
 }: {
   label: string;
   value: ReactNode;
   foot?: ReactNode;
+  /** Cor do filete superior — diferencia os indicadores de cada aba. */
+  tone?: "gold" | "violet" | "ok" | "cyan" | "metal";
 }) {
   return (
-    <div className="stat">
+    <div className={`stat${tone ? ` tone-${tone}` : ""}`}>
       <div className="stat-label">{label}</div>
       <div className="stat-value">{value}</div>
       {foot ? <div className="stat-foot">{foot}</div> : null}

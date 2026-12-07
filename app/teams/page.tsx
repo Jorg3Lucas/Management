@@ -84,7 +84,7 @@ export default async function TeamsPage({
       {managed.length === 0 ? <div className="alert warn">{t("gest.noServers")}</div> : null}
 
       {managed.length > 0 ? (
-        <form className="filters" style={{ marginBottom: 18 }} action={selectTeamServerAction}>
+        <form className="filters filter-bar" action={selectTeamServerAction}>
           <div className="field">
             <label htmlFor="server">{t("common.server")}</label>
             <select id="server" name="server" defaultValue={selected?.code ?? ""}>
@@ -103,18 +103,21 @@ export default async function TeamsPage({
 
       {selected ? (
         <>
-          <div className="grid cols-3" style={{ marginBottom: 16 }}>
+          <div className="stat-grid">
             <StatCard
+              tone="gold"
               label={t("teams.statTeams")}
               value={clans.length}
               foot={t("teams.statTeamsFoot", { server: selected.label })}
             />
             <StatCard
+              tone="cyan"
               label={t("teams.statPlayers")}
               value={formatNumber(roster.length, locale)}
               foot={t("teams.statPlayersFoot")}
             />
             <StatCard
+              tone="violet"
               label={t("teams.statPower")}
               value={formatPower(totalPower, locale)}
               foot={t("teams.statPowerFoot")}

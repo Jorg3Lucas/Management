@@ -4043,3 +4043,154 @@ table.data tfoot td.num {
 .res-foot {
   padding: 0 4px;
 }
+
+/* ---------- Faixa de indicadores das abas ----------
+   Mesmo desenho em todas as telas: cards de resumo com filete colorido,
+   colunas automáticas para caber de 2 a 5 em qualquer largura. */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(188px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.stat-grid .stat {
+  padding: 15px 17px 14px;
+}
+
+.stat-grid .stat-value {
+  font-size: 24px;
+  margin-top: 7px;
+}
+
+.stat-grid .stat-foot {
+  margin-top: 6px;
+}
+
+.stat.tone-gold::before {
+  background: linear-gradient(90deg, var(--gold), transparent 70%);
+}
+
+.stat.tone-violet::before {
+  background: linear-gradient(90deg, var(--violet), transparent 70%);
+}
+
+.stat.tone-ok::before {
+  background: linear-gradient(90deg, var(--ok), transparent 70%);
+}
+
+.stat.tone-cyan::before {
+  background: linear-gradient(90deg, var(--cyan), transparent 70%);
+}
+
+.stat.tone-metal::before {
+  background: linear-gradient(90deg, var(--gold-metal), transparent 70%);
+}
+
+.stat.tone-violet {
+  background:
+    radial-gradient(320px 120px at 100% 0%, rgba(192, 132, 252, 0.09), transparent 70%),
+    linear-gradient(180deg, var(--panel), var(--bg-soft));
+}
+
+.stat.tone-ok {
+  background:
+    radial-gradient(320px 120px at 100% 0%, rgba(52, 211, 153, 0.08), transparent 70%),
+    linear-gradient(180deg, var(--panel), var(--bg-soft));
+}
+
+.stat.tone-cyan {
+  background:
+    radial-gradient(320px 120px at 100% 0%, rgba(56, 189, 248, 0.08), transparent 70%),
+    linear-gradient(180deg, var(--panel), var(--bg-soft));
+}
+
+.stat.tone-metal {
+  background:
+    radial-gradient(320px 120px at 100% 0%, rgba(245, 196, 83, 0.08), transparent 70%),
+    linear-gradient(180deg, var(--panel), var(--bg-soft));
+}
+
+.stat.tone-violet .stat-label {
+  color: var(--violet);
+}
+
+.stat.tone-ok .stat-label {
+  color: var(--ok);
+}
+
+.stat.tone-cyan .stat-label {
+  color: var(--cyan);
+}
+
+.stat.tone-metal .stat-label {
+  color: var(--gold-metal);
+}
+
+.stat.tone-gold .stat-label {
+  color: var(--gold-strong);
+}
+
+/* Barra de filtros solta na página: mesma superfície de um card. */
+.filter-bar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), transparent 70%),
+    var(--panel);
+  box-shadow: var(--shadow-sm);
+}
+
+.filter-bar .field {
+  min-width: 155px;
+}
+
+@media (max-width: 560px) {
+  .stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-grid .stat {
+    padding: 13px 14px 12px;
+  }
+
+  .stat-grid .stat-value {
+    font-size: 21px;
+  }
+}
+
+/* ---------- Assinatura visual das abas ----------
+   Filete colorido sob o título e cabeçalho de card levemente iluminado,
+   repetidos em todas as telas para dar o mesmo ritmo de leitura. */
+
+.page-head {
+  position: relative;
+}
+
+.page-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 148px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--gold), rgba(124, 108, 245, 0.35) 55%, transparent);
+}
+
+.card > .card-head:first-child,
+.card > summary.card-head:first-child {
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.card > .card-head,
+.card > summary.card-head {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.022), transparent 85%);
+}

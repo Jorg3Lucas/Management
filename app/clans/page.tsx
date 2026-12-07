@@ -70,11 +70,12 @@ export default async function ClansPage({
 
       {selected ? (
         <>
-          <div className="grid cols-4" style={{ marginBottom: 16 }}>
-            <StatCard label={t("players.stanceAlly")} value={counts.ally} foot={t("clans.allyFoot")} />
+          <div className="stat-grid">
+            <StatCard tone="ok" label={t("players.stanceAlly")} value={counts.ally} foot={t("clans.allyFoot")} />
             <StatCard label={t("players.stanceNeutral")} value={counts.neutral} foot={t("clans.neutralFoot")} />
-            <StatCard label={t("players.stanceEnemy")} value={counts.enemy} foot={t("clans.enemyFoot")} />
+            <StatCard tone="gold" label={t("players.stanceEnemy")} value={counts.enemy} foot={t("clans.enemyFoot")} />
             <StatCard
+              tone="violet"
               label={t("clans.unset")}
               value={counts.unset}
               foot={t("clans.unsetFoot", { count: clans.length })}

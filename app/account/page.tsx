@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import { ownedServerIds, requireUser } from "@/lib/auth";
+import { accessibleServers, ownedServerIds, requireUser } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
-import { Flash } from "@/components/ui";
+import { Flash, StatCard } from "@/components/ui";
 import { logoutAction } from "@/app/login/actions";
 import { changePasswordAction } from "./actions";
 
@@ -21,10 +21,11 @@ export default async function AccountPage({
   const { t } = await getT();
   const flash = await searchParams;
 
+  const managedServers = ownedServerIds(user).length;
   const roleLabel =
     user.role === "ADMIN"
       ? t("shell.roleAdmin")
-      : ownedServerIds(user).length > 0
+      : managedServers > 0
         ? t("shell.roleOwner")
         : t("shell.roleOperator");
 
@@ -39,6 +40,16 @@ export default async function AccountPage({
       </div>
 
       <Flash ok={flash.ok} error={flash.error} />
+
+      <div className="stat-grid">
+        <StatCard tone="gold" label={t("account.role")} value={roleLabel} />
+        <StatCard
+          tone="cyan"
+          label={t("account.statAccess")}
+          value={accessibleServers(user).length}
+        />
+        <StatCard tone="violet" label={t("account.statManaged")} value={managedServers} />
+      </div>
 
       <div className="grid cols-2">
         <section className="card">

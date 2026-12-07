@@ -122,23 +122,27 @@ export default async function DashboardPage({
         ))}
       </div>
 
-      <div className="grid cols-4" style={{ marginBottom: 16 }}>
+      <div className="stat-grid">
         <StatCard
+          tone="gold"
           label={t("dash.trackedPlayers")}
           value={formatNumber(totalPlayers, locale)}
           foot={t("dash.trackedPlayersFoot")}
         />
         <StatCard
+          tone="violet"
           label={t("dash.totalWarTime")}
           value={formatDuration(totalWarSeconds(sessions, now), locale)}
           foot={t("dash.battles", { count: sessions.length })}
         />
         <StatCard
+          tone="cyan"
           label={t("dash.warsRunning")}
           value={activeWars.length}
           foot={activeWars.length > 0 ? t("dash.warsRunningFoot") : t("dash.warsRunningNone")}
         />
         <StatCard
+          tone="ok"
           label={t("dash.serversSyncing")}
           value={servers.filter((server) => server.sync_enabled).length}
           foot={t("dash.serversSyncingFoot", { count: servers.length })}

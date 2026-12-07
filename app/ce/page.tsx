@@ -320,13 +320,15 @@ export default async function CePage({ searchParams }: { searchParams: Promise<S
                     )}
                   </div>
 
-                  <div className="grid cols-4" style={{ marginBottom: 16 }}>
+                  <div className="stat-grid">
                     <StatCard
+                      tone="gold"
                       label={t("ce.statStatues")}
                       value={formatNumber(activeClan.summary.statues, locale)}
                       foot={t("ce.statStatuesFoot", { clan: activeClan.clan.name })}
                     />
                     <StatCard
+                      tone="violet"
                       label={t("ce.statDarksteel")}
                       value={formatNumber(activeClan.summary.darksteel, locale)}
                       foot={t("ce.statEnergyFoot", {
@@ -334,6 +336,7 @@ export default async function CePage({ searchParams }: { searchParams: Promise<S
                       })}
                     />
                     <StatCard
+                      tone="metal"
                       label={t("ce.statGold")}
                       value={formatNumber(Math.round(activeClan.summary.requiredGold), locale)}
                       foot={t("ce.statGoldFoot", {
@@ -341,6 +344,7 @@ export default async function CePage({ searchParams }: { searchParams: Promise<S
                       })}
                     />
                     <StatCard
+                      tone="cyan"
                       label={t("ce.statRuns")}
                       value={`${formatNumber(runCounts.running, locale)}/${CE_EXPEDITIONS.length}`}
                       foot={t("ce.statRunsFoot", { double: formatNumber(runCounts.double, locale) })}

@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { WorldBossTabs } from "@/components/WorldBossTabs";
 import { getT } from "@/lib/i18n";
 import { WorldBossSlotEditor } from "@/components/WorldBossSlotEditor";
+import { StatCard } from "@/components/ui";
 import { listMemberSuggestions, listSlotMembers } from "@/lib/world-boss-distribution";
 import {
   mapBossKey,
@@ -25,6 +26,10 @@ export default async function WorldBossDistributionPage() {
   const { t } = await getT();
   const assignments = listSlotMembers();
   const memberNames = listMemberSuggestions();
+  const assignedMembers = new Set([...assignments.values()].flat()).size;
+  const totalSlots =
+    WORLD_BOSS_MAP_GROUPS.reduce((total, group) => total + group.bosses.length * 2, 0) +
+    WORLD_BOSS_LAYERS.reduce((total, layer) => total + layer.channels.length, 0);
 
   return (
     <>
@@ -37,6 +42,16 @@ export default async function WorldBossDistributionPage() {
       </div>
 
       <WorldBossTabs active="distribution" />
+
+      <div className="stat-grid">
+        <StatCard
+          tone="gold"
+          label={t("boss.mapsStatFilled")}
+          value={assignments.size}
+          foot={t("boss.mapsStatSlots", { count: totalSlots })}
+        />
+        <StatCard tone="cyan" label={t("boss.mapsStatMembers")} value={assignedMembers} />
+      </div>
 
       <div className="stack">
         <section className="card">

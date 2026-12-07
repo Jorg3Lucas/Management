@@ -1120,6 +1120,38 @@ const pt = {
 
   "app.description":
     "Painel administrativo para sincronizar o ranking do fórum do MIR4, acompanhar guerras entre servidores e gerenciar acessos.",
+
+  // Indicadores das abas
+  "players.statTotal": "Jogadores rastreados",
+  "players.statShown": "Nesta página",
+  "players.statWar": "Em guerra",
+  "players.statServers": "Servidores liberados",
+  "wars.statActive": "Guerras ativas",
+  "wars.statClosed": "Guerras encerradas",
+  "wars.statTime": "Tempo total",
+  "wars.statPlayers": "Participações",
+  "castle.statMembers": "Membros",
+  "castle.statUsed": "Baús usados",
+  "castle.statDelivered": "Entregues",
+  "castle.statGold": "Custo em gold",
+  "transfers.statPlayers": "Jogadores acompanhados",
+  "transfers.statMoves": "Mudanças recentes",
+  "transfers.statConfirmed": "Confirmadas",
+  "transfers.statRejected": "Rejeitadas",
+  "servers.statTotal": "Servidores",
+  "servers.statEnabled": "Com sync ativo",
+  "servers.statGroups": "Grupos",
+  "users.statAdmins": "Administradores",
+  "users.statActive": "Contas ativas",
+  "users.statServers": "Servidores",
+  "audit.statToday": "Hoje",
+  "audit.statActors": "Responsáveis",
+  "audit.statActions": "Tipos de ação",
+  "boss.mapsStatFilled": "Slots preenchidos",
+  "boss.mapsStatMembers": "Membros escalados",
+  "boss.mapsStatSlots": "Slots disponíveis: {count}",
+  "account.statAccess": "Servidores liberados",
+  "account.statManaged": "Servidores gerenciados",
 };
 
 export default pt;

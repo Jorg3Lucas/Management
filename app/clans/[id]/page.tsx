@@ -87,14 +87,21 @@ export default async function ClanDetailPage({
 
       <Flash ok={query.ok} error={query.error} />
 
-      <div className="grid cols-4" style={{ marginBottom: 16 }}>
-        <StatCard label={t("clanDetail.members")} value={summary.members} foot={t("clanDetail.membersFoot")} />
+      <div className="stat-grid">
         <StatCard
+          tone="gold"
+          label={t("clanDetail.members")}
+          value={summary.members}
+          foot={t("clanDetail.membersFoot")}
+        />
+        <StatCard
+          tone="violet"
           label={t("clanDetail.totalPower")}
           value={formatPower(summary.total_power, locale)}
           foot={t("clanDetail.totalPowerFoot")}
         />
         <StatCard
+          tone="cyan"
           label={t("clanDetail.topPower")}
           value={formatPower(summary.top_power, locale)}
           foot={t("clanDetail.topPowerFoot")}

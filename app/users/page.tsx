@@ -4,7 +4,7 @@ import { listUsers, requireAdmin } from "@/lib/auth";
 import { getT } from "@/lib/i18n";
 import { listServers } from "@/lib/queries";
 import { formatDate } from "@/lib/time";
-import { Flash } from "@/components/ui";
+import { Flash, StatCard } from "@/components/ui";
 import { ServerAccessGrid } from "@/components/ServerAccessGrid";
 import { createUserAction } from "./actions";
 
@@ -42,6 +42,21 @@ export default async function UsersPage({
       </div>
 
       <Flash ok={flash.ok} error={flash.error} />
+
+      <div className="stat-grid">
+        <StatCard tone="gold" label={t("users.title")} value={users.length} />
+        <StatCard
+          tone="violet"
+          label={t("users.statAdmins")}
+          value={users.filter((user) => user.role === "ADMIN").length}
+        />
+        <StatCard
+          tone="ok"
+          label={t("users.statActive")}
+          value={users.filter((user) => user.active).length}
+        />
+        <StatCard tone="cyan" label={t("users.statServers")} value={servers.length} />
+      </div>
 
       <details className="panel" open>
         <summary>{t("users.newUser")}</summary>

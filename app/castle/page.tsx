@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { accessibleServers, canEditServer, requireUser } from "@/lib/auth";
 import { CastlePrizeBoard } from "@/components/CastlePrizeBoard";
-import { Flash } from "@/components/ui";
+import { Flash, StatCard } from "@/components/ui";
 import { castlePrizeMembers, castlePrizeUpdatedAt } from "@/lib/castle";
 import {
   CASTLE_PRIZES,
@@ -10,6 +10,7 @@ import {
   castleMonthStart,
   castleMonthTitle,
   castlePrizeCounts,
+  castlePrizeGoldCost,
   shiftMonth,
   type CastlePrizeKey,
 } from "@/lib/castle-prizes";
@@ -117,26 +118,35 @@ export default async function CastlePrizePage({ searchParams }: { searchParams: 
           </div>
 
           {members.length > 0 ? (
-            <div className="row" style={{ marginBottom: 12 }}>
-              <span className="badge">
-                {t("castle.membersBadge", {
+            <div className="stat-grid">
+              <StatCard
+                tone="gold"
+                label={t("castle.statMembers")}
+                value={formatNumber(members.length, locale)}
+                foot={t("castle.membersBadge", {
                   members: formatNumber(members.length, locale),
                   clans: formatNumber(clanCount, locale),
                 })}
-              </span>
-              <span className="badge gold">
-                {t("castle.usedBadge", {
-                  used: formatNumber(usedTotal, locale),
-                  total: formatNumber(CASTLE_PRIZE_TOTAL, locale),
-                })}
-              </span>
-              <span className="badge">{t("castle.assignedBadge", { count: formatNumber(assigned, locale) })}</span>
-              <span className="badge">
-                {t("castle.deliveredBadge", {
+              />
+              <StatCard
+                label={t("castle.statUsed")}
+                value={`${formatNumber(usedTotal, locale)}/${formatNumber(CASTLE_PRIZE_TOTAL, locale)}`}
+                foot={t("castle.assignedBadge", { count: formatNumber(assigned, locale) })}
+              />
+              <StatCard
+                tone="ok"
+                label={t("castle.statDelivered")}
+                value={formatNumber(delivered, locale)}
+                foot={t("castle.deliveredBadge", {
                   delivered: formatNumber(delivered, locale),
                   assigned: formatNumber(assigned, locale),
                 })}
-              </span>
+              />
+              <StatCard
+                tone="metal"
+                label={t("castle.statGold")}
+                value={formatNumber(castlePrizeGoldCost(counts), locale)}
+              />
             </div>
           ) : null}
 

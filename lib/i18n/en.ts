@@ -1093,6 +1093,38 @@ const en: Record<MessageKey, string> = {
 
   "app.description":
     "Admin panel to sync the MIR4 forum ranking, follow cross-server wars and manage access.",
+
+  // Tab indicators
+  "players.statTotal": "Tracked players",
+  "players.statShown": "On this page",
+  "players.statWar": "At war",
+  "players.statServers": "Granted servers",
+  "wars.statActive": "Active wars",
+  "wars.statClosed": "Closed wars",
+  "wars.statTime": "Total time",
+  "wars.statPlayers": "Participations",
+  "castle.statMembers": "Members",
+  "castle.statUsed": "Chests used",
+  "castle.statDelivered": "Delivered",
+  "castle.statGold": "Gold cost",
+  "transfers.statPlayers": "Tracked players",
+  "transfers.statMoves": "Recent moves",
+  "transfers.statConfirmed": "Confirmed",
+  "transfers.statRejected": "Rejected",
+  "servers.statTotal": "Servers",
+  "servers.statEnabled": "Sync enabled",
+  "servers.statGroups": "Groups",
+  "users.statAdmins": "Administrators",
+  "users.statActive": "Active accounts",
+  "users.statServers": "Servers",
+  "audit.statToday": "Today",
+  "audit.statActors": "Actors",
+  "audit.statActions": "Action types",
+  "boss.mapsStatFilled": "Filled slots",
+  "boss.mapsStatMembers": "Assigned members",
+  "boss.mapsStatSlots": "Available slots: {count}",
+  "account.statAccess": "Granted servers",
+  "account.statManaged": "Managed servers",
 };
 
 export default en;

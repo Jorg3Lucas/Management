@@ -292,6 +292,33 @@ export function powerHistory(characterId: number, limit = 30): PowerHistoryRow[]
   );
 }
 
+export type PowerGrowthPoint = { captured_at: string; power_score: number };
+
+/**
+ * Só os aumentos de poder: cada captura que superou o recorde anterior.
+ * Quedas e capturas repetidas ficam de fora para o gráfico não ficar serrilhado.
+ */
+export function powerGrowth(characterId: number, limit = 500): PowerGrowthPoint[] {
+  const rows = queryAll<PowerGrowthPoint>(
+    `SELECT captured_at, power_score FROM power_history
+     WHERE character_id = ?
+     ORDER BY captured_at ASC, id ASC
+     LIMIT ?`,
+    characterId,
+    limit,
+  );
+
+  const points: PowerGrowthPoint[] = [];
+  let best = -1;
+  for (const row of rows) {
+    if (row.power_score > best) {
+      points.push(row);
+      best = row.power_score;
+    }
+  }
+  return points;
+}
+
 export type PowerHistoryWithCharacter = PowerHistoryRow & {
   character_name: string;
   server_code: string;

@@ -4210,3 +4210,13 @@ table.data tfoot td.num {
 .ticket-input::placeholder {
   color: var(--muted-2);
 }
+
+/* ---------- Perfil: gráfico de evolução de poder ---------- */
+
+.power-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 280px;
+  color: var(--text);
+}

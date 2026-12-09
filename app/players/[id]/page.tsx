@@ -8,6 +8,7 @@ import { getT } from "@/lib/i18n";
 import { characterPeers, movesForPlayer, playerForCharacter } from "@/lib/players";
 import {
   getCharacterWithServer,
+  powerGrowth,
   powerHistoryForCharacters,
   warSessionsForCharacter,
   warSessionsForCharacters,
@@ -17,6 +18,7 @@ import { sessionSeconds, summarizeByCharacter, summarizeByWarServer, totalWarSec
 import { AutoSave } from "@/components/AutoSave";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { Flash, SyncBadge } from "@/components/ui";
+import { PowerChart } from "@/components/PowerChart";
 import { externalTeamServersForCharacter, getTeam, listTeams, teamForClan } from "@/lib/teams";
 import {
   assignCharacterTeamAction,
@@ -85,6 +87,12 @@ export default async function PlayerDetailPage({
   const peerIds = peers.map((peer) => peer.id);
   const clanTimeline = clanTimelineForCharacters(peerIds, 30);
   const powerTimeline = powerHistoryForCharacters(peerIds, 40);
+  // Só os aumentos: o gráfico fica limpo e mostra a evolução real do personagem.
+  const powerGrowthPoints = powerGrowth(character.id);
+  const powerGain =
+    powerGrowthPoints.length > 1
+      ? powerGrowthPoints[powerGrowthPoints.length - 1].power_score - powerGrowthPoints[0].power_score
+      : 0;
   const homeServer = player?.home_server_id
     ? servers.find((server) => server.id === player.home_server_id) ?? null
     : null;
@@ -751,6 +759,28 @@ export default async function PlayerDetailPage({
                 </div>
               )}
             </div>
+          </div>
+        </section>
+      ) : null}
+
+      {powerGrowthPoints.length > 0 ? (
+        <section className="card" style={{ marginBottom: 16 }}>
+          <div className="card-head">
+            <div>
+              <div className="card-title">{t("player.powerChartTitle")}</div>
+              <div className="card-sub">{t("player.powerChartSub")}</div>
+            </div>
+            <div className="row" style={{ gap: 8 }}>
+              <span className="badge ok">
+                {t("player.powerChartGain", { value: formatNumber(powerGain, locale) })}
+              </span>
+              <span className="badge">
+                {t("player.powerChartPoints", { count: powerGrowthPoints.length })}
+              </span>
+            </div>
+          </div>
+          <div className="card-body">
+            <PowerChart points={powerGrowthPoints} locale={locale} />
           </div>
         </section>
       ) : null}

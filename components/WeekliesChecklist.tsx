@@ -9,7 +9,10 @@ type Props = {
   pending: Set<string>;
   todayWeekday: number;
   onToggle: (key: string, value: boolean) => Promise<void> | void;
+  onTabChange?: (key: string) => void;
 };
+
+type StatusFilter = "all" | "todo" | "done";
 
 const SECTION_SHORT: Record<string, string> = {
   schedule: "My Schedule",
@@ -30,7 +33,7 @@ function sectionKeys(section: WeekliesSection): string[] {
   return keys;
 }
 
-export function WeekliesChecklist({ sections, checked, pending, todayWeekday, onToggle }: Props) {
+export function WeekliesChecklist({ sections, checked, pending, todayWeekday, onToggle, onTabChange }: Props) {
   const sectionStats = useMemo(
     () =>
       sections.map((section) => {
@@ -49,6 +52,13 @@ export function WeekliesChecklist({ sections, checked, pending, todayWeekday, on
     }
     return sections[0]?.id ?? "";
   });
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState<StatusFilter>("all");
+
+  function selectSection(sectionId: string) {
+    setActiveSectionId(sectionId);
+    onTabChange?.(sectionId);
+  }
 
   const activeIndex = Math.max(
     0,
@@ -64,6 +74,45 @@ export function WeekliesChecklist({ sections, checked, pending, todayWeekday, on
   function statOf(sectionId: string) {
     return sectionStats.find((item) => item.id === sectionId);
   }
+
+  const normalizedQuery = query.trim().toLowerCase();
+  const hasActiveFilters = normalizedQuery !== "" || status !== "all";
+
+  function clearFilters() {
+    setQuery("");
+    setStatus("all");
+  }
+
+  const activeRowCount = activeSection
+    ? activeSection.groups.reduce((sum, group) => sum + group.rows.length, 0)
+    : 0;
+
+  const filteredGroups = useMemo(() => {
+    if (!activeSection) return [];
+    return activeSection.groups
+      .map((group) => ({
+        ...group,
+        rows: group.rows.filter((row) => {
+          const rowDone = row.checks.length > 0 && row.checks.every((item) => checked.has(item.key));
+          if (status === "todo" && rowDone) return false;
+          if (status === "done" && !rowDone) return false;
+          if (!normalizedQuery) return true;
+          const haystack = [
+            row.title,
+            row.sub ?? "",
+            ...(row.tags ?? []),
+            ...(row.times ?? []),
+            ...row.checks.map((item) => item.label),
+          ]
+            .join(" ")
+            .toLowerCase();
+          return haystack.includes(normalizedQuery);
+        }),
+      }))
+      .filter((group) => group.rows.length > 0);
+  }, [activeSection, checked, normalizedQuery, status]);
+
+  const filteredRowCount = filteredGroups.reduce((sum, group) => sum + group.rows.length, 0);
 
   return (
     <div className="weeklies-board">
@@ -104,7 +153,7 @@ export function WeekliesChecklist({ sections, checked, pending, todayWeekday, on
               aria-selected={isActive}
               aria-controls={`weeklies-${section.id}`}
               className={`weeklies-section-tab${isActive ? " active" : ""}${percent === 100 ? " complete" : ""}`}
-              onClick={() => setActiveSectionId(section.id)}
+              onClick={() => selectSection(section.id)}
             >
               <span className="weeklies-section-tab-top">
                 <span className="weeklies-section-tab-title">
@@ -146,7 +195,68 @@ export function WeekliesChecklist({ sections, checked, pending, todayWeekday, on
             <span style={{ width: `${activeStat?.percent ?? 0}%` }} />
           </div>
           <div className="card-body weeklies-section-body">
-            {activeSection.groups.map((group) => (
+            <div className="weeklies-timer-toolbar weeklies-checklist-toolbar">
+              <div className="weeklies-timer-search">
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder="Search tasks, maps, times…"
+                  aria-label="Search checklist tasks"
+                />
+                {query ? (
+                  <button
+                    type="button"
+                    className="weeklies-timer-clear"
+                    onClick={() => setQuery("")}
+                    aria-label="Clear search"
+                  >
+                    ✕
+                  </button>
+                ) : null}
+              </div>
+
+              <div className="weeklies-timer-segments" role="group" aria-label="Filter by completion">
+                {(
+                  [
+                    { id: "all", label: "All" },
+                    { id: "todo", label: "To do" },
+                    { id: "done", label: "Done" },
+                  ] as const
+                ).map((option) => (
+                  <button
+                    key={option.id}
+                    type="button"
+                    className={`weeklies-timer-segment${status === option.id ? " active" : ""}`}
+                    aria-pressed={status === option.id}
+                    onClick={() => setStatus(option.id)}
+                  >
+                    {option.label}
+                  </button>
+                ))}
+              </div>
+
+              {hasActiveFilters ? (
+                <button type="button" className="weeklies-timer-reset" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              ) : null}
+
+              <span className="weeklies-timer-meta">
+                Showing {filteredRowCount} of {activeRowCount} item{activeRowCount === 1 ? "" : "s"}
+              </span>
+            </div>
+
+            {filteredGroups.length === 0 ? (
+              <div className="weeklies-checklist-empty">
+                <span>No tasks match these filters.</span>
+                <button type="button" className="weeklies-timer-reset inline" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              </div>
+            ) : null}
+
+            {filteredGroups.map((group) => (
               <div key={group.id} className="weeklies-group">
                 <div className="weeklies-group-head">
                   <span className="weeklies-group-title">{group.title}</span>
@@ -219,7 +329,7 @@ export function WeekliesChecklist({ sections, checked, pending, todayWeekday, on
               type="button"
               className="btn ghost sm"
               disabled={activeIndex === 0}
-              onClick={() => setActiveSectionId(sections[activeIndex - 1].id)}
+              onClick={() => selectSection(sections[activeIndex - 1].id)}
             >
               ← Previous section
             </button>
@@ -230,7 +340,7 @@ export function WeekliesChecklist({ sections, checked, pending, todayWeekday, on
               type="button"
               className="btn ghost sm"
               disabled={activeIndex >= sections.length - 1}
-              onClick={() => setActiveSectionId(sections[activeIndex + 1].id)}
+              onClick={() => selectSection(sections[activeIndex + 1].id)}
             >
               Next section →
             </button>

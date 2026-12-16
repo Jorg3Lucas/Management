@@ -6,6 +6,7 @@ import { logoutAction } from "@/app/login/actions";
 import { getT } from "@/lib/i18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ScrollKeeper } from "./ScrollKeeper";
+import { ThemeToggle } from "./ThemeToggle";
 import { SideNav } from "./SideNav";
 import { weekliesAppName } from "@/lib/weeklies/config";
 
@@ -32,6 +33,7 @@ export async function Shell({ user, children }: { user: SessionUser; children: R
         <SideNav isAdmin={isAdmin(user)} canManageServers={canManageServers} checklistName={weekliesAppName()} />
 
         <div className="sidebar-foot">
+          <ThemeToggle className="sidebar-theme-toggle" />
           <LanguageSwitcher />
           <Link href="/account" className="user-box user-box-link" title={t("shell.account")}>
             <div className="avatar">{initials}</div>

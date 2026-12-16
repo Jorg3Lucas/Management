@@ -5,6 +5,7 @@ import type { WeekliesBossSpawn, WeekliesSection } from "@/lib/weeklies/catalog"
 import { toggleWeekliesAction } from "@/app/weeklies/actions";
 import { WeekliesBossTimers } from "./WeekliesBossTimers";
 import { WeekliesChecklist } from "./WeekliesChecklist";
+import { useTabScroll } from "./useTabScroll";
 
 type View = "spawns" | "checklist";
 
@@ -26,10 +27,27 @@ function countSectionItems(sections: WeekliesSection[]): number {
   return total;
 }
 
+function firstOpenSection(sections: WeekliesSection[], checked: Set<string>): string {
+  for (const section of sections) {
+    for (const group of section.groups) {
+      for (const row of group.rows) {
+        if (row.checks.some((item) => !checked.has(item.key))) return section.id;
+      }
+    }
+  }
+  return sections[0]?.id ?? "";
+}
+
 export function WeekliesWorkspace({ tabId, sections, spawns, initialChecked, todayWeekday }: Props) {
   const [view, setView] = useState<View>("spawns");
   const [checked, setChecked] = useState<Set<string>>(() => new Set(initialChecked));
   const [pending, setPending] = useState<Set<string>>(() => new Set());
+  const [spawnTabKey, setSpawnTabKey] = useState("upcoming");
+  const [sectionTabKey, setSectionTabKey] = useState(() =>
+    firstOpenSection(sections, new Set(initialChecked)),
+  );
+  const scrollKey = view === "spawns" ? `spawns:${spawnTabKey}` : `checklist:${sectionTabKey}`;
+  useTabScroll(scrollKey);
 
   const totalItems = countSectionItems(sections);
   const totalDone = [...checked].filter((key) => {
@@ -110,36 +128,37 @@ export function WeekliesWorkspace({ tabId, sections, spawns, initialChecked, tod
         </button>
       </div>
 
-      {view === "spawns" ? (
-        <div
-          id="weeklies-panel-spawns"
-          role="tabpanel"
-          aria-labelledby="weeklies-tab-spawns"
-          className="weeklies-subpanel"
-        >
-          <WeekliesBossTimers
-            rows={spawns}
-            checked={checked}
-            pending={pending}
-            onToggle={toggle}
-          />
-        </div>
-      ) : (
-        <div
-          id="weeklies-panel-checklist"
-          role="tabpanel"
-          aria-labelledby="weeklies-tab-checklist"
-          className="weeklies-subpanel"
-        >
-          <WeekliesChecklist
-            sections={sections}
-            checked={checked}
-            pending={pending}
-            todayWeekday={todayWeekday}
-            onToggle={toggle}
-          />
-        </div>
-      )}
+      <div
+        id="weeklies-panel-spawns"
+        role="tabpanel"
+        aria-labelledby="weeklies-tab-spawns"
+        className="weeklies-subpanel"
+        hidden={view !== "spawns"}
+      >
+        <WeekliesBossTimers
+          rows={spawns}
+          checked={checked}
+          pending={pending}
+          onToggle={toggle}
+          onTabChange={setSpawnTabKey}
+        />
+      </div>
+      <div
+        id="weeklies-panel-checklist"
+        role="tabpanel"
+        aria-labelledby="weeklies-tab-checklist"
+        className="weeklies-subpanel"
+        hidden={view !== "checklist"}
+      >
+        <WeekliesChecklist
+          sections={sections}
+          checked={checked}
+          pending={pending}
+          todayWeekday={todayWeekday}
+          onToggle={toggle}
+          onTabChange={setSectionTabKey}
+        />
+      </div>
     </div>
   );
 }

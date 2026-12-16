@@ -11,7 +11,7 @@ import "./theme-pastel.css";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fff8ef",
+  themeColor: "#060811",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,7 +32,15 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const panel = user ? <Shell user={user}>{children}</Shell> : children;
 
   return (
-    <html lang={htmlLang(locale)}>
+    <html lang={htmlLang(locale)} suppressHydrationWarning>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){try{if(localStorage.getItem('mir4-theme')==='pastel')document.documentElement.dataset.theme='pastel';}catch(e){}})();",
+          }}
+        />
+      </head>
       <body className={user ? undefined : "auth-body"}>
         <I18nProvider locale={locale}>
           <ChromeSwitch panel={panel}>{children}</ChromeSwitch>

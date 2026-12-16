@@ -8,6 +8,7 @@ type Props = {
   checked: Set<string>;
   pending: Set<string>;
   onToggle: (key: string, value: boolean) => Promise<void> | void;
+  onTabChange?: (key: string) => void;
 };
 
 const SA_OFFSET_MS = -3 * 60 * 60 * 1000;
@@ -100,7 +101,7 @@ function sortBosses(list: EnrichedBoss[]): EnrichedBoss[] {
   });
 }
 
-export function WeekliesBossTimers({ rows, checked, pending, onToggle }: Props) {
+export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChange }: Props) {
   const [nowMs, setNowMs] = useState<number | null>(null);
   const [tab, setTab] = useState<SpawnTab>("upcoming");
   const [query, setQuery] = useState("");
@@ -177,6 +178,11 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle }: Props) 
 
   const normalizedQuery = query.trim().toLowerCase();
 
+  function selectTab(next: SpawnTab) {
+    setTab(next);
+    onTabChange?.(typeof next === "number" ? `layer-${next}` : next);
+  }
+
   const enriched = useMemo(() => {
     if (activeLayer === null) {
       return sortBosses(allEnriched.filter((boss) => !boss.isDead));
@@ -194,12 +200,22 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle }: Props) 
     return sortBosses(list);
   }, [allEnriched, activeLayer, showDead, selectedOnly, favorites, normalizedQuery]);
 
+  function matchesFilters(boss: EnrichedBoss): boolean {
+    if (selectedOnly && !favorites.has(boss.id)) return false;
+    if (normalizedQuery) {
+      const haystack = [boss.title, boss.map, boss.zoneLabel].join(" ").toLowerCase();
+      if (!haystack.includes(normalizedQuery)) return false;
+    }
+    return true;
+  }
+
   const liveNow = useMemo(
     () =>
       allEnriched
-        .filter((boss) => !boss.isDead && boss.liveTime)
+        .filter((boss) => !boss.isDead && boss.liveTime && matchesFilters(boss))
         .sort((a, b) => a.title.localeCompare(b.title)),
-    [allEnriched],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [allEnriched, normalizedQuery, selectedOnly, favorites],
   );
 
   const upcoming = useMemo(() => {
@@ -209,7 +225,7 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle }: Props) 
     const groups = new Map<number, { time: string; spawnAt: number; bosses: EnrichedBoss[] }>();
 
     for (const boss of allEnriched) {
-      if (boss.isDead) continue;
+      if (boss.isDead || !matchesFilters(boss)) continue;
       for (const time of boss.times) {
         const minutes = parseTime(time);
         if (minutes === null) continue;
@@ -229,14 +245,16 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle }: Props) 
         diffMs: group.spawnAt - shiftedNow,
         bosses: [...group.bosses].sort((a, b) => a.title.localeCompare(b.title)),
       }));
-  }, [allEnriched, nowMs]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allEnriched, nowMs, normalizedQuery, selectedOnly, favorites]);
 
-  const hasActiveFilters = query.trim() !== "" || selectedOnly;
+  const hasActiveFilters = query.trim() !== "" || selectedOnly || (!isUpcomingTab && showDead);
   const allDead = rows.length > 0 && deadCount === rows.length && !showDead;
 
   function clearFilters() {
     setQuery("");
     setSelectedOnly(false);
+    setShowDead(false);
   }
 
   const emptyMessage = allDead ? (
@@ -247,7 +265,7 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle }: Props) 
         className="weeklies-timer-reset inline"
         onClick={() => {
           setShowDead(true);
-          if (isUpcomingTab && layers.length > 0) setTab(layers[0]);
+          if (isUpcomingTab && layers.length > 0) selectTab(layers[0]);
         }}
       >
         Show dead bosses
@@ -288,7 +306,7 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle }: Props) 
             role="tab"
             aria-selected={isUpcomingTab}
             className={`weeklies-timer-segment${isUpcomingTab ? " active" : ""}`}
-            onClick={() => setTab("upcoming")}
+            onClick={() => selectTab("upcoming")}
           >
             Upcoming
             <span className={`weeklies-spawn-tab-count${liveNow.length > 0 ? " live" : ""}`}>
@@ -302,12 +320,60 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle }: Props) 
               role="tab"
               aria-selected={activeLayer === layer}
               className={`weeklies-timer-segment${activeLayer === layer ? " active" : ""}`}
-              onClick={() => setTab(layer)}
+              onClick={() => selectTab(layer)}
             >
               Layer {layer}
               <span className="weeklies-spawn-tab-count">{layerTotals.get(layer) ?? 0}</span>
             </button>
           ))}
+        </div>
+
+        <div className="weeklies-timer-toolbar">
+          <div className="weeklies-timer-search">
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search boss or map…"
+              aria-label="Search bosses"
+            />
+            {query ? (
+              <button
+                type="button"
+                className="weeklies-timer-clear"
+                onClick={() => setQuery("")}
+                aria-label="Clear search"
+              >
+                ✕
+              </button>
+            ) : null}
+          </div>
+
+          <button
+            type="button"
+            className={`weeklies-timer-chip${selectedOnly ? " active" : ""}`}
+            aria-pressed={selectedOnly}
+            onClick={() => setSelectedOnly((value) => !value)}
+          >
+            ★ Favorites only
+          </button>
+
+          {!isUpcomingTab ? (
+            <button
+              type="button"
+              className={`weeklies-timer-chip${showDead ? " active" : ""}`}
+              aria-pressed={showDead}
+              onClick={() => setShowDead((value) => !value)}
+            >
+              ☠ Show dead ({deadCount})
+            </button>
+          ) : null}
+
+          {hasActiveFilters ? (
+            <button type="button" className="weeklies-timer-reset" onClick={clearFilters}>
+              Clear filters
+            </button>
+          ) : null}
         </div>
 
         {isUpcomingTab ? (
@@ -358,9 +424,20 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle }: Props) 
               </div>
               {nowMs === null ? (
                 <div className="weeklies-timers-empty">Loading spawn times…</div>
-              ) : upcoming.length === 0 ? (
+              ) : upcoming.length === 0 && liveNow.length === 0 ? (
                 <div className="weeklies-timers-empty">
-                  {allDead ? emptyMessage : "No upcoming spawns in the next 12 hours."}
+                  {allDead ? (
+                    emptyMessage
+                  ) : hasActiveFilters ? (
+                    <>
+                      No bosses match these filters.{" "}
+                      <button type="button" className="weeklies-timer-reset inline" onClick={clearFilters}>
+                        Clear filters
+                      </button>
+                    </>
+                  ) : (
+                    "No upcoming spawns in the next 12 hours."
+                  )}
                 </div>
               ) : (
                 <div className="weeklies-upcoming-list">
@@ -391,52 +468,6 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle }: Props) 
           </div>
         ) : (
           <div className="weeklies-spawn-panel" role="tabpanel" aria-label={`Layer ${activeLayer} bosses`}>
-            <div className="weeklies-timer-toolbar">
-              <div className="weeklies-timer-search">
-                <input
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Search boss or map…"
-                  aria-label="Search bosses"
-                />
-                {query ? (
-                  <button
-                    type="button"
-                    className="weeklies-timer-clear"
-                    onClick={() => setQuery("")}
-                    aria-label="Clear search"
-                  >
-                    ✕
-                  </button>
-                ) : null}
-              </div>
-
-              <button
-                type="button"
-                className={`weeklies-timer-chip${selectedOnly ? " active" : ""}`}
-                aria-pressed={selectedOnly}
-                onClick={() => setSelectedOnly((value) => !value)}
-              >
-                ★ Favorites only
-              </button>
-
-              <button
-                type="button"
-                className={`weeklies-timer-chip${showDead ? " active" : ""}`}
-                aria-pressed={showDead}
-                onClick={() => setShowDead((value) => !value)}
-              >
-                ☠ Show dead ({deadCount})
-              </button>
-
-              {hasActiveFilters ? (
-                <button type="button" className="weeklies-timer-reset" onClick={clearFilters}>
-                  Clear filters
-                </button>
-              ) : null}
-            </div>
-
             <div className="weeklies-timer-stats">
               <span className="weeklies-timer-stat alive">
                 <strong>{aliveCount}</strong> alive

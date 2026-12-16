@@ -6028,3 +6028,351 @@ table.data tfoot td.num {
     padding: 26px 20px;
   }
 }
+
+/* ---------- Tema opcional ---------- */
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 14.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--gold-line);
+  background: var(--panel-3);
+  color: var(--text);
+}
+
+.theme-toggle-icon {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.sidebar-theme-toggle {
+  width: 100%;
+  min-height: 42px;
+  border-radius: 10px;
+}
+
+/* ---------- Weeklies: blocos, abas e filtros (tema escuro/base) ---------- */
+
+.weeklies-spawn-tabs.weeklies-timer-segments {
+  display: flex;
+  flex-wrap: wrap;
+  width: 100%;
+  overflow: visible;
+  padding: 6px;
+  gap: 6px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.weeklies-spawn-tabs .weeklies-timer-segment {
+  flex: 1 1 auto;
+  min-height: 42px;
+  padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 15.5px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.weeklies-spawn-tabs .weeklies-timer-segment:hover {
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.weeklies-spawn-tabs .weeklies-timer-segment.active {
+  border-color: var(--gold-line);
+  background: linear-gradient(180deg, rgba(124, 108, 245, 0.28), rgba(124, 108, 245, 0.13));
+  color: var(--gold-strong);
+}
+
+.weeklies-spawn-tab-count {
+  padding: 2px 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.weeklies-spawn-tab-count.live {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.14);
+  color: var(--ok);
+}
+
+.weeklies-spawn-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.weeklies-live-block {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(52, 211, 153, 0.12), rgba(255, 255, 255, 0.02));
+}
+
+.weeklies-live-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 10px;
+}
+
+.weeklies-live-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+.weeklies-live-card.fav {
+  border-color: var(--gold-line);
+  background: linear-gradient(90deg, rgba(124, 108, 245, 0.14), rgba(255, 255, 255, 0.02));
+}
+
+.weeklies-live-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.weeklies-live-card .weeklies-row-title {
+  font-size: 17.5px;
+}
+
+.weeklies-live-side {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.weeklies-upcoming-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 8px;
+}
+
+@media (min-width: 1040px) {
+  .weeklies-timer-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* Checklist: abas de seção e cards em grade */
+
+.weeklies-section-tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 8px;
+}
+
+.weeklies-section-tab {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 54px;
+  padding: 11px 13px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.weeklies-section-tab:hover {
+  border-color: var(--gold-line);
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.weeklies-section-tab.active {
+  border-color: var(--gold-line);
+  background: linear-gradient(180deg, rgba(124, 108, 245, 0.24), rgba(124, 108, 245, 0.1));
+  color: var(--text);
+  box-shadow: 0 10px 20px -16px rgba(0, 0, 0, 0.7);
+}
+
+.weeklies-section-tab-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.weeklies-section-tab-title {
+  font-size: 15.5px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.weeklies-section-tab-count {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.weeklies-section-tab.active .weeklies-section-tab-count {
+  color: var(--gold-strong);
+}
+
+.weeklies-section-tab.complete .weeklies-section-tab-count {
+  color: var(--ok);
+}
+
+.weeklies-section-tab-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--panel-3);
+  overflow: hidden;
+}
+
+.weeklies-section-tab-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold), var(--cyan));
+}
+
+.weeklies-section-tab.complete .weeklies-section-tab-bar span {
+  background: var(--ok);
+}
+
+.weeklies-section-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 18px 16px;
+  border-top: 1px solid var(--border-soft);
+}
+
+.weeklies-section-nav-pos {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.weeklies-section-nav .btn {
+  min-height: 40px;
+}
+
+.weeklies-section-nav .btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.weeklies-rows {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+  align-items: stretch;
+}
+
+.weeklies-row {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: 12px;
+  height: 100%;
+  padding: 14px;
+  border-radius: 14px;
+}
+
+.weeklies-row .weeklies-row-main {
+  flex: 0 0 auto;
+}
+
+.weeklies-row .weeklies-checks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+  width: 100%;
+  justify-content: stretch;
+  margin-top: auto;
+}
+
+.weeklies-row .weeklies-check {
+  width: 100%;
+  padding: 7px 10px;
+}
+
+.weeklies-subpanel[hidden] {
+  display: none;
+}
+
+.weeklies-checklist-toolbar {
+  margin-bottom: 2px;
+}
+
+.weeklies-checklist-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 15.5px;
+}
+
+@media (max-width: 700px) {
+  .weeklies-section-tabs {
+    display: flex;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+
+  .weeklies-section-tab {
+    flex: 0 0 auto;
+    width: 190px;
+  }
+}

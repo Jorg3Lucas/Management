@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 import { getWeekliesUser } from "@/lib/weeklies/auth";
 import { weekliesAppName } from "@/lib/weeklies/config";
 import { WeekliesNav } from "@/components/WeekliesNav";
+import { ScrollKeeper } from "@/components/ScrollKeeper";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function generateMetadata(): Metadata {
   const appName = weekliesAppName();
@@ -23,6 +25,7 @@ export default async function WeekliesLayout({ children }: { children: ReactNode
 
   return (
     <div className="weeklies-shell">
+      <ScrollKeeper />
       {user ? (
         <header className="weeklies-topbar">
           <Link href="/weeklies" className="weeklies-brand">
@@ -33,6 +36,7 @@ export default async function WeekliesLayout({ children }: { children: ReactNode
             </div>
           </Link>
           <WeekliesNav isAdmin={user.role === "ADMIN"} />
+          <ThemeToggle className="weeklies-theme-toggle" />
           <div className="weeklies-user" title={user.displayName}>
             <span className="avatar">{Array.from(user.displayName.trim() || user.username)[0]?.toUpperCase() ?? "?"}</span>
             <span className="weeklies-user-name">{user.displayName}</span>

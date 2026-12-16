@@ -11,6 +11,7 @@ import {
 import { getWeekliesProgress } from "@/lib/weeklies/progress";
 import { ensureDefaultWeekliesTab, getWeekliesTab, listWeekliesTabs } from "@/lib/weeklies/tabs";
 import { WeekliesChecklist } from "@/components/WeekliesChecklist";
+import { WeekliesBossTimers, type WeekliesTimerBoss } from "@/components/WeekliesBossTimers";
 import { createWeekliesTabAction } from "./actions";
 
 export const metadata: Metadata = { title: "Checklist" };
@@ -33,6 +34,20 @@ export default async function WeekliesPage({
 
   const progress = getWeekliesProgress(activeTab.id);
   const checked = [...progress];
+
+  const kentSection = WEEKLIES_SECTIONS.find((section) => section.id === "kent");
+  const timerBosses: WeekliesTimerBoss[] = kentSection
+    ? kentSection.groups
+        .flatMap((group) => group.rows)
+        .filter((row) => Boolean(row.times && row.times.length > 0))
+        .map((row) => ({
+          id: row.id,
+          title: row.title,
+          sub: row.sub,
+          tags: row.tags,
+          times: row.times ?? [],
+        }))
+    : [];
 
   return (
     <div className="weeklies-page">
@@ -82,6 +97,8 @@ export default async function WeekliesPage({
       </div>
 
       {flash.error ? <div className="alert error">{flash.error}</div> : null}
+
+      <WeekliesBossTimers rows={timerBosses} />
 
       <WeekliesChecklist
         key={activeTab.id}

@@ -4942,6 +4942,478 @@ table.data tfoot td.num {
   color: #052e22;
 }
 
+/* ---------- Boss spawn timers ---------- */
+
+.weeklies-timers {
+  overflow: hidden;
+  border-color: var(--border);
+  background:
+    radial-gradient(520px 200px at 0% 0%, rgba(56, 189, 248, 0.1), transparent 70%),
+    radial-gradient(480px 220px at 100% 0%, rgba(124, 108, 245, 0.12), transparent 70%),
+    linear-gradient(180deg, var(--panel), var(--bg-soft));
+}
+
+.weeklies-timers-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 18px 20px 15px;
+  border-bottom: 1px solid var(--border-soft);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), transparent 92%);
+}
+
+.weeklies-timers-heading {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.weeklies-timers-heading .card-title {
+  font-size: 18px;
+  letter-spacing: -0.015em;
+  margin: 0;
+}
+
+.weeklies-timers-heading .card-sub {
+  font-size: 12.5px;
+  color: var(--muted);
+  max-width: 72ch;
+}
+
+.weeklies-timers-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.weeklies-clock-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.weeklies-clock-time {
+  font-family: var(--mono);
+  font-size: 22px;
+  font-weight: 750;
+  line-height: 1.1;
+  color: var(--gold-strong);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.weeklies-timers-body {
+  padding: 16px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.weeklies-timer-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.weeklies-timer-search {
+  position: relative;
+  flex: 1 1 220px;
+  min-width: 170px;
+}
+
+.weeklies-timer-search input {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 34px 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+}
+
+.weeklies-timer-search input:focus {
+  outline: none;
+  border-color: var(--gold-line);
+  box-shadow: 0 0 0 3px rgba(124, 108, 245, 0.16);
+}
+
+.weeklies-timer-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.weeklies-timer-clear:hover {
+  background: var(--panel-3);
+  color: var(--text);
+}
+
+.weeklies-timer-select {
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  max-width: 190px;
+}
+
+.weeklies-timer-select:focus {
+  outline: none;
+  border-color: var(--gold-line);
+}
+
+.weeklies-timer-segments {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-2);
+  overflow: hidden;
+}
+
+.weeklies-timer-segment {
+  min-height: 36px;
+  padding: 7px 11px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.weeklies-timer-segment:hover {
+  color: var(--text);
+}
+
+.weeklies-timer-segment.active {
+  background: linear-gradient(180deg, rgba(124, 108, 245, 0.24), rgba(124, 108, 245, 0.12));
+  color: var(--gold-strong);
+}
+
+.weeklies-timer-chip {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: #cbd4ee;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.weeklies-timer-chip:hover {
+  border-color: var(--gold-line);
+  color: var(--text);
+}
+
+.weeklies-timer-chip.active {
+  border-color: var(--gold-line);
+  background: rgba(124, 108, 245, 0.16);
+  color: var(--gold-strong);
+}
+
+.weeklies-timer-reset {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  padding: 6px 4px;
+}
+
+.weeklies-timer-reset:hover {
+  color: var(--gold-strong);
+}
+
+.weeklies-timer-meta {
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.weeklies-upcoming {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.022);
+}
+
+.weeklies-upcoming-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.weeklies-upcoming-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold-strong);
+}
+
+.weeklies-upcoming-title::before {
+  content: "";
+  width: 3px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--gold);
+}
+
+.weeklies-upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.weeklies-upcoming-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.weeklies-upcoming-time {
+  flex: 0 0 48px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 750;
+  line-height: 1.35;
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+}
+
+.weeklies-upcoming-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.weeklies-upcoming-count {
+  font-size: 11px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.weeklies-upcoming-bosses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.weeklies-upcoming-boss {
+  padding: 2px 7px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  background: var(--panel-3);
+  color: #c3cce8;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.weeklies-upcoming-boss.fav {
+  border-color: var(--gold-line);
+  background: rgba(124, 108, 245, 0.15);
+  color: var(--gold-strong);
+}
+
+.weeklies-timer-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.weeklies-timer-zone {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.weeklies-timer-zone .weeklies-group-title {
+  margin: 0;
+}
+
+.weeklies-timer-zone-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.weeklies-timer-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.022);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.weeklies-timer-row:hover {
+  border-color: var(--border);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.weeklies-timer-row.fav {
+  border-color: var(--gold-line);
+  background: linear-gradient(90deg, rgba(124, 108, 245, 0.12), rgba(255, 255, 255, 0.02));
+}
+
+.weeklies-timer-row.live {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: linear-gradient(90deg, rgba(52, 211, 153, 0.11), rgba(255, 255, 255, 0.02));
+  box-shadow: inset 3px 0 0 var(--ok);
+}
+
+.weeklies-timer-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.weeklies-timer-title-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.weeklies-timer-title-line .weeklies-row-title {
+  font-size: 14px;
+}
+
+.weeklies-timer-star {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.weeklies-timer-star:hover {
+  border-color: var(--gold-line);
+  color: var(--gold-strong);
+}
+
+.weeklies-timer-star.active {
+  border-color: var(--gold-line);
+  background: rgba(124, 108, 245, 0.16);
+  color: var(--gold-strong);
+}
+
+.weeklies-timer-when {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.weeklies-timer-next {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 750;
+  color: var(--cyan);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.weeklies-timer-countdown {
+  font-size: 11.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.weeklies-timer-row.live .weeklies-timer-next,
+.weeklies-timer-row.live .weeklies-timer-countdown {
+  color: var(--ok);
+}
+
+.weeklies-time.next {
+  border-color: var(--gold-line);
+  background: rgba(124, 108, 245, 0.16);
+  color: var(--gold-strong);
+  box-shadow: inset 0 0 0 1px rgba(124, 108, 245, 0.18);
+}
+
+.weeklies-time.live {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(52, 211, 153, 0.16);
+  color: #a7f3d0;
+}
+
+.weeklies-timers-empty {
+  padding: 18px 12px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.weeklies-timer-reset.inline {
+  padding: 0;
+  margin-left: 4px;
+}
+
 /* ---------- Contas ---------- */
 
 .weeklies-users-list {
@@ -5191,6 +5663,19 @@ table.data tfoot td.num {
     gap: 12px;
   }
 
+  .weeklies-timers-head {
+    padding: 16px;
+  }
+
+  .weeklies-timers-body {
+    padding: 14px 16px 18px;
+  }
+
+  .weeklies-timer-select {
+    flex: 1 1 130px;
+    max-width: none;
+  }
+
   .weeklies-checks {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
@@ -5223,6 +5708,27 @@ table.data tfoot td.num {
   .weeklies-section-body {
     padding: 14px 14px 18px;
     gap: 18px;
+  }
+
+  .weeklies-timers-head {
+    padding: 14px;
+  }
+
+  .weeklies-timers-body {
+    padding: 14px;
+  }
+
+  .weeklies-timer-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .weeklies-timer-when {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
   }
 
   .weeklies-overview {

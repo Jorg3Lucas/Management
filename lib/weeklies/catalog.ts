@@ -224,7 +224,7 @@ const kentRows: KentRow[] = [
 const kentBosses: WeekliesSection = {
   id: "kent",
   title: "Weekly Mission Bosses of Kent",
-  subtitle: "Weekly mission bosses by map, region, and spawn time (SA server · UTC-3).",
+  subtitle: "Weekly mission bosses by layer, world, map, and spawn time (SA server · UTC-3).",
   cadence: "weekly",
   groups: [
     {
@@ -420,6 +420,68 @@ export const WEEKLIES_SECTIONS: WeekliesSection[] = [
   summonMissions,
   monthlyMission,
 ];
+
+export type WeekliesBossSpawn = {
+  id: string;
+  checkKey: string;
+  title: string;
+  map: string;
+  layer: number | null;
+  world: number | null;
+  zoneLabel: string;
+  times: string[];
+};
+
+/**
+ * Weekly Mission Bosses of Kent with spawn times, layer/world and the checklist
+ * key used to mark them as dead (same "Done" check as the mission list).
+ */
+export function weekliesKentSpawns(): WeekliesBossSpawn[] {
+  const section = WEEKLIES_SECTIONS.find((item) => item.id === "kent");
+  if (!section) return [];
+
+  const spawns: WeekliesBossSpawn[] = [];
+  for (const group of section.groups) {
+    for (const row of group.rows) {
+      if (!row.times || row.times.length === 0) continue;
+      const worldTag = row.tags?.[0] ?? "";
+      const tierTag = row.tags?.[1];
+      let layer: number | null = null;
+      let world: number | null = null;
+
+      const layerMatch = /^L(\d+)-W(\d+)$/i.exec(worldTag);
+      if (layerMatch) {
+        layer = Number(layerMatch[1]);
+        world = Number(layerMatch[2]);
+      } else {
+        const worldMatch = /^W(\d+)$/i.exec(worldTag);
+        if (worldMatch) {
+          world = Number(worldMatch[1]);
+          layer = tierTag === "T1" ? 1 : 3;
+        }
+      }
+
+      const zoneLabel =
+        layer !== null && world !== null
+          ? `Layer ${layer} World ${world}`
+          : worldTag
+            ? worldTag.toUpperCase()
+            : "Unknown zone";
+
+      spawns.push({
+        id: row.id,
+        checkKey: row.checks[0]?.key ?? row.id,
+        title: row.title,
+        map: row.sub ?? "",
+        layer,
+        world,
+        zoneLabel,
+        times: row.times,
+      });
+    }
+  }
+  return spawns;
+}
 
 export const WEEKLIES_CADENCE: Record<string, WeekliesCadence> = (() => {
   const map: Record<string, WeekliesCadence> = {};

@@ -4,14 +4,13 @@ import { requireWeekliesUser } from "@/lib/weeklies/auth";
 import { weekliesAppName } from "@/lib/weeklies/config";
 import {
   WEEKLIES_SECTIONS,
-  WEEKLIES_TOTAL_ITEMS,
+  weekliesKentSpawns,
   weekliesPeriodLabel,
   weekliesTodayWeekday,
 } from "@/lib/weeklies/catalog";
 import { getWeekliesProgress } from "@/lib/weeklies/progress";
 import { ensureDefaultWeekliesTab, getWeekliesTab, listWeekliesTabs } from "@/lib/weeklies/tabs";
-import { WeekliesChecklist } from "@/components/WeekliesChecklist";
-import { WeekliesBossTimers, type WeekliesTimerBoss } from "@/components/WeekliesBossTimers";
+import { WeekliesWorkspace } from "@/components/WeekliesWorkspace";
 import { createWeekliesTabAction } from "./actions";
 
 export const metadata: Metadata = { title: "Checklist" };
@@ -34,20 +33,16 @@ export default async function WeekliesPage({
 
   const progress = getWeekliesProgress(activeTab.id);
   const checked = [...progress];
-
-  const kentSection = WEEKLIES_SECTIONS.find((section) => section.id === "kent");
-  const timerBosses: WeekliesTimerBoss[] = kentSection
-    ? kentSection.groups
-        .flatMap((group) => group.rows)
-        .filter((row) => Boolean(row.times && row.times.length > 0))
-        .map((row) => ({
-          id: row.id,
-          title: row.title,
-          sub: row.sub,
-          tags: row.tags,
-          times: row.times ?? [],
-        }))
-    : [];
+  const spawns = weekliesKentSpawns();
+  const totalItems = WEEKLIES_SECTIONS.reduce(
+    (sum, section) =>
+      sum +
+      section.groups.reduce(
+        (groupSum, group) => groupSum + group.rows.reduce((rowSum, row) => rowSum + row.checks.length, 0),
+        0,
+      ),
+    0,
+  );
 
   return (
     <div className="weeklies-page">
@@ -86,7 +81,7 @@ export default async function WeekliesPage({
             <span className="weeklies-title-mark">My Schedule</span> {activeTab.name}
           </h1>
           <p className="page-sub">
-            Weekly and monthly MIR4 checklist, saved to this tab of your account. {checked.length} of {WEEKLIES_TOTAL_ITEMS}{" "}
+            Weekly spawns and MIR4 checklist, saved to this tab of your account. {checked.length} of {totalItems}{" "}
             items checked this period.
           </p>
         </div>
@@ -98,12 +93,11 @@ export default async function WeekliesPage({
 
       {flash.error ? <div className="alert error">{flash.error}</div> : null}
 
-      <WeekliesBossTimers rows={timerBosses} />
-
-      <WeekliesChecklist
+      <WeekliesWorkspace
         key={activeTab.id}
         tabId={activeTab.id}
         sections={WEEKLIES_SECTIONS}
+        spawns={spawns}
         initialChecked={checked}
         todayWeekday={weekliesTodayWeekday()}
       />

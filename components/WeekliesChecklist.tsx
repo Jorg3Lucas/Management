@@ -1,14 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { WeekliesSection } from "@/lib/weeklies/catalog";
-import { toggleWeekliesAction } from "@/app/weeklies/actions";
 
 type Props = {
-  tabId: number;
   sections: WeekliesSection[];
-  initialChecked: string[];
+  checked: Set<string>;
+  pending: Set<string>;
   todayWeekday: number;
+  onToggle: (key: string, value: boolean) => Promise<void> | void;
 };
 
 function sectionKeys(section: WeekliesSection): string[] {
@@ -21,9 +21,7 @@ function sectionKeys(section: WeekliesSection): string[] {
   return keys;
 }
 
-export function WeekliesChecklist({ tabId, sections, initialChecked, todayWeekday }: Props) {
-  const [checked, setChecked] = useState<Set<string>>(() => new Set(initialChecked));
-  const [pending, setPending] = useState<Set<string>>(() => new Set());
+export function WeekliesChecklist({ sections, checked, pending, todayWeekday, onToggle }: Props) {
 
   const sectionStats = useMemo(
     () =>
@@ -40,37 +38,6 @@ export function WeekliesChecklist({ tabId, sections, initialChecked, todayWeekda
   const totalDone = sectionStats.reduce((sum, stat) => sum + stat.done, 0);
   const totalItems = sectionStats.reduce((sum, stat) => sum + stat.total, 0);
   const overallPercent = totalItems === 0 ? 0 : Math.round((totalDone / totalItems) * 100);
-
-  async function toggle(key: string, nextValue: boolean) {
-    if (pending.has(key)) return;
-    setChecked((previous) => {
-      const next = new Set(previous);
-      if (nextValue) next.add(key);
-      else next.delete(key);
-      return next;
-    });
-    setPending((previous) => new Set(previous).add(key));
-    try {
-      const result = await toggleWeekliesAction(tabId, key, nextValue);
-      if (!result.ok) {
-        // Expired session: redirect to login.
-        window.location.href = "/weeklies/login";
-      }
-    } catch {
-      setChecked((previous) => {
-        const next = new Set(previous);
-        if (nextValue) next.delete(key);
-        else next.add(key);
-        return next;
-      });
-    } finally {
-      setPending((previous) => {
-        const next = new Set(previous);
-        next.delete(key);
-        return next;
-      });
-    }
-  }
 
   function statOf(sectionId: string) {
     return sectionStats.find((item) => item.id === sectionId);
@@ -198,7 +165,7 @@ export function WeekliesChecklist({ tabId, sections, initialChecked, todayWeekda
                                   className={`weeklies-check${isChecked ? " checked" : ""}${isPending ? " pending" : ""}`}
                                   aria-pressed={isChecked}
                                   aria-label={`${row.title} — ${item.label}`}
-                                  onClick={() => toggle(item.key, !isChecked)}
+                                  onClick={() => void onToggle(item.key, !isChecked)}
                                 >
                                   <span className="weeklies-box" aria-hidden="true">
                                     {isChecked ? "✓" : ""}

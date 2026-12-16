@@ -1,17 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-
-export type WeekliesTimerBoss = {
-  id: string;
-  title: string;
-  sub?: string;
-  tags?: string[];
-  times: string[];
-};
+import type { WeekliesBossSpawn } from "@/lib/weeklies/catalog";
 
 type Props = {
-  rows: WeekliesTimerBoss[];
+  rows: WeekliesBossSpawn[];
+  checked: Set<string>;
+  pending: Set<string>;
+  onToggle: (key: string, value: boolean) => Promise<void> | void;
 };
 
 const SA_OFFSET_MS = -3 * 60 * 60 * 1000;
@@ -86,28 +82,19 @@ function formatClock(nowMs: number): string {
   return `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`;
 }
 
-function tagsOf(row: WeekliesTimerBoss): { world?: string; tier?: string; region?: string } {
-  const tags = row.tags ?? [];
-  const tier = tags.find((tag) => /^T\d+$/.test(tag));
-  const region = tags.find((tag) => tag !== tags[0] && tag !== tier);
-  return { world: tags[0], tier, region };
-}
-
-type EnrichedBoss = WeekliesTimerBoss & {
-  region?: string;
-  tier?: string;
+type EnrichedBoss = WeekliesBossSpawn & {
+  isDead: boolean;
   liveTime: string | null;
   nextTime: string | null;
   nextAt: number | null;
 };
 
-export function WeekliesBossTimers({ rows }: Props) {
+export function WeekliesBossTimers({ rows, checked, pending, onToggle }: Props) {
   const [nowMs, setNowMs] = useState<number | null>(null);
   const [query, setQuery] = useState("");
-  const [region, setRegion] = useState("all");
-  const [tier, setTier] = useState("all");
-  const [sort, setSort] = useState<"next" | "zone">("next");
+  const [layer, setLayer] = useState("all");
   const [selectedOnly, setSelectedOnly] = useState(false);
+  const [showDead, setShowDead] = useState(false);
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set());
 
   useEffect(() => {
@@ -143,57 +130,47 @@ export function WeekliesBossTimers({ rows }: Props) {
     });
   }
 
-  const regions = useMemo(
+  const layers = useMemo(
     () =>
-      Array.from(
-        new Set(rows.map((row) => tagsOf(row).region).filter((value): value is string => Boolean(value))),
-      ).sort((a, b) => a.localeCompare(b)),
+      Array.from(new Set(rows.map((row) => row.layer).filter((value): value is number => value !== null))).sort(
+        (a, b) => a - b,
+      ),
     [rows],
   );
 
-  const tiers = useMemo(
-    () =>
-      Array.from(
-        new Set(rows.map((row) => tagsOf(row).tier).filter((value): value is string => Boolean(value))),
-      ).sort(),
-    [rows],
+  const deadCount = useMemo(
+    () => rows.filter((row) => checked.has(row.checkKey)).length,
+    [rows, checked],
   );
+  const aliveCount = rows.length - deadCount;
 
   const enriched = useMemo<EnrichedBoss[]>(() => {
     const normalizedQuery = query.trim().toLowerCase();
     const list: EnrichedBoss[] = [];
 
     for (const row of rows) {
-      const { tier: rowTier, region: rowRegion } = tagsOf(row);
-      if (region !== "all" && rowRegion !== region) continue;
-      if (tier !== "all" && rowTier !== tier) continue;
+      const isDead = checked.has(row.checkKey);
+      if (!showDead && isDead) continue;
+      if (layer !== "all" && String(row.layer ?? "") !== layer) continue;
       if (selectedOnly && !favorites.has(row.id)) continue;
       if (normalizedQuery) {
-        const haystack = [row.title, row.sub ?? "", ...(row.tags ?? [])].join(" ").toLowerCase();
+        const haystack = [row.title, row.map, row.zoneLabel].join(" ").toLowerCase();
         if (!haystack.includes(normalizedQuery)) continue;
       }
 
       const next = nowMs === null ? { liveTime: null, nextTime: null, nextAt: null } : computeNext(row.times, nowMs);
-      list.push({ ...row, region: rowRegion, tier: rowTier, ...next });
+      list.push({ ...row, isDead, ...next });
     }
 
-    if (sort === "zone") {
-      list.sort(
-        (a, b) =>
-          (a.region ?? "ZZZ").localeCompare(b.region ?? "ZZZ") ||
-          (a.nextAt ?? Infinity) - (b.nextAt ?? Infinity) ||
-          a.title.localeCompare(b.title),
-      );
-    } else {
-      list.sort((a, b) => {
-        const aLive = a.liveTime ? 0 : 1;
-        const bLive = b.liveTime ? 0 : 1;
-        return aLive - bLive || (a.nextAt ?? Infinity) - (b.nextAt ?? Infinity) || a.title.localeCompare(b.title);
-      });
-    }
+    list.sort((a, b) => {
+      if (a.isDead !== b.isDead) return a.isDead ? 1 : -1;
+      const aLive = a.liveTime ? 0 : 1;
+      const bLive = b.liveTime ? 0 : 1;
+      return aLive - bLive || (a.nextAt ?? Infinity) - (b.nextAt ?? Infinity) || a.title.localeCompare(b.title);
+    });
 
     return list;
-  }, [rows, query, region, tier, selectedOnly, favorites, sort, nowMs]);
+  }, [rows, checked, showDead, layer, selectedOnly, favorites, query, nowMs]);
 
   const upcoming = useMemo(() => {
     if (nowMs === null) return [];
@@ -202,6 +179,7 @@ export function WeekliesBossTimers({ rows }: Props) {
     const groups = new Map<number, { time: string; spawnAt: number; bosses: EnrichedBoss[] }>();
 
     for (const boss of enriched) {
+      if (boss.isDead) continue;
       for (const time of boss.times) {
         const minutes = parseTime(time);
         if (minutes === null) continue;
@@ -223,26 +201,13 @@ export function WeekliesBossTimers({ rows }: Props) {
       }));
   }, [enriched, nowMs]);
 
-  const hasActiveFilters = query.trim() !== "" || region !== "all" || tier !== "all" || selectedOnly;
-  const total = rows.length;
+  const hasActiveFilters = query.trim() !== "" || layer !== "all" || selectedOnly;
+  const allDead = rows.length > 0 && deadCount === rows.length && !showDead;
 
   function clearFilters() {
     setQuery("");
-    setRegion("all");
-    setTier("all");
+    setLayer("all");
     setSelectedOnly(false);
-  }
-
-  const zones: { region: string; bosses: EnrichedBoss[] }[] = [];
-  if (sort === "zone") {
-    for (const boss of enriched) {
-      const key = boss.region ?? "Other";
-      const last = zones[zones.length - 1];
-      if (last && last.region === key) last.bosses.push(boss);
-      else zones.push({ region: key, bosses: [boss] });
-    }
-  } else {
-    zones.push({ region: "", bosses: enriched });
   }
 
   return (
@@ -251,10 +216,12 @@ export function WeekliesBossTimers({ rows }: Props) {
         <div className="weeklies-timers-heading">
           <div className="weeklies-kicker">Boss spawn notifier</div>
           <h2 className="card-title" id="weeklies-timers-title">
-            Boss Spawn Timers
+            Weekly Spawns
           </h2>
           <p className="card-sub">
-            Live countdown to the next spawn of every Weekly Mission Boss of Kent, in SA server time (UTC-3).
+            Spawn times for the Weekly Mission Bosses of Kent in SA server time (UTC-3). Use{" "}
+            <strong>Mark dead</strong> when you kill a boss: it is checked in the Checklist and hidden here until the
+            next weekly reset.
           </p>
         </div>
         <div className="weeklies-timers-clock" aria-live="off">
@@ -270,7 +237,7 @@ export function WeekliesBossTimers({ rows }: Props) {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search boss, map, region, world…"
+              placeholder="Search boss, map or layer/world…"
               aria-label="Search bosses"
             />
             {query ? (
@@ -282,50 +249,17 @@ export function WeekliesBossTimers({ rows }: Props) {
 
           <select
             className="weeklies-timer-select"
-            value={region}
-            onChange={(event) => setRegion(event.target.value)}
-            aria-label="Filter by region"
+            value={layer}
+            onChange={(event) => setLayer(event.target.value)}
+            aria-label="Filter by layer"
           >
-            <option value="all">All regions</option>
-            {regions.map((option) => (
-              <option key={option} value={option}>
-                {option}
+            <option value="all">All layers</option>
+            {layers.map((option) => (
+              <option key={option} value={String(option)}>
+                Layer {option}
               </option>
             ))}
           </select>
-
-          <select
-            className="weeklies-timer-select"
-            value={tier}
-            onChange={(event) => setTier(event.target.value)}
-            aria-label="Filter by tier"
-          >
-            <option value="all">All tiers</option>
-            {tiers.map((option) => (
-              <option key={option} value={option}>
-                {option}
-              </option>
-            ))}
-          </select>
-
-          <div className="weeklies-timer-segments" role="group" aria-label="Sort bosses">
-            <button
-              type="button"
-              className={`weeklies-timer-segment${sort === "next" ? " active" : ""}`}
-              aria-pressed={sort === "next"}
-              onClick={() => setSort("next")}
-            >
-              Next spawn
-            </button>
-            <button
-              type="button"
-              className={`weeklies-timer-segment${sort === "zone" ? " active" : ""}`}
-              aria-pressed={sort === "zone"}
-              onClick={() => setSort("zone")}
-            >
-              By zone
-            </button>
-          </div>
 
           <button
             type="button"
@@ -336,6 +270,15 @@ export function WeekliesBossTimers({ rows }: Props) {
             ★ Favorites only
           </button>
 
+          <button
+            type="button"
+            className={`weeklies-timer-chip${showDead ? " active" : ""}`}
+            aria-pressed={showDead}
+            onClick={() => setShowDead((value) => !value)}
+          >
+            ☠ Show dead ({deadCount})
+          </button>
+
           {hasActiveFilters ? (
             <button type="button" className="weeklies-timer-reset" onClick={clearFilters}>
               Clear filters
@@ -343,12 +286,25 @@ export function WeekliesBossTimers({ rows }: Props) {
           ) : null}
         </div>
 
-        <div className="weeklies-timer-meta">
-          Showing {enriched.length} of {total} bosses
-          {favorites.size > 0 ? ` · ${favorites.size} favorite${favorites.size === 1 ? "" : "s"}` : ""}
+        <div className="weeklies-timer-stats">
+          <span className="weeklies-timer-stat alive">
+            <strong>{aliveCount}</strong> alive
+          </span>
+          <span className="weeklies-timer-stat dead">
+            <strong>{deadCount}</strong> dead
+          </span>
+          <span className="weeklies-timer-stat total">
+            <strong>{rows.length}</strong> total
+          </span>
+          <span className="weeklies-timer-meta">Showing {enriched.length} bosses</span>
+          {favorites.size > 0 ? (
+            <span className="weeklies-timer-meta">
+              {favorites.size} favorite{favorites.size === 1 ? "" : "s"}
+            </span>
+          ) : null}
         </div>
 
-        {enriched.length > 0 && sort !== "zone" ? (
+        {!allDead && enriched.some((boss) => !boss.isDead) ? (
           <div className="weeklies-upcoming">
             <div className="weeklies-upcoming-head">
               <span className="weeklies-upcoming-title">Upcoming spawns · next 12 hours</span>
@@ -387,92 +343,104 @@ export function WeekliesBossTimers({ rows }: Props) {
 
         {enriched.length === 0 ? (
           <div className="weeklies-timers-empty">
-            No bosses match these filters.{" "}
-            <button type="button" className="weeklies-timer-reset inline" onClick={clearFilters}>
-              Clear filters
-            </button>
+            {allDead ? (
+              <>
+                All bosses are marked dead. They return at the next weekly reset.{" "}
+                <button type="button" className="weeklies-timer-reset inline" onClick={() => setShowDead(true)}>
+                  Show dead bosses
+                </button>
+              </>
+            ) : (
+              <>
+                No bosses match these filters.{" "}
+                <button type="button" className="weeklies-timer-reset inline" onClick={clearFilters}>
+                  Clear filters
+                </button>
+              </>
+            )}
           </div>
         ) : (
           <div className="weeklies-timer-list">
-            {zones.map((zone, zoneIndex) => (
-              <div key={`${zone.region || "all"}-${zoneIndex}`} className="weeklies-timer-zone">
-                {zone.region ? <div className="weeklies-group-title">{zone.region}</div> : null}
-                <div className="weeklies-timer-zone-rows">
-                  {zone.bosses.map((boss) => {
-                    const isFavorite = favorites.has(boss.id);
-                    const isLive = Boolean(boss.liveTime);
-                    const countdown =
-                      nowMs !== null && boss.nextAt !== null
-                        ? formatCountdown(boss.nextAt - (nowMs + SA_OFFSET_MS))
-                        : null;
-                    return (
-                      <div
-                        key={boss.id}
-                        className={`weeklies-timer-row${isFavorite ? " fav" : ""}${isLive ? " live" : ""}`}
+            {enriched.map((boss) => {
+              const isFavorite = favorites.has(boss.id);
+              const isLive = !boss.isDead && Boolean(boss.liveTime);
+              const isPending = pending.has(boss.checkKey);
+              const countdown =
+                nowMs !== null && boss.nextAt !== null && !boss.isDead
+                  ? formatCountdown(boss.nextAt - (nowMs + SA_OFFSET_MS))
+                  : null;
+              return (
+                <div
+                  key={boss.id}
+                  className={`weeklies-timer-row${isFavorite ? " fav" : ""}${isLive ? " live" : ""}${
+                    boss.isDead ? " dead" : ""
+                  }`}
+                >
+                  <div className="weeklies-timer-main">
+                    <div className="weeklies-timer-title-line">
+                      <button
+                        type="button"
+                        className={`weeklies-timer-star${isFavorite ? " active" : ""}`}
+                        aria-pressed={isFavorite}
+                        aria-label={
+                          isFavorite ? `Remove ${boss.title} from favorites` : `Add ${boss.title} to favorites`
+                        }
+                        title={isFavorite ? "Remove from favorites" : "Add to favorites"}
+                        onClick={() => toggleFavorite(boss.id)}
                       >
-                        <div className="weeklies-timer-main">
-                          <div className="weeklies-timer-title-line">
-                            <button
-                              type="button"
-                              className={`weeklies-timer-star${isFavorite ? " active" : ""}`}
-                              aria-pressed={isFavorite}
-                              aria-label={
-                                isFavorite ? `Remove ${boss.title} from favorites` : `Add ${boss.title} to favorites`
-                              }
-                              title={isFavorite ? "Remove from favorites" : "Add to favorites"}
-                              onClick={() => toggleFavorite(boss.id)}
-                            >
-                              {isFavorite ? "★" : "☆"}
-                            </button>
-                            <span className="weeklies-row-title">{boss.title}</span>
-                            {isLive ? <span className="badge ok weeklies-today-badge">live now</span> : null}
-                          </div>
-                          {boss.sub ? <div className="weeklies-row-sub">{boss.sub}</div> : null}
-                          {boss.tags && boss.tags.length > 0 ? (
-                            <div className="weeklies-tags">
-                              {boss.tags.map((tag) => (
-                                <span key={tag} className="weeklies-tag">
-                                  {tag}
-                                </span>
-                              ))}
-                            </div>
-                          ) : null}
-                          <div className="weeklies-times">
-                            {boss.times.map((time) => {
-                              const isLiveTime = boss.liveTime === time;
-                              const isNextTime = !isLiveTime && boss.nextTime === time;
-                              return (
-                                <span
-                                  key={time}
-                                  className={`weeklies-time${isLiveTime ? " live" : ""}${isNextTime ? " next" : ""}`}
-                                >
-                                  {time}
-                                </span>
-                              );
-                            })}
-                          </div>
-                        </div>
-                        <div className="weeklies-timer-when">
-                          {nowMs === null ? (
-                            <span className="weeklies-timer-countdown">loading…</span>
-                          ) : isLive ? (
-                            <>
-                              <span className="weeklies-timer-next">{boss.liveTime}</span>
-                              <span className="weeklies-timer-countdown">spawning now</span>
-                            </>
-                          ) : boss.nextTime ? (
-                            <>
-                              <span className="weeklies-timer-next">next {boss.nextTime}</span>
-                              <span className="weeklies-timer-countdown">in {countdown}</span>
-                            </>
-                          ) : null}
-                        </div>
-                      </div>
-                    );
-                  })}
+                        {isFavorite ? "★" : "☆"}
+                      </button>
+                      <span className="weeklies-row-title">{boss.title}</span>
+                      <span className="weeklies-zone-badge">{boss.zoneLabel}</span>
+                      {isLive ? <span className="badge ok weeklies-today-badge">live now</span> : null}
+                      {boss.isDead ? <span className="badge weeklies-dead-badge">dead</span> : null}
+                    </div>
+                    <div className="weeklies-timer-map">{boss.map}</div>
+                    <div className="weeklies-times">
+                      {boss.times.map((time) => {
+                        const isLiveTime = !boss.isDead && boss.liveTime === time;
+                        const isNextTime = !boss.isDead && !isLiveTime && boss.nextTime === time;
+                        return (
+                          <span
+                            key={time}
+                            className={`weeklies-time${isLiveTime ? " live" : ""}${isNextTime ? " next" : ""}`}
+                          >
+                            {time}
+                          </span>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="weeklies-timer-side">
+                    <div className="weeklies-timer-when">
+                      {boss.isDead ? (
+                        <span className="weeklies-timer-countdown">killed this week</span>
+                      ) : nowMs === null ? (
+                        <span className="weeklies-timer-countdown">loading…</span>
+                      ) : isLive ? (
+                        <>
+                          <span className="weeklies-timer-next">{boss.liveTime}</span>
+                          <span className="weeklies-timer-countdown">spawning now</span>
+                        </>
+                      ) : boss.nextTime ? (
+                        <>
+                          <span className="weeklies-timer-next">next {boss.nextTime}</span>
+                          <span className="weeklies-timer-countdown">in {countdown}</span>
+                        </>
+                      ) : null}
+                    </div>
+                    <button
+                      type="button"
+                      className={`weeklies-kill-btn${boss.isDead ? " alive" : ""}`}
+                      disabled={isPending}
+                      onClick={() => void onToggle(boss.checkKey, !boss.isDead)}
+                    >
+                      {isPending ? "Saving…" : boss.isDead ? "↺ Mark alive" : "☠ Mark dead"}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>

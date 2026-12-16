@@ -61,7 +61,7 @@ const uk: Record<MessageKey, string> = {
   "nav.users": "Користувачі",
   "nav.sync": "Синхронізація",
   "nav.audit": "Аудит",
-  "nav.arke": "MIR4 Schedule",
+  "nav.weeklies": "MIR4 Schedule",
 
   // Оболонка
   "shell.roleAdmin": "Адміністратор",

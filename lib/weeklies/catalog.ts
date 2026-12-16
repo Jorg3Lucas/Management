@@ -1,47 +1,47 @@
-export type ArkeCadence = "daily" | "weekly" | "monthly";
+export type WeekliesCadence = "daily" | "weekly" | "monthly";
 
-export type ArkeCheck = {
+export type WeekliesCheck = {
   key: string;
   label: string;
-  cadence: ArkeCadence;
+  cadence: WeekliesCadence;
 };
 
-export type ArkeRow = {
+export type WeekliesRow = {
   id: string;
   title: string;
   sub?: string;
   tags?: string[];
   times?: string[];
-  checks: ArkeCheck[];
+  checks: WeekliesCheck[];
   /** 0 = segunda ... 6 = domingo, usado só no destaque de "hoje" da agenda. */
   weekday?: number;
 };
 
-export type ArkeGroup = {
+export type WeekliesGroup = {
   id: string;
   title: string;
   note?: string;
-  rows: ArkeRow[];
+  rows: WeekliesRow[];
 };
 
-export type ArkeSection = {
+export type WeekliesSection = {
   id: string;
   title: string;
   subtitle?: string;
-  cadence: ArkeCadence;
-  groups: ArkeGroup[];
+  cadence: WeekliesCadence;
+  groups: WeekliesGroup[];
 };
 
-function check(key: string, label: string, cadence: ArkeCadence): ArkeCheck {
+function check(key: string, label: string, cadence: WeekliesCadence): WeekliesCheck {
   return { key, label, cadence };
 }
 
 const weekly = (key: string, label = "Feito") => check(key, label, "weekly");
 const monthly = (key: string, label = "Feito") => check(key, label, "monthly");
 
-const dailySchedule: ArkeSection = {
+const dailySchedule: WeekliesSection = {
   id: "schedule",
-  title: "My Schedule ARKE",
+  title: "My Schedule",
   subtitle: "Rotina da semana — reinicia toda segunda-feira.",
   cadence: "weekly",
   groups: [
@@ -103,7 +103,7 @@ const dailySchedule: ArkeSection = {
   ],
 };
 
-const expeditions: ArkeSection = {
+const expeditions: WeekliesSection = {
   id: "expeditions",
   title: "Expeditions",
   subtitle: "Chefes, portais e summons da semana.",
@@ -212,7 +212,7 @@ const kentRows: KentRow[] = [
   ["L1-W3", "Hydra Depths", "Bordo", "05:30 11:30"],
 ];
 
-const kentBosses: ArkeSection = {
+const kentBosses: WeekliesSection = {
   id: "kent",
   title: "Weekly Mission Bosses of Kent",
   subtitle: "Chefes de missão semanais por mapa e horário.",
@@ -233,7 +233,7 @@ const kentBosses: ArkeSection = {
   ],
 };
 
-const dungeons: ArkeSection = {
+const dungeons: WeekliesSection = {
   id: "dungeons",
   title: "Dungeons & Bosses",
   subtitle: "Domination, Black Dragon Valley, Purgatory e chefes.",
@@ -326,7 +326,7 @@ const summonRows: SummonRow[] = [
   ["L1-W2", "Celestial Blood Valley", "Grandor"],
 ];
 
-const summonMissions: ArkeSection = {
+const summonMissions: WeekliesSection = {
   id: "summons",
   title: "Weekly Boss Summons",
   subtitle: "Summons semanais e missões de 100 mobs.",
@@ -365,7 +365,7 @@ const summonMissions: ArkeSection = {
   ],
 };
 
-const monthlyMission: ArkeSection = {
+const monthlyMission: WeekliesSection = {
   id: "monthly",
   title: "Monthly Mission",
   subtitle: "Redmoon Purgatory e Hydra — reinicia todo mês.",
@@ -403,7 +403,7 @@ const monthlyMission: ArkeSection = {
   ],
 };
 
-export const ARKE_SECTIONS: ArkeSection[] = [
+export const WEEKLIES_SECTIONS: WeekliesSection[] = [
   dailySchedule,
   expeditions,
   kentBosses,
@@ -412,9 +412,9 @@ export const ARKE_SECTIONS: ArkeSection[] = [
   monthlyMission,
 ];
 
-export const ARKE_CADENCE: Record<string, ArkeCadence> = (() => {
-  const map: Record<string, ArkeCadence> = {};
-  for (const section of ARKE_SECTIONS) {
+export const WEEKLIES_CADENCE: Record<string, WeekliesCadence> = (() => {
+  const map: Record<string, WeekliesCadence> = {};
+  for (const section of WEEKLIES_SECTIONS) {
     for (const group of section.groups) {
       for (const row of group.rows) {
         for (const item of row.checks) map[item.key] = item.cadence;
@@ -424,8 +424,8 @@ export const ARKE_CADENCE: Record<string, ArkeCadence> = (() => {
   return map;
 })();
 
-export function arkeCadenceOf(key: string): ArkeCadence | undefined {
-  return ARKE_CADENCE[key];
+export function weekliesCadenceOf(key: string): WeekliesCadence | undefined {
+  return WEEKLIES_CADENCE[key];
 }
 
 const TIMEZONE = process.env.APP_TIMEZONE || "Europe/Lisbon";
@@ -452,7 +452,7 @@ function datePartsInZone(date = new Date()): { year: number; month: number; day:
 }
 
 /** Chave do período atual para o item: dia, semana (segunda) ou mês, no fuso da app. */
-export function arkePeriodKey(cadence: ArkeCadence, date = new Date()): string {
+export function weekliesPeriodKey(cadence: WeekliesCadence, date = new Date()): string {
   const { year, month, day, weekday } = datePartsInZone(date);
   const pad = (value: number) => String(value).padStart(2, "0");
   if (cadence === "daily") return `${year}-${pad(month)}-${pad(day)}`;
@@ -462,11 +462,11 @@ export function arkePeriodKey(cadence: ArkeCadence, date = new Date()): string {
   return `${utc.getUTCFullYear()}-${pad(utc.getUTCMonth() + 1)}-${pad(utc.getUTCDate())}`;
 }
 
-export function arkeTodayWeekday(): number {
+export function weekliesTodayWeekday(): number {
   return datePartsInZone().weekday;
 }
 
-export function arkePeriodLabel(cadence: ArkeCadence): string {
+export function weekliesPeriodLabel(cadence: WeekliesCadence): string {
   if (cadence === "daily") return "Reseta todo dia";
   if (cadence === "monthly") return "Reseta todo mês";
   const { weekday } = datePartsInZone();
@@ -474,4 +474,4 @@ export function arkePeriodLabel(cadence: ArkeCadence): string {
   return remaining === 1 ? "Reseta amanhã" : `Reseta em ${remaining} dias`;
 }
 
-export const ARKE_TOTAL_ITEMS = Object.keys(ARKE_CADENCE).length;
+export const WEEKLIES_TOTAL_ITEMS = Object.keys(WEEKLIES_CADENCE).length;

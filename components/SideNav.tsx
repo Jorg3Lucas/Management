@@ -39,7 +39,7 @@ const groups: { labelKey: MessageKey; items: NavItem[] }[] = [
       { href: "/", labelKey: "nav.dashboard", icon: IconDashboard, adminOnly: false, managerOnly: false },
       { href: "/players", labelKey: "nav.ranking", icon: IconRanking, adminOnly: false, managerOnly: false },
       { href: "/wars", labelKey: "nav.wars", icon: IconSwords, adminOnly: false, managerOnly: false },
-      { href: "/weeklies", labelKey: "nav.arke", icon: IconExpedition, adminOnly: false, managerOnly: false },
+      { href: "/weeklies", labelKey: "nav.weeklies", icon: IconExpedition, adminOnly: false, managerOnly: false },
     ],
   },
   {

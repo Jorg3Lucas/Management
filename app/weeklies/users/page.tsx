@@ -1,29 +1,29 @@
 import type { Metadata } from "next";
-import { requireArkeAdmin } from "@/lib/arke/auth";
-import { listArkeUsers } from "@/lib/arke/auth";
-import { arkeAppName } from "@/lib/arke/config";
+import { requireWeekliesAdmin } from "@/lib/weeklies/auth";
+import { listWeekliesUsers } from "@/lib/weeklies/auth";
+import { weekliesAppName } from "@/lib/weeklies/config";
 import { formatDate } from "@/lib/time";
 import {
-  createArkeUserAction,
-  resetArkePasswordAction,
-  toggleArkeUserActiveAction,
+  createWeekliesUserAction,
+  resetWeekliesPasswordAction,
+  toggleWeekliesUserActiveAction,
 } from "./actions";
 
 export const metadata: Metadata = { title: "Contas" };
 export const dynamic = "force-dynamic";
 
-export default async function ArkeUsersPage({
+export default async function WeekliesUsersPage({
   searchParams,
 }: {
   searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
-  const admin = await requireArkeAdmin();
+  const admin = await requireWeekliesAdmin();
   const flash = await searchParams;
-  const users = listArkeUsers();
-  const appName = arkeAppName();
+  const users = listWeekliesUsers();
+  const appName = weekliesAppName();
 
   return (
-    <div className="arke-page">
+    <div className="weeklies-page">
       <div className="page-head">
         <div>
           <p className="eyebrow">{appName}</p>
@@ -44,7 +44,7 @@ export default async function ArkeUsersPage({
       <details className="panel" open>
         <summary>Nova conta</summary>
         <div className="panel-body">
-          <form action={createArkeUserAction}>
+          <form action={createWeekliesUserAction}>
             <div className="form-grid">
               <div className="field">
                 <label htmlFor="username">Usuário</label>
@@ -81,14 +81,14 @@ export default async function ArkeUsersPage({
         </div>
       </details>
 
-      <div className="arke-users-list">
+      <div className="weeklies-users-list">
         {users.map((user) => (
-          <section key={user.id} className={`card arke-user-card${user.active ? "" : " inactive"}`}>
+          <section key={user.id} className={`card weeklies-user-card${user.active ? "" : " inactive"}`}>
             <div className="card-head">
               <div>
                 <div className="card-title">
                   {user.displayName}{" "}
-                  <span className="arke-user-handle">@{user.username}</span>
+                  <span className="weeklies-user-handle">@{user.username}</span>
                 </div>
                 <div className="card-sub">
                   {user.role === "ADMIN" ? "Administrador" : "Membro"} · criado em {formatDate(user.createdAt)}
@@ -97,8 +97,8 @@ export default async function ArkeUsersPage({
               <span className={`badge ${user.active ? "ok" : "err"}`}>{user.active ? "Ativo" : "Desativado"}</span>
             </div>
             <div className="card-body">
-              <div className="arke-user-actions">
-                <form action={resetArkePasswordAction} className="arke-inline-form">
+              <div className="weeklies-user-actions">
+                <form action={resetWeekliesPasswordAction} className="weeklies-inline-form">
                   <input type="hidden" name="userId" value={user.id} />
                   <input
                     name="password"
@@ -115,7 +115,7 @@ export default async function ArkeUsersPage({
                 {user.id === admin.id ? (
                   <span className="card-sub">Sua conta</span>
                 ) : (
-                  <form action={toggleArkeUserActiveAction}>
+                  <form action={toggleWeekliesUserActiveAction}>
                     <input type="hidden" name="userId" value={user.id} />
                     <button className={`btn sm ${user.active ? "danger" : "ok"}`} type="submit">
                       {user.active ? "Desativar" : "Ativar"}

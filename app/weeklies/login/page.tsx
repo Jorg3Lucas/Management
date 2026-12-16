@@ -1,25 +1,25 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { getArkeUser } from "@/lib/arke/auth";
-import { arkeAppName } from "@/lib/arke/config";
-import { loginArkeAction } from "./actions";
+import { getWeekliesUser } from "@/lib/weeklies/auth";
+import { weekliesAppName } from "@/lib/weeklies/config";
+import { loginWeekliesAction } from "./actions";
 
 export const metadata: Metadata = { title: "Entrar" };
 
-export default async function ArkeLoginPage({
+export default async function WeekliesLoginPage({
   searchParams,
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
-  const user = await getArkeUser();
+  const user = await getWeekliesUser();
   if (user) redirect("/weeklies");
   const params = await searchParams;
-  const appName = arkeAppName();
+  const appName = weekliesAppName();
   const mark = Array.from(appName.trim())[0]?.toUpperCase() ?? "M";
 
   return (
-    <div className="login-shell arke-login">
+    <div className="login-shell weeklies-login">
       <aside className="login-side">
         <div>
           <div className="login-brand">
@@ -55,7 +55,7 @@ export default async function ArkeLoginPage({
 
         {params.error ? <div className="alert error">{params.error}</div> : null}
 
-        <form className="login-form" action={loginArkeAction}>
+        <form className="login-form" action={loginWeekliesAction}>
           <div className="field">
             <label htmlFor="username">Usuário</label>
             <input id="username" name="username" type="text" autoComplete="username" autoFocus required />

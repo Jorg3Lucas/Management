@@ -1,24 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireArkeUser } from "@/lib/arke/auth";
-import { arkeAppName } from "@/lib/arke/config";
-import { logoutArkeAction } from "../actions";
-import { changeArkePasswordAction } from "./actions";
+import { requireWeekliesUser } from "@/lib/weeklies/auth";
+import { weekliesAppName } from "@/lib/weeklies/config";
+import { logoutWeekliesAction } from "../actions";
+import { changeWeekliesPasswordAction } from "./actions";
 
 export const metadata: Metadata = { title: "Minha conta" };
 export const dynamic = "force-dynamic";
 
-export default async function ArkeAccountPage({
+export default async function WeekliesAccountPage({
   searchParams,
 }: {
   searchParams: Promise<{ ok?: string; error?: string }>;
 }) {
-  const user = await requireArkeUser();
+  const user = await requireWeekliesUser();
   const flash = await searchParams;
-  const appName = arkeAppName();
+  const appName = weekliesAppName();
 
   return (
-    <div className="arke-page">
+    <div className="weeklies-page">
       <div className="page-head">
         <div>
           <p className="eyebrow">{appName}</p>
@@ -54,7 +54,7 @@ export default async function ArkeAccountPage({
                 <div className="field-label">Papel</div>
                 <div className="user-name">{user.role === "ADMIN" ? "Administrador" : "Membro"}</div>
               </div>
-              <form action={logoutArkeAction}>
+              <form action={logoutWeekliesAction}>
                 <button className="btn ghost" type="submit">
                   Sair da conta
                 </button>
@@ -71,7 +71,7 @@ export default async function ArkeAccountPage({
             </div>
           </div>
           <div className="card-body">
-            <form action={changeArkePasswordAction} className="login-form">
+            <form action={changeWeekliesPasswordAction} className="login-form">
               <div className="field">
                 <label htmlFor="currentPassword">Senha atual</label>
                 <input id="currentPassword" name="currentPassword" type="password" autoComplete="current-password" required />

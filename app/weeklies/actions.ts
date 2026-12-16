@@ -2,30 +2,30 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { destroyArkeSession, getArkeUser } from "@/lib/arke/auth";
-import { setArkeCheck } from "@/lib/arke/progress";
-import { countArkeTabs, createArkeTab, getArkeTab } from "@/lib/arke/tabs";
+import { destroyWeekliesSession, getWeekliesUser } from "@/lib/weeklies/auth";
+import { setWeekliesCheck } from "@/lib/weeklies/progress";
+import { countWeekliesTabs, createWeekliesTab, getWeekliesTab } from "@/lib/weeklies/tabs";
 
-export async function logoutArkeAction(): Promise<void> {
-  await destroyArkeSession();
+export async function logoutWeekliesAction(): Promise<void> {
+  await destroyWeekliesSession();
   redirect("/weeklies/login");
 }
 
-export async function toggleArkeAction(
+export async function toggleWeekliesAction(
   tabId: number,
   itemKey: string,
   checked: boolean,
 ): Promise<{ ok: boolean }> {
-  const user = await getArkeUser();
+  const user = await getWeekliesUser();
   if (!user) return { ok: false };
-  if (!getArkeTab(user.id, tabId)) return { ok: false };
-  const ok = setArkeCheck(tabId, itemKey, checked);
+  if (!getWeekliesTab(user.id, tabId)) return { ok: false };
+  const ok = setWeekliesCheck(tabId, itemKey, checked);
   if (ok) revalidatePath("/weeklies");
   return { ok };
 }
 
-export async function createArkeTabAction(formData: FormData): Promise<void> {
-  const user = await getArkeUser();
+export async function createWeekliesTabAction(formData: FormData): Promise<void> {
+  const user = await getWeekliesUser();
   if (!user) redirect("/weeklies/login");
 
   const name = String(formData.get("name") ?? "")
@@ -36,13 +36,13 @@ export async function createArkeTabAction(formData: FormData): Promise<void> {
   if (!name) {
     redirect("/weeklies?error=" + encodeURIComponent("Informe um nome para a nova aba."));
   }
-  if (countArkeTabs(user.id) >= 30) {
+  if (countWeekliesTabs(user.id) >= 30) {
     redirect("/weeklies?error=" + encodeURIComponent("Limite de 30 abas por conta atingido."));
   }
 
   let tabId: number;
   try {
-    tabId = createArkeTab(user.id, name);
+    tabId = createWeekliesTab(user.id, name);
   } catch (error) {
     const duplicate = error instanceof Error && error.message.includes("UNIQUE");
     redirect(

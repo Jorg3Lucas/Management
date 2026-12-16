@@ -1,53 +1,53 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { requireArkeUser } from "@/lib/arke/auth";
-import { arkeAppName } from "@/lib/arke/config";
+import { requireWeekliesUser } from "@/lib/weeklies/auth";
+import { weekliesAppName } from "@/lib/weeklies/config";
 import {
-  ARKE_SECTIONS,
-  ARKE_TOTAL_ITEMS,
-  arkePeriodLabel,
-  arkeTodayWeekday,
-} from "@/lib/arke/catalog";
-import { getArkeProgress } from "@/lib/arke/progress";
-import { ensureDefaultArkeTab, getArkeTab, listArkeTabs } from "@/lib/arke/tabs";
-import { ArkeChecklist } from "@/components/ArkeChecklist";
-import { createArkeTabAction } from "./actions";
+  WEEKLIES_SECTIONS,
+  WEEKLIES_TOTAL_ITEMS,
+  weekliesPeriodLabel,
+  weekliesTodayWeekday,
+} from "@/lib/weeklies/catalog";
+import { getWeekliesProgress } from "@/lib/weeklies/progress";
+import { ensureDefaultWeekliesTab, getWeekliesTab, listWeekliesTabs } from "@/lib/weeklies/tabs";
+import { WeekliesChecklist } from "@/components/WeekliesChecklist";
+import { createWeekliesTabAction } from "./actions";
 
 export const metadata: Metadata = { title: "Checklist" };
 export const dynamic = "force-dynamic";
 
-export default async function ArkePage({
+export default async function WeekliesPage({
   searchParams,
 }: {
   searchParams: Promise<{ tab?: string; error?: string }>;
 }) {
-  const user = await requireArkeUser();
+  const user = await requireWeekliesUser();
   const flash = await searchParams;
-  const appName = arkeAppName();
+  const appName = weekliesAppName();
 
-  ensureDefaultArkeTab(user.id, user.displayName);
-  const tabs = listArkeTabs(user.id);
+  ensureDefaultWeekliesTab(user.id, user.displayName);
+  const tabs = listWeekliesTabs(user.id);
   const requestedId = Number(flash.tab);
   const activeTab =
-    (Number.isFinite(requestedId) ? getArkeTab(user.id, requestedId) : undefined) ?? tabs[0];
+    (Number.isFinite(requestedId) ? getWeekliesTab(user.id, requestedId) : undefined) ?? tabs[0];
 
-  const progress = getArkeProgress(activeTab.id);
+  const progress = getWeekliesProgress(activeTab.id);
   const checked = [...progress];
 
   return (
-    <div className="arke-page">
-      <div className="arke-tabs" aria-label="Abas de checklist">
+    <div className="weeklies-page">
+      <div className="weeklies-tabs" aria-label="Abas de checklist">
         {tabs.map((tab) => (
           <Link
             key={tab.id}
             href={`/weeklies?tab=${tab.id}`}
-            className={`arke-tab${tab.id === activeTab.id ? " active" : ""}`}
+            className={`weeklies-tab${tab.id === activeTab.id ? " active" : ""}`}
             aria-current={tab.id === activeTab.id ? "page" : undefined}
           >
             {tab.name}
           </Link>
         ))}
-        <form action={createArkeTabAction} className="arke-tab-new">
+        <form action={createWeekliesTabAction} className="weeklies-tab-new">
           <input
             name="name"
             type="text"
@@ -66,27 +66,27 @@ export default async function ArkePage({
         <div>
           <p className="eyebrow">{appName}</p>
           <h1 className="page-title">
-            <span className="arke-title-mark">My Schedule</span> {activeTab.name}
+            <span className="weeklies-title-mark">My Schedule</span> {activeTab.name}
           </h1>
           <p className="page-sub">
-            Checklist semanal e mensal do MIR4, salvo nesta aba da sua conta. {checked.length} de {ARKE_TOTAL_ITEMS}{" "}
+            Checklist semanal e mensal do MIR4, salvo nesta aba da sua conta. {checked.length} de {WEEKLIES_TOTAL_ITEMS}{" "}
             marcações feitas neste período.
           </p>
         </div>
         <div className="head-actions">
-          <span className="badge gold">Semanal · {arkePeriodLabel("weekly")}</span>
-          <span className="badge violet">Mensal · {arkePeriodLabel("monthly")}</span>
+          <span className="badge gold">Semanal · {weekliesPeriodLabel("weekly")}</span>
+          <span className="badge violet">Mensal · {weekliesPeriodLabel("monthly")}</span>
         </div>
       </div>
 
       {flash.error ? <div className="alert error">{flash.error}</div> : null}
 
-      <ArkeChecklist
+      <WeekliesChecklist
         key={activeTab.id}
         tabId={activeTab.id}
-        sections={ARKE_SECTIONS}
+        sections={WEEKLIES_SECTIONS}
         initialChecked={checked}
-        todayWeekday={arkeTodayWeekday()}
+        todayWeekday={weekliesTodayWeekday()}
       />
     </div>
   );

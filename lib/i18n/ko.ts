@@ -58,7 +58,7 @@ const ko: Record<MessageKey, string> = {
   "nav.users": "사용자",
   "nav.sync": "동기화",
   "nav.audit": "감사 로그",
-  "nav.arke": "MIR4 Schedule",
+  "nav.weeklies": "MIR4 Schedule",
 
   "shell.roleAdmin": "관리자",
   "shell.roleOwner": "서버 소유자",

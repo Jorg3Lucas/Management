@@ -30,6 +30,20 @@ export function getDb(): DatabaseSync {
 }
 
 function migrate(db: DatabaseSync) {
+  // Bancos da versão anterior (subsistema "arke") são renomeados preservando os dados.
+  const legacyTables = db
+    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'arke_users'")
+    .get();
+  if (legacyTables) {
+    db.exec(`
+      ALTER TABLE arke_users RENAME TO weeklies_users;
+      ALTER TABLE arke_sessions RENAME TO weeklies_sessions;
+      ALTER TABLE arke_tabs RENAME TO weeklies_tabs;
+      ALTER TABLE arke_checks RENAME TO weeklies_checks;
+      DROP INDEX IF EXISTS idx_arke_tabs_user;
+    `);
+  }
+
   // O baú do castelo virou mensal: a chave do período passou a ser o primeiro
   // dia do mês e a coluna acompanhou o nome. Roda antes do schema porque o
   // índice novo aponta para month_start.
@@ -448,9 +462,9 @@ function migrate(db: DatabaseSync) {
 
     CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log (created_at DESC);
 
-    -- Subsistema de checklist (nome configurável em ARKE_APP_NAME): contas,
+    -- Subsistema de checklist (nome configurável em WEEKLIES_APP_NAME): contas,
     -- sessões, abas e marcações próprios, separados do painel.
-    CREATE TABLE IF NOT EXISTS arke_users (
+    CREATE TABLE IF NOT EXISTS weeklies_users (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       username TEXT NOT NULL UNIQUE COLLATE NOCASE,
       display_name TEXT NOT NULL,
@@ -460,15 +474,15 @@ function migrate(db: DatabaseSync) {
       created_at TEXT NOT NULL
     );
 
-    CREATE TABLE IF NOT EXISTS arke_sessions (
+    CREATE TABLE IF NOT EXISTS weeklies_sessions (
       token TEXT PRIMARY KEY,
-      user_id INTEGER NOT NULL REFERENCES arke_users(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES weeklies_users(id) ON DELETE CASCADE,
       created_at TEXT NOT NULL,
       expires_at TEXT NOT NULL
     );
 
-    CREATE TABLE IF NOT EXISTS arke_checks (
-      tab_id INTEGER NOT NULL REFERENCES arke_tabs(id) ON DELETE CASCADE,
+    CREATE TABLE IF NOT EXISTS weeklies_checks (
+      tab_id INTEGER NOT NULL REFERENCES weeklies_tabs(id) ON DELETE CASCADE,
       item_key TEXT NOT NULL,
       period_key TEXT NOT NULL,
       checked_at TEXT NOT NULL,
@@ -477,59 +491,54 @@ function migrate(db: DatabaseSync) {
   `);
 
   // Cada usuário pode ter várias abas nomeadas (uma por conta do jogo), cada
-  // uma com o próprio checklist. O nome do sistema vem de ARKE_APP_NAME.
+  // uma com o próprio checklist. O nome do sistema vem de WEEKLIES_APP_NAME.
   db.exec(`
-    CREATE TABLE IF NOT EXISTS arke_tabs (
+    CREATE TABLE IF NOT EXISTS weeklies_tabs (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
-      user_id INTEGER NOT NULL REFERENCES arke_users(id) ON DELETE CASCADE,
+      user_id INTEGER NOT NULL REFERENCES weeklies_users(id) ON DELETE CASCADE,
       name TEXT NOT NULL,
       created_at TEXT NOT NULL,
       UNIQUE (user_id, name COLLATE NOCASE)
     );
 
-    CREATE INDEX IF NOT EXISTS idx_arke_tabs_user ON arke_tabs (user_id);
+    CREATE INDEX IF NOT EXISTS idx_weeklies_tabs_user ON weeklies_tabs (user_id);
   `);
-
-  // Limpa o nome de exemplo "Arke" que ficou no admin semeado na primeira versão.
-  db.prepare(
-    "UPDATE arke_users SET display_name = 'Administrador' WHERE username = 'admin' AND display_name = 'Arke Admin'",
-  ).run();
 
   // Garante pelo menos uma aba para cada conta existente (nome = nome de exibição).
   db.prepare(
-    `INSERT INTO arke_tabs (user_id, name, created_at)
+    `INSERT INTO weeklies_tabs (user_id, name, created_at)
      SELECT u.id, COALESCE(NULLIF(TRIM(u.display_name), ''), u.username), ?
-     FROM arke_users u
-     WHERE NOT EXISTS (SELECT 1 FROM arke_tabs t WHERE t.user_id = u.id)`,
+     FROM weeklies_users u
+     WHERE NOT EXISTS (SELECT 1 FROM weeklies_tabs t WHERE t.user_id = u.id)`,
   ).run(new Date().toISOString());
 
   // Primeira versão guardava as marcações por usuário; agora são por aba.
-  if (hasColumn(db, "arke_checks", "user_id")) {
+  if (hasColumn(db, "weeklies_checks", "user_id")) {
     db.exec("PRAGMA foreign_keys = OFF");
     db.exec(`
-      CREATE TABLE arke_checks_new (
-        tab_id INTEGER NOT NULL REFERENCES arke_tabs(id) ON DELETE CASCADE,
+      CREATE TABLE weeklies_checks_new (
+        tab_id INTEGER NOT NULL REFERENCES weeklies_tabs(id) ON DELETE CASCADE,
         item_key TEXT NOT NULL,
         period_key TEXT NOT NULL,
         checked_at TEXT NOT NULL,
         PRIMARY KEY (tab_id, item_key, period_key)
       );
 
-      INSERT INTO arke_checks_new (tab_id, item_key, period_key, checked_at)
-        SELECT (SELECT t.id FROM arke_tabs t WHERE t.user_id = c.user_id ORDER BY t.id LIMIT 1),
+      INSERT INTO weeklies_checks_new (tab_id, item_key, period_key, checked_at)
+        SELECT (SELECT t.id FROM weeklies_tabs t WHERE t.user_id = c.user_id ORDER BY t.id LIMIT 1),
                c.item_key, c.period_key, c.checked_at
-        FROM arke_checks c
-        WHERE EXISTS (SELECT 1 FROM arke_tabs t WHERE t.user_id = c.user_id);
+        FROM weeklies_checks c
+        WHERE EXISTS (SELECT 1 FROM weeklies_tabs t WHERE t.user_id = c.user_id);
 
-      DROP TABLE arke_checks;
-      ALTER TABLE arke_checks_new RENAME TO arke_checks;
+      DROP TABLE weeklies_checks;
+      ALTER TABLE weeklies_checks_new RENAME TO weeklies_checks;
     `);
     db.exec("PRAGMA foreign_keys = ON");
-  } else if (!hasColumn(db, "arke_checks", "tab_id")) {
-    db.exec("DROP TABLE arke_checks");
+  } else if (!hasColumn(db, "weeklies_checks", "tab_id")) {
+    db.exec("DROP TABLE weeklies_checks");
     db.exec(`
-      CREATE TABLE arke_checks (
-        tab_id INTEGER NOT NULL REFERENCES arke_tabs(id) ON DELETE CASCADE,
+      CREATE TABLE weeklies_checks (
+        tab_id INTEGER NOT NULL REFERENCES weeklies_tabs(id) ON DELETE CASCADE,
         item_key TEXT NOT NULL,
         period_key TEXT NOT NULL,
         checked_at TEXT NOT NULL,
@@ -903,22 +912,22 @@ function seed(db: DatabaseSync) {
   db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(now);
 
   // Admin inicial do subsistema de checklist (independente do login do painel).
-  const arkeCount = db.prepare("SELECT COUNT(*) AS total FROM arke_users").get() as { total: number };
-  if (arkeCount.total === 0) {
-    const password = process.env.ARKE_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || "admin123";
+  const weekliesCount = db.prepare("SELECT COUNT(*) AS total FROM weeklies_users").get() as { total: number };
+  if (weekliesCount.total === 0) {
+    const password = process.env.WEEKLIES_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || "admin123";
     const result = db
       .prepare(
-        `INSERT INTO arke_users (username, display_name, password_hash, role, active, created_at)
+        `INSERT INTO weeklies_users (username, display_name, password_hash, role, active, created_at)
          VALUES (?, ?, ?, 'ADMIN', 1, ?)`,
       )
       .run("admin", "Administrador", hashPassword(password), now);
-    db.prepare("INSERT INTO arke_tabs (user_id, name, created_at) VALUES (?, ?, ?)").run(
+    db.prepare("INSERT INTO weeklies_tabs (user_id, name, created_at) VALUES (?, ?, ?)").run(
       Number(result.lastInsertRowid),
       "Administrador",
       now,
     );
   }
-  db.prepare("DELETE FROM arke_sessions WHERE expires_at < ?").run(now);
+  db.prepare("DELETE FROM weeklies_sessions WHERE expires_at < ?").run(now);
 }
 
 export function queryAll<T>(sql: string, ...params: Param[]): T[] {

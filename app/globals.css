@@ -595,7 +595,7 @@ details.card > summary.card-head {
   transition: background 0.16s ease;
 }
 
-details.card > summary.card-head::-webkit-details-marker {
+details.card > summary.card-head::-webkit-details-mweekliesr {
   display: none;
 }
 
@@ -2292,7 +2292,7 @@ details.panel > summary:hover {
   background: rgba(255, 255, 255, 0.025);
 }
 
-details.panel > summary::-webkit-details-marker {
+details.panel > summary::-webkit-details-mweekliesr {
   display: none;
 }
 
@@ -3929,7 +3929,7 @@ table.data tfoot td.num {
   transition: background 0.14s ease;
 }
 
-.res-item-summary::-webkit-details-marker {
+.res-item-summary::-webkit-details-mweekliesr {
   display: none;
 }
 
@@ -4222,10 +4222,10 @@ table.data tfoot td.num {
 }
 
 /* ============================================================
-   Subsistema Arke — agenda/checklist independente
+   Subsistema Weeklies — agenda/checklist independente
    ============================================================ */
 
-.arke-shell {
+.weeklies-shell {
   position: relative;
   z-index: 1;
   min-height: 100vh;
@@ -4234,7 +4234,7 @@ table.data tfoot td.num {
   flex-direction: column;
 }
 
-.arke-topbar {
+.weeklies-topbar {
   position: sticky;
   top: 0;
   z-index: 20;
@@ -4247,21 +4247,21 @@ table.data tfoot td.num {
   border-bottom: 1px solid var(--border-soft);
 }
 
-.arke-brand {
+.weeklies-brand {
   display: flex;
   align-items: center;
   gap: 12px;
   color: var(--text);
 }
 
-.arke-nav {
+.weeklies-nav {
   display: flex;
   align-items: center;
   gap: 6px;
   flex: 1;
 }
 
-.arke-nav a {
+.weeklies-nav a {
   padding: 7px 12px;
   border-radius: 10px;
   color: var(--muted);
@@ -4269,12 +4269,12 @@ table.data tfoot td.num {
   font-size: 13px;
 }
 
-.arke-nav a:hover {
+.weeklies-nav a:hover {
   color: var(--text);
   background: var(--panel-2);
 }
 
-.arke-user {
+.weeklies-user {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -4282,63 +4282,63 @@ table.data tfoot td.num {
   font-size: 13px;
 }
 
-.arke-main {
+.weeklies-main {
   width: 100%;
   max-width: 1240px;
   margin: 0 auto;
   padding: 28px 28px 64px;
 }
 
-.arke-public {
+.weeklies-public {
   flex: 1;
   display: flex;
 }
 
-.arke-login {
+.weeklies-login {
   flex: 1;
 }
 
-.arke-page {
+.weeklies-page {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
-.arke-board {
+.weeklies-board {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.arke-overview {
+.weeklies-overview {
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.arke-overview-head {
+.weeklies-overview-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
 }
 
-.arke-overview-badge {
+.weeklies-overview-badge {
   font-size: 24px;
   font-weight: 700;
   color: var(--gold-strong);
   font-variant-numeric: tabular-nums;
 }
 
-.arke-overview-bar {
+.weeklies-overview-bar {
   height: 8px;
   border-radius: 999px;
   background: var(--panel-3);
   overflow: hidden;
 }
 
-.arke-overview-bar span {
+.weeklies-overview-bar span {
   display: block;
   height: 100%;
   border-radius: inherit;
@@ -4346,13 +4346,13 @@ table.data tfoot td.num {
   transition: width 0.2s ease;
 }
 
-.arke-section-links {
+.weeklies-section-links {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-.arke-section-link {
+.weeklies-section-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -4364,28 +4364,28 @@ table.data tfoot td.num {
   font-size: 12px;
 }
 
-.arke-section-link:hover {
+.weeklies-section-link:hover {
   border-color: var(--gold-line);
   color: var(--text);
 }
 
-.arke-section-count {
+.weeklies-section-count {
   font-variant-numeric: tabular-nums;
   color: var(--gold-strong);
   font-weight: 650;
 }
 
-.arke-section {
+.weeklies-section {
   scroll-margin-top: 84px;
 }
 
-.arke-section-body {
+.weeklies-section-body {
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
-.arke-group-head {
+.weeklies-group-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -4393,7 +4393,7 @@ table.data tfoot td.num {
   margin-bottom: 8px;
 }
 
-.arke-group-title {
+.weeklies-group-title {
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -4401,18 +4401,18 @@ table.data tfoot td.num {
   color: var(--gold-strong);
 }
 
-.arke-group-note {
+.weeklies-group-note {
   font-size: 12px;
   color: var(--muted-2);
 }
 
-.arke-rows {
+.weeklies-rows {
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 
-.arke-row {
+.weeklies-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -4423,19 +4423,19 @@ table.data tfoot td.num {
   background: rgba(255, 255, 255, 0.014);
 }
 
-.arke-row.today {
+.weeklies-row.today {
   border-color: var(--gold-line);
   background: var(--gold-soft);
 }
 
-.arke-row-main {
+.weeklies-row-main {
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 3px;
 }
 
-.arke-row-title {
+.weeklies-row-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -4443,25 +4443,25 @@ table.data tfoot td.num {
   font-weight: 600;
 }
 
-.arke-today-badge {
+.weeklies-today-badge {
   padding: 1px 7px;
   font-size: 10px;
 }
 
-.arke-row-sub {
+.weeklies-row-sub {
   color: var(--muted);
   font-size: 12px;
 }
 
-.arke-tags,
-.arke-times {
+.weeklies-tags,
+.weeklies-times {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
   margin-top: 3px;
 }
 
-.arke-tag {
+.weeklies-tag {
   padding: 1px 7px;
   border-radius: 6px;
   background: var(--panel-3);
@@ -4470,7 +4470,7 @@ table.data tfoot td.num {
   font-weight: 600;
 }
 
-.arke-time {
+.weeklies-time {
   padding: 1px 6px;
   border-radius: 6px;
   border: 1px solid var(--border-soft);
@@ -4479,7 +4479,7 @@ table.data tfoot td.num {
   font-size: 11px;
 }
 
-.arke-checks {
+.weeklies-checks {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -4487,7 +4487,7 @@ table.data tfoot td.num {
   flex-shrink: 0;
 }
 
-.arke-check {
+.weeklies-check {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -4503,22 +4503,22 @@ table.data tfoot td.num {
   transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
 }
 
-.arke-check:hover {
+.weeklies-check:hover {
   border-color: var(--gold-line);
   color: var(--text);
 }
 
-.arke-check.checked {
+.weeklies-check.checked {
   border-color: rgba(52, 211, 153, 0.45);
   background: rgba(52, 211, 153, 0.12);
   color: var(--ok);
 }
 
-.arke-check.pending {
+.weeklies-check.pending {
   opacity: 0.6;
 }
 
-.arke-box {
+.weeklies-box {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -4533,29 +4533,29 @@ table.data tfoot td.num {
   color: var(--bg);
 }
 
-.arke-check.checked .arke-box {
+.weeklies-check.checked .weeklies-box {
   border-color: var(--ok);
   background: var(--ok);
   color: #052e22;
 }
 
-.arke-users-list {
+.weeklies-users-list {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
-.arke-user-card.inactive {
+.weeklies-user-card.inactive {
   opacity: 0.65;
 }
 
-.arke-user-handle {
+.weeklies-user-handle {
   color: var(--muted);
   font-size: 12px;
   font-weight: 500;
 }
 
-.arke-user-actions {
+.weeklies-user-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -4563,60 +4563,60 @@ table.data tfoot td.num {
   gap: 12px;
 }
 
-.arke-inline-form {
+.weeklies-inline-form {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.arke-inline-form input {
+.weeklies-inline-form input {
   min-height: 34px;
   padding: 6px 10px;
   width: 180px;
 }
 
 @media (max-width: 760px) {
-  .arke-topbar {
+  .weeklies-topbar {
     flex-wrap: wrap;
     gap: 10px;
     padding: 12px 16px;
   }
 
-  .arke-nav {
+  .weeklies-nav {
     order: 3;
     flex-basis: 100%;
     flex-wrap: wrap;
   }
 
-  .arke-user {
+  .weeklies-user {
     margin-left: auto;
   }
 
-  .arke-main {
+  .weeklies-main {
     padding: 18px 14px 48px;
   }
 
-  .arke-row {
+  .weeklies-row {
     flex-direction: column;
     align-items: flex-start;
     gap: 8px;
   }
 
-  .arke-checks {
+  .weeklies-checks {
     justify-content: flex-start;
   }
 }
 
 /* Abas do checklist: cada uma é uma conta nomeada pelo próprio usuário. */
-.arke-tabs {
+.weeklies-tabs {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
 
-.arke-tab {
+.weeklies-tab {
   display: inline-flex;
   align-items: center;
   padding: 8px 14px;
@@ -4632,25 +4632,25 @@ table.data tfoot td.num {
   white-space: nowrap;
 }
 
-.arke-tab:hover {
+.weeklies-tab:hover {
   border-color: var(--gold-line);
   color: var(--text);
 }
 
-.arke-tab.active {
+.weeklies-tab.active {
   border-color: var(--gold-line);
   background: rgba(212, 164, 74, 0.14);
   color: var(--gold-strong);
 }
 
-.arke-tab-new {
+.weeklies-tab-new {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   margin-left: 4px;
 }
 
-.arke-tab-new input {
+.weeklies-tab-new input {
   width: 210px;
   padding: 7px 10px;
   border-radius: 999px;
@@ -4660,23 +4660,23 @@ table.data tfoot td.num {
   font-size: 13px;
 }
 
-.arke-tab-new input:focus {
+.weeklies-tab-new input:focus {
   outline: none;
   border-color: var(--gold-line);
 }
 
-.arke-title-mark {
+.weeklies-title-mark {
   color: var(--gold-strong);
   font-weight: 700;
 }
 
 @media (max-width: 720px) {
-  .arke-tab-new {
+  .weeklies-tab-new {
     width: 100%;
     margin-left: 0;
   }
 
-  .arke-tab-new input {
+  .weeklies-tab-new input {
     flex: 1;
     width: auto;
     min-width: 0;

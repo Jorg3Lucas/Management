@@ -1,9 +1,9 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { createArkeSession, verifyArkeCredentials } from "@/lib/arke/auth";
+import { createWeekliesSession, verifyWeekliesCredentials } from "@/lib/weeklies/auth";
 
-export async function loginArkeAction(formData: FormData): Promise<void> {
+export async function loginWeekliesAction(formData: FormData): Promise<void> {
   const username = String(formData.get("username") ?? "").trim();
   const password = String(formData.get("password") ?? "");
 
@@ -11,12 +11,12 @@ export async function loginArkeAction(formData: FormData): Promise<void> {
     redirect("/weeklies/login?error=" + encodeURIComponent("Informe usuário e senha."));
   }
 
-  const user = verifyArkeCredentials(username, password);
+  const user = verifyWeekliesCredentials(username, password);
   if (!user) {
     await new Promise((resolve) => setTimeout(resolve, 350));
     redirect("/weeklies/login?error=" + encodeURIComponent("Usuário ou senha inválidos."));
   }
 
-  await createArkeSession(user.id);
+  await createWeekliesSession(user.id);
   redirect("/weeklies");
 }

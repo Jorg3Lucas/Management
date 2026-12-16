@@ -59,6 +59,7 @@ const pt = {
   "nav.users": "Usuários",
   "nav.sync": "Sincronização",
   "nav.audit": "Auditoria",
+  "nav.arke": "MIR4 Schedule",
 
   // Shell
   "shell.roleAdmin": "Administrador",

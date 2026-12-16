@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { getSessionUser } from "@/lib/auth";
 import { Shell } from "@/components/Shell";
+import { ChromeSwitch } from "@/components/ChromeSwitch";
 import { I18nProvider } from "@/components/I18nProvider";
 import { getT, htmlLang } from "@/lib/i18n";
 import "./globals.css";
@@ -27,10 +28,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const user = await getSessionUser();
   const { locale } = await getT();
 
+  const panel = user ? <Shell user={user}>{children}</Shell> : children;
+
   return (
     <html lang={htmlLang(locale)}>
       <body className={user ? undefined : "auth-body"}>
-        <I18nProvider locale={locale}>{user ? <Shell user={user}>{children}</Shell> : children}</I18nProvider>
+        <I18nProvider locale={locale}>
+          <ChromeSwitch panel={panel}>{children}</ChromeSwitch>
+        </I18nProvider>
       </body>
     </html>
   );

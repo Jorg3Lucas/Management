@@ -4220,3 +4220,465 @@ table.data tfoot td.num {
   max-height: 280px;
   color: var(--text);
 }
+
+/* ============================================================
+   Subsistema Arke — agenda/checklist independente
+   ============================================================ */
+
+.arke-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.arke-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 14px 28px;
+  background: rgba(6, 8, 17, 0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-soft);
+}
+
+.arke-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+}
+
+.arke-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+}
+
+.arke-nav a {
+  padding: 7px 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  font-weight: 550;
+  font-size: 13px;
+}
+
+.arke-nav a:hover {
+  color: var(--text);
+  background: var(--panel-2);
+}
+
+.arke-user {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.arke-main {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 28px 28px 64px;
+}
+
+.arke-public {
+  flex: 1;
+  display: flex;
+}
+
+.arke-login {
+  flex: 1;
+}
+
+.arke-page {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.arke-board {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.arke-overview {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.arke-overview-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.arke-overview-badge {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--gold-strong);
+  font-variant-numeric: tabular-nums;
+}
+
+.arke-overview-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--panel-3);
+  overflow: hidden;
+}
+
+.arke-overview-bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--gold), var(--cyan));
+  transition: width 0.2s ease;
+}
+
+.arke-section-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arke-section-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.arke-section-link:hover {
+  border-color: var(--gold-line);
+  color: var(--text);
+}
+
+.arke-section-count {
+  font-variant-numeric: tabular-nums;
+  color: var(--gold-strong);
+  font-weight: 650;
+}
+
+.arke-section {
+  scroll-margin-top: 84px;
+}
+
+.arke-section-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.arke-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.arke-group-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-strong);
+}
+
+.arke-group-note {
+  font-size: 12px;
+  color: var(--muted-2);
+}
+
+.arke-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.arke-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.014);
+}
+
+.arke-row.today {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+
+.arke-row-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.arke-row-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.arke-today-badge {
+  padding: 1px 7px;
+  font-size: 10px;
+}
+
+.arke-row-sub {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.arke-tags,
+.arke-times {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+
+.arke-tag {
+  padding: 1px 7px;
+  border-radius: 6px;
+  background: var(--panel-3);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.arke-time {
+  padding: 1px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-soft);
+  color: var(--cyan);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.arke-checks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.arke-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel-2);
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+}
+
+.arke-check:hover {
+  border-color: var(--gold-line);
+  color: var(--text);
+}
+
+.arke-check.checked {
+  border-color: rgba(52, 211, 153, 0.45);
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--ok);
+}
+
+.arke-check.pending {
+  opacity: 0.6;
+}
+
+.arke-box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-soft);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--bg);
+}
+
+.arke-check.checked .arke-box {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #052e22;
+}
+
+.arke-users-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.arke-user-card.inactive {
+  opacity: 0.65;
+}
+
+.arke-user-handle {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.arke-user-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.arke-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.arke-inline-form input {
+  min-height: 34px;
+  padding: 6px 10px;
+  width: 180px;
+}
+
+@media (max-width: 760px) {
+  .arke-topbar {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 12px 16px;
+  }
+
+  .arke-nav {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+  }
+
+  .arke-user {
+    margin-left: auto;
+  }
+
+  .arke-main {
+    padding: 18px 14px 48px;
+  }
+
+  .arke-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .arke-checks {
+    justify-content: flex-start;
+  }
+}
+
+/* Abas do checklist: cada uma é uma conta nomeada pelo próprio usuário. */
+.arke-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.arke-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: var(--panel-2);
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arke-tab:hover {
+  border-color: var(--gold-line);
+  color: var(--text);
+}
+
+.arke-tab.active {
+  border-color: var(--gold-line);
+  background: rgba(212, 164, 74, 0.14);
+  color: var(--gold-strong);
+}
+
+.arke-tab-new {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 4px;
+}
+
+.arke-tab-new input {
+  width: 210px;
+  padding: 7px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: var(--panel-2);
+  color: var(--text);
+  font-size: 13px;
+}
+
+.arke-tab-new input:focus {
+  outline: none;
+  border-color: var(--gold-line);
+}
+
+.arke-title-mark {
+  color: var(--gold-strong);
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .arke-tab-new {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .arke-tab-new input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+}

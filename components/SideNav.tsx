@@ -39,6 +39,7 @@ const groups: { labelKey: MessageKey; items: NavItem[] }[] = [
       { href: "/", labelKey: "nav.dashboard", icon: IconDashboard, adminOnly: false, managerOnly: false },
       { href: "/players", labelKey: "nav.ranking", icon: IconRanking, adminOnly: false, managerOnly: false },
       { href: "/wars", labelKey: "nav.wars", icon: IconSwords, adminOnly: false, managerOnly: false },
+      { href: "/weeklies", labelKey: "nav.arke", icon: IconExpedition, adminOnly: false, managerOnly: false },
     ],
   },
   {
@@ -78,7 +79,15 @@ const groups: { labelKey: MessageKey; items: NavItem[] }[] = [
   },
 ];
 
-export function SideNav({ isAdmin, canManageServers }: { isAdmin: boolean; canManageServers: boolean }) {
+export function SideNav({
+  isAdmin,
+  canManageServers,
+  checklistName,
+}: {
+  isAdmin: boolean;
+  canManageServers: boolean;
+  checklistName?: string;
+}) {
   const pathname = usePathname();
   const { t } = useT();
   const activeRef = useRef<HTMLAnchorElement>(null);
@@ -119,7 +128,7 @@ export function SideNav({ isAdmin, canManageServers }: { isAdmin: boolean; canMa
                   aria-current={active ? "page" : undefined}
                 >
                   <Icon />
-                  <span>{t(item.labelKey)}</span>
+                  <span>{item.href === "/weeklies" && checklistName ? checklistName : t(item.labelKey)}</span>
                 </Link>
               );
             })}

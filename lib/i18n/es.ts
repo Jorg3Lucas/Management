@@ -58,6 +58,7 @@ const es: Record<MessageKey, string> = {
   "nav.users": "Usuarios",
   "nav.sync": "Sincronización",
   "nav.audit": "Auditoría",
+  "nav.arke": "MIR4 Schedule",
 
   "shell.roleAdmin": "Administrador",
   "shell.roleOwner": "Dueño de servidor",

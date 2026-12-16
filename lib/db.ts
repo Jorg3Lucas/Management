@@ -447,7 +447,96 @@ function migrate(db: DatabaseSync) {
     );
 
     CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log (created_at DESC);
+
+    -- Subsistema de checklist (nome configurável em ARKE_APP_NAME): contas,
+    -- sessões, abas e marcações próprios, separados do painel.
+    CREATE TABLE IF NOT EXISTS arke_users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL UNIQUE COLLATE NOCASE,
+      display_name TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT NOT NULL DEFAULT 'MEMBER' CHECK (role IN ('ADMIN', 'MEMBER')),
+      active INTEGER NOT NULL DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS arke_sessions (
+      token TEXT PRIMARY KEY,
+      user_id INTEGER NOT NULL REFERENCES arke_users(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL,
+      expires_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS arke_checks (
+      tab_id INTEGER NOT NULL REFERENCES arke_tabs(id) ON DELETE CASCADE,
+      item_key TEXT NOT NULL,
+      period_key TEXT NOT NULL,
+      checked_at TEXT NOT NULL,
+      PRIMARY KEY (tab_id, item_key, period_key)
+    );
   `);
+
+  // Cada usuário pode ter várias abas nomeadas (uma por conta do jogo), cada
+  // uma com o próprio checklist. O nome do sistema vem de ARKE_APP_NAME.
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS arke_tabs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL REFERENCES arke_users(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      UNIQUE (user_id, name COLLATE NOCASE)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_arke_tabs_user ON arke_tabs (user_id);
+  `);
+
+  // Limpa o nome de exemplo "Arke" que ficou no admin semeado na primeira versão.
+  db.prepare(
+    "UPDATE arke_users SET display_name = 'Administrador' WHERE username = 'admin' AND display_name = 'Arke Admin'",
+  ).run();
+
+  // Garante pelo menos uma aba para cada conta existente (nome = nome de exibição).
+  db.prepare(
+    `INSERT INTO arke_tabs (user_id, name, created_at)
+     SELECT u.id, COALESCE(NULLIF(TRIM(u.display_name), ''), u.username), ?
+     FROM arke_users u
+     WHERE NOT EXISTS (SELECT 1 FROM arke_tabs t WHERE t.user_id = u.id)`,
+  ).run(new Date().toISOString());
+
+  // Primeira versão guardava as marcações por usuário; agora são por aba.
+  if (hasColumn(db, "arke_checks", "user_id")) {
+    db.exec("PRAGMA foreign_keys = OFF");
+    db.exec(`
+      CREATE TABLE arke_checks_new (
+        tab_id INTEGER NOT NULL REFERENCES arke_tabs(id) ON DELETE CASCADE,
+        item_key TEXT NOT NULL,
+        period_key TEXT NOT NULL,
+        checked_at TEXT NOT NULL,
+        PRIMARY KEY (tab_id, item_key, period_key)
+      );
+
+      INSERT INTO arke_checks_new (tab_id, item_key, period_key, checked_at)
+        SELECT (SELECT t.id FROM arke_tabs t WHERE t.user_id = c.user_id ORDER BY t.id LIMIT 1),
+               c.item_key, c.period_key, c.checked_at
+        FROM arke_checks c
+        WHERE EXISTS (SELECT 1 FROM arke_tabs t WHERE t.user_id = c.user_id);
+
+      DROP TABLE arke_checks;
+      ALTER TABLE arke_checks_new RENAME TO arke_checks;
+    `);
+    db.exec("PRAGMA foreign_keys = ON");
+  } else if (!hasColumn(db, "arke_checks", "tab_id")) {
+    db.exec("DROP TABLE arke_checks");
+    db.exec(`
+      CREATE TABLE arke_checks (
+        tab_id INTEGER NOT NULL REFERENCES arke_tabs(id) ON DELETE CASCADE,
+        item_key TEXT NOT NULL,
+        period_key TEXT NOT NULL,
+        checked_at TEXT NOT NULL,
+        PRIMARY KEY (tab_id, item_key, period_key)
+      )
+    `);
+  }
 
   // A primeira versão do plano de CE era única por servidor; vira a semana atual.
   if (!hasColumn(db, "ce_plans", "week_start")) {
@@ -812,6 +901,24 @@ function seed(db: DatabaseSync) {
   }
 
   db.prepare("DELETE FROM sessions WHERE expires_at < ?").run(now);
+
+  // Admin inicial do subsistema de checklist (independente do login do painel).
+  const arkeCount = db.prepare("SELECT COUNT(*) AS total FROM arke_users").get() as { total: number };
+  if (arkeCount.total === 0) {
+    const password = process.env.ARKE_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD || "admin123";
+    const result = db
+      .prepare(
+        `INSERT INTO arke_users (username, display_name, password_hash, role, active, created_at)
+         VALUES (?, ?, ?, 'ADMIN', 1, ?)`,
+      )
+      .run("admin", "Administrador", hashPassword(password), now);
+    db.prepare("INSERT INTO arke_tabs (user_id, name, created_at) VALUES (?, ?, ?)").run(
+      Number(result.lastInsertRowid),
+      "Administrador",
+      now,
+    );
+  }
+  db.prepare("DELETE FROM arke_sessions WHERE expires_at < ?").run(now);
 }
 
 export function queryAll<T>(sql: string, ...params: Param[]): T[] {

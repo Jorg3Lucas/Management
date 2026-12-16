@@ -7,6 +7,7 @@ import { getT } from "@/lib/i18n";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { ScrollKeeper } from "./ScrollKeeper";
 import { SideNav } from "./SideNav";
+import { arkeAppName } from "@/lib/arke/config";
 
 export async function Shell({ user, children }: { user: SessionUser; children: ReactNode }) {
   const { t } = await getT();
@@ -28,7 +29,7 @@ export async function Shell({ user, children }: { user: SessionUser; children: R
           </div>
         </Link>
 
-        <SideNav isAdmin={isAdmin(user)} canManageServers={canManageServers} />
+        <SideNav isAdmin={isAdmin(user)} canManageServers={canManageServers} checklistName={arkeAppName()} />
 
         <div className="sidebar-foot">
           <LanguageSwitcher />

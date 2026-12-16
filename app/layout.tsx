@@ -6,11 +6,12 @@ import { ChromeSwitch } from "@/components/ChromeSwitch";
 import { I18nProvider } from "@/components/I18nProvider";
 import { getT, htmlLang } from "@/lib/i18n";
 import "./globals.css";
+import "./theme-pastel.css";
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#060811",
+  themeColor: "#fff8ef",
 };
 
 export async function generateMetadata(): Promise<Metadata> {

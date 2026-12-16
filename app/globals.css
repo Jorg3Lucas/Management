@@ -63,7 +63,7 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font);
-  font-size: 14px;
+  font-size: 17.5px;
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -214,7 +214,7 @@ p {
   border: 1px solid var(--gold-line);
   color: var(--gold-strong);
   font-weight: 800;
-  font-size: 14px;
+  font-size: 17.5px;
   letter-spacing: 0.03em;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.12),
@@ -229,13 +229,13 @@ p {
 }
 
 .brand-title {
-  font-size: 15px;
+  font-size: 19px;
   font-weight: 700;
   letter-spacing: -0.015em;
 }
 
 .brand-sub {
-  font-size: 9.5px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.2em;
   color: var(--muted-2);
@@ -259,7 +259,7 @@ p {
 }
 
 .nav-label {
-  font-size: 9.5px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.18em;
   color: var(--muted-2);
@@ -276,7 +276,7 @@ p {
   border-radius: var(--radius-sm);
   color: var(--muted);
   font-weight: 520;
-  font-size: 13px;
+  font-size: 16.5px;
   border: 1px solid transparent;
   transition:
     background 0.18s ease,
@@ -356,7 +356,7 @@ p {
   border: 1px solid var(--gold-line);
   display: grid;
   place-items: center;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 700;
   color: var(--gold-strong);
 }
@@ -366,7 +366,7 @@ p {
 }
 
 .user-name {
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
@@ -374,7 +374,7 @@ p {
 }
 
 .user-role {
-  font-size: 10.5px;
+  font-size: 13px;
   color: var(--muted-2);
   letter-spacing: 0.02em;
 }
@@ -385,7 +385,7 @@ p {
   color: var(--muted);
   border-radius: 10px;
   padding: 8px 10px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 550;
   cursor: pointer;
   width: 100%;
@@ -445,7 +445,7 @@ p {
 }
 
 .lang-label {
-  font-size: 10px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted-2);
@@ -468,7 +468,7 @@ p {
   background: none;
   color: var(--muted-2);
   font-family: inherit;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 650;
   letter-spacing: 0.04em;
   cursor: pointer;
@@ -521,7 +521,7 @@ p {
 }
 
 .page-title {
-  font-size: 30px;
+  font-size: 37.5px;
   font-weight: 700;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -533,7 +533,7 @@ p {
 
 .page-sub {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16.5px;
   margin-top: 7px;
   max-width: 68ch;
   text-wrap: pretty;
@@ -550,7 +550,7 @@ p {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 10.5px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.2em;
   color: var(--gold);
@@ -610,7 +610,7 @@ details.card:not([open]) > summary.card-head {
 details.card > summary.card-head::after {
   content: "▾";
   color: var(--muted-2);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1;
   transition: transform 0.15s ease;
 }
@@ -639,13 +639,13 @@ details.card > summary.card-head .card-sub {
 }
 
 .card-title {
-  font-size: 14px;
+  font-size: 17.5px;
   font-weight: 650;
   letter-spacing: -0.01em;
 }
 
 .card-sub {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--muted-2);
   margin-top: 3px;
 }
@@ -731,7 +731,7 @@ details.card > summary.card-head .card-sub {
 }
 
 .stat-label {
-  font-size: 10.5px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.13em;
   color: var(--muted-2);
@@ -739,7 +739,7 @@ details.card > summary.card-head .card-sub {
 }
 
 .stat-value {
-  font-size: 27px;
+  font-size: 34px;
   font-weight: 700;
   line-height: 1.12;
   margin-top: 9px;
@@ -749,13 +749,13 @@ details.card > summary.card-head .card-sub {
 }
 
 .stat-value small {
-  font-size: 13px;
+  font-size: 16.5px;
   color: var(--muted);
   font-weight: 500;
 }
 
 .stat-foot {
-  font-size: 11.5px;
+  font-size: 14.5px;
   color: var(--muted);
   margin-top: 7px;
 }
@@ -788,13 +788,13 @@ details.card > summary.card-head .card-sub {
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 19px;
+  font-size: 24px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 .server-code {
-  font-size: 10.5px;
+  font-size: 13px;
   color: var(--muted-2);
   font-weight: 600;
   letter-spacing: 0.1em;
@@ -824,7 +824,7 @@ details.card > summary.card-head .card-sub {
 }
 
 .metric-label {
-  font-size: 10px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--muted-2);
@@ -832,7 +832,7 @@ details.card > summary.card-head .card-sub {
 }
 
 .metric-value {
-  font-size: 17px;
+  font-size: 21.5px;
   font-weight: 650;
   margin-top: 4px;
   font-variant-numeric: tabular-nums;
@@ -845,7 +845,7 @@ details.card > summary.card-head .card-sub {
   gap: 10px;
   border-top: 1px solid var(--border-soft);
   padding-top: 13px;
-  font-size: 12px;
+  font-size: 15px;
   color: var(--muted-2);
 }
 
@@ -859,12 +859,12 @@ details.card > summary.card-head .card-sub {
 table.data {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
+  font-size: 16.5px;
 }
 
 table.data th {
   text-align: left;
-  font-size: 10px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: var(--muted);
@@ -951,7 +951,7 @@ td.nowrap {
   border: 1px solid var(--border);
   display: grid;
   place-items: center;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   color: var(--gold);
 }
@@ -984,7 +984,7 @@ td.nowrap {
 
 .copy-name-link {
   color: var(--muted-2);
-  font-size: 12px;
+  font-size: 15px;
   line-height: 1;
 }
 
@@ -993,11 +993,11 @@ td.nowrap {
 }
 
 .copy-name-flag {
-  font-size: 10.5px;
+  font-size: 13px;
 }
 
 .player-clan {
-  font-size: 11.5px;
+  font-size: 14.5px;
   color: var(--muted-2);
 }
 
@@ -1015,13 +1015,13 @@ td.nowrap {
 }
 
 .small {
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .mono {
   font-family: var(--mono);
   font-variant-numeric: tabular-nums;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 /* ---------- Badges / alerts ---------- */
@@ -1032,7 +1032,7 @@ td.nowrap {
   gap: 6px;
   padding: 2.5px 9px;
   border-radius: 99px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   border: 1px solid var(--border);
   color: var(--muted);
@@ -1056,7 +1056,7 @@ td.nowrap {
   border-radius: 99px;
   background: rgba(255, 255, 255, 0.03);
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
@@ -1161,7 +1161,7 @@ td.nowrap {
 }
 
 .ce-clan-figures dt {
-  font-size: 10px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--muted-2);
@@ -1170,7 +1170,7 @@ td.nowrap {
 
 .ce-clan-figures dd {
   margin: 2px 0 0;
-  font-size: 13px;
+  font-size: 16.5px;
   font-variant-numeric: tabular-nums;
   font-family: var(--mono);
 }
@@ -1321,7 +1321,7 @@ td.nowrap {
   border-radius: var(--radius-sm);
   border-left-width: 3px;
   padding: 12px 16px;
-  font-size: 13px;
+  font-size: 16.5px;
   border: 1px solid var(--border);
   background: var(--panel);
   margin-bottom: 18px;
@@ -1370,7 +1370,7 @@ td.nowrap {
 
 .field > label,
 .field-label {
-  font-size: 10.5px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--muted);
@@ -1391,7 +1391,7 @@ textarea {
   border-radius: var(--radius-sm);
   padding: 9px 12px;
   font-family: inherit;
-  font-size: 13px;
+  font-size: 16.5px;
   width: 100%;
   min-height: 38px;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
@@ -1435,7 +1435,7 @@ select {
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: var(--muted);
   cursor: pointer;
 }
@@ -1491,7 +1491,7 @@ input[type="number"] {
 }
 
 .salary-controls .mini-field > span {
-  font-size: 9.5px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.09em;
   color: var(--muted-2);
@@ -1503,7 +1503,7 @@ input[type="number"] {
 .salary-controls input {
   min-height: 32px;
   padding: 5px 10px;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .salary-controls select {
@@ -1534,7 +1534,7 @@ input[type="number"] {
   border-radius: 9px;
   background: rgba(5, 7, 14, 0.4);
   color: var(--muted);
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 600;
   cursor: pointer;
   user-select: none;
@@ -1627,7 +1627,7 @@ table.data th a.th-sort.active {
   background: linear-gradient(180deg, var(--panel-2), var(--panel));
   color: var(--text);
   font-family: inherit;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
@@ -1712,7 +1712,7 @@ table.data th a.th-sort.active {
 .btn.sm {
   min-height: 29px;
   padding: 4px 10px;
-  font-size: 11.5px;
+  font-size: 14.5px;
   border-radius: 8px;
 }
 
@@ -1753,7 +1753,7 @@ table.data th a.th-sort.active {
   align-items: baseline;
   justify-content: space-between;
   gap: 6px;
-  font-size: 10.5px;
+  font-size: 13px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
 }
@@ -1775,7 +1775,7 @@ table.data th a.th-sort.active {
 }
 
 .week-day-empty {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted-2);
   padding: 2px 0 4px;
 }
@@ -1791,7 +1791,7 @@ table.data th a.th-sort.active {
 }
 
 .week-fight-time {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   color: var(--text);
@@ -1807,7 +1807,7 @@ table.data th a.th-sort.active {
 }
 
 .week-fight-label {
-  font-size: 10.5px;
+  font-size: 13px;
   color: var(--muted);
   white-space: nowrap;
   overflow: hidden;
@@ -1815,7 +1815,7 @@ table.data th a.th-sort.active {
 }
 
 .week-fight-count {
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted-2);
 }
 
@@ -1827,7 +1827,7 @@ table.data th a.th-sort.active {
   background: none;
   border: none;
   color: var(--muted-2);
-  font-size: 14px;
+  font-size: 17.5px;
   line-height: 1;
   padding: 2px 3px;
   border-radius: 6px;
@@ -1850,14 +1850,14 @@ table.data th a.th-sort.active {
   flex: 1;
   min-width: 0;
   padding: 4px 6px;
-  font-size: 11px;
+  font-size: 14px;
   border-radius: 8px;
 }
 
 .week-quick .btn {
   padding: 4px 8px;
   min-height: 0;
-  font-size: 13px;
+  font-size: 16.5px;
   line-height: 1;
 }
 
@@ -1865,7 +1865,7 @@ table.data th a.th-sort.active {
 .data thead th.day-head {
   text-align: center;
   white-space: nowrap;
-  font-size: 10.5px;
+  font-size: 13px;
   letter-spacing: 0.09em;
   text-transform: uppercase;
   color: var(--gold-strong);
@@ -1884,13 +1884,13 @@ table.data th a.th-sort.active {
   align-items: baseline;
   justify-content: center;
   gap: 5px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
 
 .data thead th.time-head .time-head-label {
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--muted-2);
 }
@@ -1899,7 +1899,7 @@ table.data th a.th-sort.active {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 400;
 }
 
@@ -1947,7 +1947,7 @@ table.data th a.th-sort.active {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1997,7 +1997,7 @@ table.data th a.th-sort.active {
   gap: 8px;
   padding: 4px 6px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .party-picker-result:hover {
@@ -2029,7 +2029,7 @@ table.data th a.th-sort.active {
   gap: 8px;
   padding: 4px 6px;
   border-radius: 8px;
-  font-size: 12.5px;
+  font-size: 15.5px;
   cursor: pointer;
 }
 
@@ -2095,7 +2095,7 @@ table.data th a.th-sort.active {
 }
 
 .war-live-vs {
-  font-size: 14px;
+  font-size: 17.5px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2104,14 +2104,14 @@ table.data th a.th-sort.active {
 
 .war-live-clock {
   font-family: var(--mono);
-  font-size: 24px;
+  font-size: 30px;
   font-variant-numeric: tabular-nums;
   line-height: 1.1;
   color: var(--gold);
 }
 
 .war-live-meta {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--muted-2);
 }
 
@@ -2152,7 +2152,7 @@ table.data th a.th-sort.active {
   padding: 34px 20px;
   text-align: center;
   color: var(--muted-2);
-  font-size: 13px;
+  font-size: 16.5px;
 }
 
 .empty strong {
@@ -2182,7 +2182,7 @@ table.data th a.th-sort.active {
 }
 
 .hero-label {
-  font-size: 10px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--muted-2);
@@ -2190,7 +2190,7 @@ table.data th a.th-sort.active {
 }
 
 .hero-value {
-  font-size: 17px;
+  font-size: 21.5px;
   font-weight: 650;
   margin-top: 3px;
   letter-spacing: -0.02em;
@@ -2210,7 +2210,7 @@ table.data th a.th-sort.active {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 14px;
   text-transform: uppercase;
   letter-spacing: 0.14em;
   color: var(--muted-2);
@@ -2238,13 +2238,13 @@ table.data th a.th-sort.active {
 }
 
 .access-item .check {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--text);
 }
 
 .access-item .code {
   display: block;
-  font-size: 10px;
+  font-size: 13px;
   color: var(--muted-2);
   margin-top: 2px;
   letter-spacing: 0.04em;
@@ -2258,7 +2258,7 @@ table.data th a.th-sort.active {
 
 .mono-box {
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 15px;
   background: rgba(5, 7, 14, 0.6);
   border: 1px solid var(--border-soft);
   border-radius: var(--radius-sm);
@@ -2279,7 +2279,7 @@ details.panel > summary {
   cursor: pointer;
   padding: 15px 20px;
   font-weight: 600;
-  font-size: 13px;
+  font-size: 16.5px;
   list-style: none;
   display: flex;
   align-items: center;
@@ -2370,7 +2370,7 @@ details.panel > .panel-body {
 }
 
 .login-title {
-  font-size: 32px;
+  font-size: 40px;
   line-height: 1.14;
   font-weight: 700;
   letter-spacing: -0.04em;
@@ -2383,7 +2383,7 @@ details.panel > .panel-body {
 
 .login-copy {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16.5px;
   margin-top: 13px;
   max-width: 330px;
 }
@@ -2399,7 +2399,7 @@ details.panel > .panel-body {
   display: flex;
   gap: 10px;
   align-items: center;
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: var(--muted);
 }
 
@@ -2409,7 +2409,7 @@ details.panel > .panel-body {
 }
 
 .login-foot {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted-2);
   line-height: 1.65;
 }
@@ -2422,14 +2422,14 @@ details.panel > .panel-body {
 }
 
 .login-form-wrap h2 {
-  font-size: 21px;
+  font-size: 26.5px;
   font-weight: 650;
   letter-spacing: -0.025em;
 }
 
 .login-form-wrap .sub {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16.5px;
   margin: 6px 0 24px;
 }
 
@@ -2442,12 +2442,12 @@ details.panel > .panel-body {
 .login-form .btn {
   margin-top: 8px;
   min-height: 44px;
-  font-size: 13.5px;
+  font-size: 17px;
 }
 
 .login-hint {
   margin-top: 20px;
-  font-size: 11.5px;
+  font-size: 14.5px;
   color: var(--muted-2);
   line-height: 1.6;
 }
@@ -2525,10 +2525,10 @@ details.panel > .panel-body {
     height: 33px;
     flex: 0 0 33px;
     border-radius: 10px;
-    font-size: 12.5px;
+    font-size: 15.5px;
   }
   .brand-title {
-    font-size: 14px;
+    font-size: 17.5px;
   }
   .nav {
     grid-area: nav;
@@ -2556,7 +2556,7 @@ details.panel > .panel-body {
   }
   .nav-link {
     padding: 7px 11px;
-    font-size: 12px;
+    font-size: 15px;
     white-space: nowrap;
     border-color: var(--border-soft);
     background: rgba(255, 255, 255, 0.02);
@@ -2592,7 +2592,7 @@ details.panel > .panel-body {
   }
   .lang-option {
     padding: 4px 6px;
-    font-size: 10.5px;
+    font-size: 13px;
   }
   /* No celular a conta já abre pelo bloco do usuário; sobra espaço só para sair. */
   .foot-actions {
@@ -2622,7 +2622,7 @@ details.panel > .panel-body {
   .logout {
     width: auto;
     padding: 5px 9px;
-    font-size: 11px;
+    font-size: 14px;
   }
   .main {
     padding: 22px 16px 64px;
@@ -2654,7 +2654,7 @@ details.panel > .panel-body {
     padding-bottom: 18px;
   }
   .page-title {
-    font-size: 24px;
+    font-size: 30px;
   }
   .form-grid {
     grid-template-columns: 1fr;
@@ -2663,10 +2663,10 @@ details.panel > .panel-body {
 
 @media (max-width: 560px) {
   .page-title {
-    font-size: 22px;
+    font-size: 27.5px;
   }
   .stat-value {
-    font-size: 22px;
+    font-size: 27.5px;
   }
   .server-metrics {
     grid-template-columns: 1fr 1fr;
@@ -2724,7 +2724,7 @@ details.panel > .panel-body {
     display: block;
     padding: 10px 20px 0;
     margin: 0;
-    font-size: 11px;
+    font-size: 14px;
     color: var(--muted-2);
     letter-spacing: 0.02em;
   }
@@ -2788,7 +2788,7 @@ details.panel > .panel-body {
 
   table.data.table-cards td::before {
     content: attr(data-label);
-    font-size: 9px;
+    font-size: 13px;
     text-transform: uppercase;
     letter-spacing: 0.11em;
     font-weight: 700;
@@ -2909,7 +2909,7 @@ details.panel > .panel-body {
   }
 
   .page-sub {
-    font-size: 12.5px;
+    font-size: 15.5px;
     margin-top: 5px;
   }
 
@@ -2939,18 +2939,18 @@ details.panel > .panel-body {
   }
 
   .stat-label {
-    font-size: 9.5px;
+    font-size: 13px;
     letter-spacing: 0.09em;
   }
 
   .stat-value {
-    font-size: 21px;
+    font-size: 26.5px;
     margin-top: 6px;
     overflow-wrap: anywhere;
   }
 
   .stat-foot {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .grid {
@@ -2976,7 +2976,7 @@ details.panel > .panel-body {
   }
 
   .server-name {
-    font-size: 17px;
+    font-size: 21.5px;
   }
 
   /* Duas métricas por linha: os valores longos não ficam espremidos. */
@@ -3041,13 +3041,13 @@ details.panel > .panel-body {
   .btn {
     min-height: 42px;
     padding: 9px 14px;
-    font-size: 13px;
+    font-size: 16.5px;
   }
 
   .btn.sm {
     min-height: 36px;
     padding: 6px 11px;
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .nav-link {
@@ -3085,7 +3085,7 @@ details.panel > .panel-body {
   input[type="datetime-local"],
   select,
   textarea {
-    font-size: 16px;
+    font-size: 20px;
     min-height: 44px;
     padding: 10px 12px;
   }
@@ -3158,7 +3158,7 @@ details.panel > .panel-body {
   }
 
   .mono-box {
-    font-size: 11px;
+    font-size: 14px;
   }
 
   .auth-body {
@@ -3188,7 +3188,7 @@ details.panel > .panel-body {
   }
 
   table.data.table-cards td::before {
-    font-size: 10px;
+    font-size: 13px;
   }
 
   .nav {
@@ -3200,14 +3200,14 @@ details.panel > .panel-body {
   }
 
   .badge {
-    font-size: 11px;
+    font-size: 14px;
   }
 }
 
 /* Telas muito estreitas (iPhone SE e similares) */
 @media (max-width: 380px) {
   .brand-title {
-    font-size: 13px;
+    font-size: 16.5px;
   }
 
   .sidebar {
@@ -3221,12 +3221,12 @@ details.panel > .panel-body {
 
   .logout {
     padding: 4px 8px;
-    font-size: 10.5px;
+    font-size: 13px;
   }
 
   .nav-link {
     padding: 6px 9px;
-    font-size: 11.5px;
+    font-size: 14.5px;
   }
 
   .salary-controls {
@@ -3234,7 +3234,7 @@ details.panel > .panel-body {
   }
 
   .page-title {
-    font-size: 21px;
+    font-size: 26.5px;
   }
 }
 
@@ -3278,7 +3278,7 @@ details.panel > .panel-body {
   border: 1px solid var(--border-strong);
   background: rgba(13, 19, 34, 0.95);
   box-shadow: var(--shadow-sm);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 650;
   letter-spacing: 0.01em;
   color: var(--muted);
@@ -3316,7 +3316,7 @@ details.panel > .panel-body {
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 600;
   line-height: 1.5;
   white-space: nowrap;
@@ -3369,7 +3369,7 @@ details.panel > .panel-body {
 
 /* Resumo do prêmio por jogador: número da raridade no tom do baú */
 .prize-count {
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -3393,7 +3393,7 @@ table.data tfoot td {
   padding: 10px 16px;
   border-top: 1px solid var(--border);
   background: rgba(255, 255, 255, 0.02);
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3401,7 +3401,7 @@ table.data tfoot td {
 }
 
 table.data tfoot td.num {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--text);
 }
 
@@ -3420,7 +3420,7 @@ table.data tfoot td.num {
 .wb-tab {
   padding: 7px 15px;
   border-radius: 8px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--muted);
   transition: color 0.15s ease, background 0.15s ease;
@@ -3478,7 +3478,7 @@ table.data tfoot td.num {
   padding: 1px 7px;
   border: 1px solid rgba(240, 192, 96, 0.32);
   border-radius: 999px;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
   color: var(--gold-strong);
@@ -3491,7 +3491,7 @@ table.data tfoot td.num {
   text-align: left;
   text-transform: none;
   letter-spacing: 0;
-  font-size: 12px;
+  font-size: 15px;
   color: var(--text);
   background: transparent;
   border-bottom: 1px solid var(--border-soft);
@@ -3541,7 +3541,7 @@ table.data tfoot td.num {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 650;
 }
 
@@ -3555,7 +3555,7 @@ table.data tfoot td.num {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 14.5px;
   color: var(--muted);
 }
 
@@ -3582,7 +3582,7 @@ table.data tfoot td.num {
 }
 
 .wb-layer-title {
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -3630,7 +3630,7 @@ table.data tfoot td.num {
 }
 
 .wb-channel-name {
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--muted);
@@ -3666,7 +3666,7 @@ table.data tfoot td.num {
   border: 1px solid var(--border-soft);
   border-radius: 7px;
   background: rgba(255, 255, 255, 0.03);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .wb-member-name {
@@ -3683,7 +3683,7 @@ table.data tfoot td.num {
   border: 1px solid rgba(240, 192, 96, 0.3);
   border-radius: 999px;
   background: rgba(240, 192, 96, 0.1);
-  font-size: 9.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--gold-strong);
   font-variant-numeric: tabular-nums;
@@ -3695,7 +3695,7 @@ table.data tfoot td.num {
   border: 0;
   background: transparent;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16.5px;
   line-height: 1;
   cursor: pointer;
 }
@@ -3719,7 +3719,7 @@ table.data tfoot td.num {
   background: rgba(255, 255, 255, 0.015);
   color: var(--text);
   font: inherit;
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .wb-slot-add input::placeholder {
@@ -3736,12 +3736,12 @@ table.data tfoot td.num {
   padding: 2px 7px;
   min-height: 0;
   line-height: 1.4;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .wb-slot-error {
   margin: 0;
-  font-size: 10px;
+  font-size: 13px;
   color: #f87171;
 }
 
@@ -3798,7 +3798,7 @@ table.data tfoot td.num {
 }
 
 .res-title {
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 650;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -3823,7 +3823,7 @@ table.data tfoot td.num {
 
 .res-total {
   font-family: var(--font-display);
-  font-size: 24px;
+  font-size: 30px;
   font-weight: 700;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -3958,13 +3958,13 @@ table.data tfoot td.num {
 }
 
 .res-item-label {
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
 
 .res-item-date {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted-2);
 }
 
@@ -3976,7 +3976,7 @@ table.data tfoot td.num {
 }
 
 .res-item-hint {
-  font-size: 10.5px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--muted-2);
@@ -3989,7 +3989,7 @@ table.data tfoot td.num {
 }
 
 .res-chevron {
-  font-size: 10px;
+  font-size: 13px;
   line-height: 1;
   color: var(--muted-2);
   transition: transform 0.16s ease;
@@ -4060,7 +4060,7 @@ table.data tfoot td.num {
 }
 
 .stat-grid .stat-value {
-  font-size: 24px;
+  font-size: 30px;
   margin-top: 7px;
 }
 
@@ -4163,7 +4163,7 @@ table.data tfoot td.num {
   }
 
   .stat-grid .stat-value {
-    font-size: 21px;
+    font-size: 26.5px;
   }
 }
 
@@ -4272,7 +4272,7 @@ table.data tfoot td.num {
 }
 
 .weeklies-brand .brand-title {
-  font-size: 14.5px;
+  font-size: 18px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -4298,7 +4298,7 @@ table.data tfoot td.num {
   background: transparent;
   color: var(--muted);
   font-family: inherit;
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
@@ -4341,7 +4341,7 @@ table.data tfoot td.num {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.025);
   color: var(--text);
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 600;
 }
 
@@ -4350,7 +4350,7 @@ table.data tfoot td.num {
   height: 28px;
   flex: 0 0 28px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 14.5px;
 }
 
 .weeklies-user-name {
@@ -4393,7 +4393,7 @@ table.data tfoot td.num {
 }
 
 .weeklies-page .page-sub {
-  font-size: 13.5px;
+  font-size: 17px;
   color: var(--muted);
 }
 
@@ -4404,7 +4404,7 @@ table.data tfoot td.num {
 
 .weeklies-page .head-actions .badge {
   padding: 5px 11px;
-  font-size: 11.5px;
+  font-size: 14.5px;
 }
 
 /* ---------- Abas de conta ---------- */
@@ -4442,7 +4442,7 @@ table.data tfoot td.num {
   border: 1px solid var(--border-soft);
   background: rgba(255, 255, 255, 0.025);
   color: #b9c3df;
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 600;
   max-width: 230px;
   overflow: hidden;
@@ -4482,7 +4482,7 @@ table.data tfoot td.num {
   border: 1px solid var(--border);
   background: rgba(5, 7, 14, 0.6);
   color: var(--text);
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .weeklies-tab-new input::placeholder {
@@ -4529,7 +4529,7 @@ table.data tfoot td.num {
 }
 
 .weeklies-kicker {
-  font-size: 10.5px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.16em;
   font-weight: 700;
@@ -4550,7 +4550,7 @@ table.data tfoot td.num {
   flex-wrap: wrap;
   gap: 4px 7px;
   color: var(--muted);
-  font-size: 13.5px;
+  font-size: 17px;
 }
 
 .weeklies-progress-count strong {
@@ -4626,7 +4626,7 @@ table.data tfoot td.num {
 }
 
 .weeklies-section-link-title {
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 600;
   min-width: 0;
   overflow: hidden;
@@ -4637,7 +4637,7 @@ table.data tfoot td.num {
 .weeklies-section-count {
   font-variant-numeric: tabular-nums;
   color: var(--gold-strong);
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 700;
   white-space: nowrap;
 }
@@ -4683,12 +4683,12 @@ table.data tfoot td.num {
 }
 
 .weeklies-section-head .card-title {
-  font-size: 16px;
+  font-size: 20px;
   letter-spacing: -0.015em;
 }
 
 .weeklies-section-head .card-sub {
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: var(--muted);
   max-width: 72ch;
 }
@@ -4701,7 +4701,7 @@ table.data tfoot td.num {
 }
 
 .weeklies-section-percent {
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 750;
   color: var(--gold-strong);
   font-variant-numeric: tabular-nums;
@@ -4738,7 +4738,7 @@ table.data tfoot td.num {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 750;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -4754,7 +4754,7 @@ table.data tfoot td.num {
 }
 
 .weeklies-group-note {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--muted-2);
 }
 
@@ -4810,7 +4810,7 @@ table.data tfoot td.num {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 17.5px;
   font-weight: 650;
   line-height: 1.3;
   color: var(--text);
@@ -4818,14 +4818,14 @@ table.data tfoot td.num {
 
 .weeklies-today-badge {
   padding: 2px 8px;
-  font-size: 10px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
 .weeklies-row-sub {
   color: var(--muted);
-  font-size: 12.5px;
+  font-size: 15.5px;
   overflow-wrap: anywhere;
 }
 
@@ -4843,7 +4843,7 @@ table.data tfoot td.num {
   border: 1px solid rgba(255, 255, 255, 0.05);
   background: var(--panel-3);
   color: #c3cce8;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 650;
   letter-spacing: 0.02em;
 }
@@ -4855,7 +4855,7 @@ table.data tfoot td.num {
   background: rgba(56, 189, 248, 0.07);
   color: #7dd3fc;
   font-family: var(--mono);
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 600;
 }
 
@@ -4879,7 +4879,7 @@ table.data tfoot td.num {
   background: linear-gradient(180deg, var(--panel-2), var(--panel));
   color: #cbd4ee;
   font: inherit;
-  font-size: 12.5px;
+  font-size: 15.5px;
   font-weight: 650;
   cursor: pointer;
   touch-action: manipulation;
@@ -4925,7 +4925,7 @@ table.data tfoot td.num {
   border-radius: 6px;
   border: 1.5px solid var(--border-strong);
   background: var(--bg-soft);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 800;
   line-height: 1;
   color: #052e22;
@@ -4974,7 +4974,7 @@ table.data tfoot td.num {
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 650;
   cursor: pointer;
   transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
@@ -5000,7 +5000,7 @@ table.data tfoot td.num {
   border-radius: 999px;
   background: var(--panel-3);
   color: var(--muted);
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 650;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -5045,13 +5045,13 @@ table.data tfoot td.num {
 }
 
 .weeklies-timers-heading .card-title {
-  font-size: 18px;
+  font-size: 22.5px;
   letter-spacing: -0.015em;
   margin: 0;
 }
 
 .weeklies-timers-heading .card-sub {
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: var(--muted);
   max-width: 72ch;
 }
@@ -5065,7 +5065,7 @@ table.data tfoot td.num {
 }
 
 .weeklies-clock-label {
-  font-size: 10px;
+  font-size: 13px;
   text-transform: uppercase;
   letter-spacing: 0.13em;
   font-weight: 700;
@@ -5074,7 +5074,7 @@ table.data tfoot td.num {
 
 .weeklies-clock-time {
   font-family: var(--mono);
-  font-size: 22px;
+  font-size: 27.5px;
   font-weight: 750;
   line-height: 1.1;
   color: var(--gold-strong);
@@ -5111,7 +5111,7 @@ table.data tfoot td.num {
   background: var(--panel-2);
   color: var(--text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .weeklies-timer-search input:focus {
@@ -5133,7 +5133,7 @@ table.data tfoot td.num {
   border-radius: 7px;
   background: transparent;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 14px;
   cursor: pointer;
 }
 
@@ -5150,7 +5150,7 @@ table.data tfoot td.num {
   background: var(--panel-2);
   color: var(--text);
   font: inherit;
-  font-size: 12.5px;
+  font-size: 15.5px;
   max-width: 190px;
 }
 
@@ -5174,7 +5174,7 @@ table.data tfoot td.num {
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 650;
   cursor: pointer;
   transition: background 0.15s ease, color 0.15s ease;
@@ -5197,7 +5197,7 @@ table.data tfoot td.num {
   background: var(--panel-2);
   color: #cbd4ee;
   font: inherit;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 650;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
@@ -5219,7 +5219,7 @@ table.data tfoot td.num {
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 600;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -5232,7 +5232,7 @@ table.data tfoot td.num {
 }
 
 .weeklies-timer-meta {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -5259,7 +5259,7 @@ table.data tfoot td.num {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 750;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -5293,7 +5293,7 @@ table.data tfoot td.num {
 .weeklies-upcoming-time {
   flex: 0 0 48px;
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 750;
   line-height: 1.35;
   color: var(--cyan);
@@ -5308,7 +5308,7 @@ table.data tfoot td.num {
 }
 
 .weeklies-upcoming-count {
-  font-size: 11px;
+  font-size: 14px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -5325,7 +5325,7 @@ table.data tfoot td.num {
   border: 1px solid rgba(255, 255, 255, 0.05);
   background: var(--panel-3);
   color: #c3cce8;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 600;
 }
 
@@ -5401,7 +5401,7 @@ table.data tfoot td.num {
 }
 
 .weeklies-timer-title-line .weeklies-row-title {
-  font-size: 14px;
+  font-size: 17.5px;
 }
 
 .weeklies-zone-badge {
@@ -5413,14 +5413,14 @@ table.data tfoot td.num {
   background: rgba(56, 189, 248, 0.1);
   color: #bae6fd;
   font-family: var(--mono);
-  font-size: 10.5px;
+  font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
 .weeklies-timer-map {
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: #cbd4ee;
   font-weight: 600;
 }
@@ -5430,7 +5430,7 @@ table.data tfoot td.num {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: 15px;
   color: var(--muted);
 }
 
@@ -5442,12 +5442,12 @@ table.data tfoot td.num {
   border: 1px solid var(--border-soft);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.025);
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-variant-numeric: tabular-nums;
 }
 
 .weeklies-timer-stat strong {
-  font-size: 12.5px;
+  font-size: 15.5px;
   color: var(--text);
 }
 
@@ -5475,7 +5475,7 @@ table.data tfoot td.num {
   background: rgba(248, 113, 113, 0.08);
   color: #fca5a5;
   font: inherit;
-  font-size: 11.5px;
+  font-size: 14.5px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -5533,7 +5533,7 @@ table.data tfoot td.num {
   border-radius: 8px;
   background: var(--panel-2);
   color: var(--muted);
-  font-size: 14px;
+  font-size: 17.5px;
   line-height: 1;
   cursor: pointer;
   transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
@@ -5561,7 +5561,7 @@ table.data tfoot td.num {
 
 .weeklies-timer-next {
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 750;
   color: var(--cyan);
   font-variant-numeric: tabular-nums;
@@ -5569,7 +5569,7 @@ table.data tfoot td.num {
 }
 
 .weeklies-timer-countdown {
-  font-size: 11.5px;
+  font-size: 14.5px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
@@ -5597,7 +5597,7 @@ table.data tfoot td.num {
   padding: 18px 12px;
   text-align: center;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16.5px;
 }
 
 .weeklies-timer-reset.inline {
@@ -5635,13 +5635,13 @@ table.data tfoot td.num {
   border: 1px solid var(--gold-line);
   background: linear-gradient(150deg, rgba(124, 108, 245, 0.22), rgba(255, 255, 255, 0.03));
   color: var(--gold-strong);
-  font-size: 13px;
+  font-size: 16.5px;
   font-weight: 750;
 }
 
 .weeklies-user-handle {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 500;
 }
 
@@ -5702,7 +5702,7 @@ table.data tfoot td.num {
 
 .weeklies-login .login-copy {
   max-width: 36ch;
-  font-size: 13.5px;
+  font-size: 17px;
   line-height: 1.65;
 }
 
@@ -5717,7 +5717,7 @@ table.data tfoot td.num {
   border-radius: 10px;
   background: rgba(255, 255, 255, 0.025);
   color: #c1cae5;
-  font-size: 12.5px;
+  font-size: 15.5px;
 }
 
 .weeklies-login .login-form-wrap {
@@ -5726,11 +5726,11 @@ table.data tfoot td.num {
 }
 
 .weeklies-login .login-form-wrap h2 {
-  font-size: 24px;
+  font-size: 30px;
 }
 
 .weeklies-login .login-form-wrap .sub {
-  font-size: 13.5px;
+  font-size: 17px;
   margin-bottom: 22px;
 }
 
@@ -5742,18 +5742,18 @@ table.data tfoot td.num {
   min-height: 46px;
   padding: 11px 14px;
   border-radius: 12px;
-  font-size: 14px;
+  font-size: 17.5px;
 }
 
 .weeklies-login .login-form .btn {
   min-height: 48px;
-  font-size: 14px;
+  font-size: 17.5px;
   border-radius: 12px;
   margin-top: 6px;
 }
 
 .weeklies-login .login-hint {
-  font-size: 12px;
+  font-size: 15px;
   color: var(--muted);
 }
 
@@ -5804,7 +5804,7 @@ table.data tfoot td.num {
   .weeklies-nav-link {
     min-height: 32px;
     padding: 6px 12px;
-    font-size: 12.5px;
+    font-size: 15.5px;
   }
 
   .weeklies-nav form {
@@ -5967,7 +5967,7 @@ table.data tfoot td.num {
 @media (max-width: 480px) {
   .weeklies-brand .brand-title {
     max-width: 150px;
-    font-size: 13.5px;
+    font-size: 17px;
   }
 
   .weeklies-brand .brand-sub {
@@ -6009,7 +6009,7 @@ table.data tfoot td.num {
   }
 
   .weeklies-row-title {
-    font-size: 13.5px;
+    font-size: 17px;
   }
 
   .weeklies-overview {

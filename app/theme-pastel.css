@@ -1,0 +1,1393 @@
+/* ============================================================
+   Acessibilidade visual — tema claro pastel + escala ampliada
+   Textos maiores e alto contraste para baixa visão.
+   ============================================================ */
+
+:root {
+  color-scheme: light;
+
+  --bg: #fff8ef;
+  --bg-soft: #fffdf8;
+  --panel: #ffffff;
+  --panel-2: #f6f1ff;
+  --panel-3: #ece4ff;
+
+  --border: #cfc4ea;
+  --border-soft: #e7dff6;
+  --border-strong: #a99bd0;
+
+  --text: #1c1b3a;
+  --muted: #3d3f63;
+  --muted-2: #55587a;
+
+  --gold: #5b46d6;
+  --gold-strong: #4130b5;
+  --gold-soft: #ece7ff;
+  --gold-line: #b6a8f0;
+  --gold-metal: #a86b00;
+  --gold-metal-soft: #fff1cc;
+  --gold-metal-line: #e5b84b;
+
+  --cyan: #0d6e9e;
+  --violet: #7b3fc4;
+  --ok: #0c7a54;
+  --warn: #8f5a00;
+  --err: #b0253f;
+
+  --shadow-sm: 0 4px 14px rgba(91, 70, 214, 0.1);
+  --shadow: 0 18px 42px -22px rgba(91, 70, 214, 0.28);
+  --shadow-glow: 0 0 0 1px rgba(91, 70, 214, 0.16), 0 18px 46px -20px rgba(91, 70, 214, 0.3);
+}
+
+html,
+body {
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+body {
+  background:
+    radial-gradient(1100px 620px at 88% -12%, rgba(255, 196, 222, 0.55), transparent 62%),
+    radial-gradient(900px 520px at -8% 8%, rgba(190, 228, 255, 0.6), transparent 60%),
+    radial-gradient(800px 700px at 50% 115%, rgba(208, 250, 228, 0.55), transparent 65%),
+    var(--bg);
+}
+
+body::before {
+  background-image:
+    linear-gradient(to right, rgba(91, 70, 214, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(91, 70, 214, 0.055) 1px, transparent 1px);
+}
+
+::selection {
+  background: #d9ceff;
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold-strong);
+  outline-offset: 3px;
+}
+
+* {
+  scrollbar-color: #c7b9ee transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c7b9ee;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #a99bd0;
+  background-clip: content-box;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  color: var(--text);
+}
+
+a:hover {
+  color: var(--gold-strong);
+}
+
+/* ---------- Estrutura ---------- */
+
+.sidebar {
+  background:
+    radial-gradient(320px 180px at 50% -10%, rgba(255, 196, 222, 0.45), transparent 70%),
+    linear-gradient(180deg, #f1ebff, #fff7ec);
+  border-right: 2px solid var(--border-soft);
+  box-shadow: 2px 0 18px -12px rgba(91, 70, 214, 0.25);
+}
+
+@media (min-width: 901px) {
+  .sidebar {
+    width: 286px;
+    flex: 0 0 286px;
+  }
+}
+
+.brand-mark {
+  background: linear-gradient(150deg, #d9ceff, #ffe3d1);
+  border-color: var(--gold-line);
+  color: var(--gold-strong);
+  box-shadow: 0 4px 12px -6px rgba(91, 70, 214, 0.45);
+}
+
+.brand-sub,
+.nav-label,
+.user-role,
+.lang-label {
+  color: var(--muted-2);
+}
+
+.nav-link {
+  color: var(--muted);
+  padding: 12px 14px;
+  gap: 12px;
+  border-radius: 12px;
+}
+
+.nav-link svg {
+  width: 22px;
+  height: 22px;
+  flex-basis: 22px;
+  opacity: 0.9;
+}
+
+.nav-link:hover {
+  color: var(--text);
+  background: #fff;
+  border-color: var(--border);
+}
+
+.nav-link.active {
+  color: var(--gold-strong);
+  background: linear-gradient(100deg, #e6ddff, #f3edff);
+  border-color: var(--gold-line);
+}
+
+.nav-link.active::before {
+  height: 24px;
+  background: linear-gradient(180deg, var(--gold), #8a76ee);
+  box-shadow: none;
+}
+
+.user-box {
+  background: #ffffff;
+  border-color: var(--border);
+}
+
+.user-box-link:hover {
+  border-color: var(--gold-line);
+  background: #faf6ff;
+}
+
+.avatar {
+  background: linear-gradient(150deg, #e3d9ff, #ffe8dd);
+  border-color: var(--gold-line);
+  color: var(--gold-strong);
+}
+
+.logout {
+  min-height: 44px;
+  background: #fff;
+  color: var(--muted);
+}
+
+.logout:hover {
+  color: var(--err);
+  border-color: #e39aa9;
+  background: #ffe4e9;
+}
+
+.logout.account:hover {
+  color: var(--gold-strong);
+  border-color: var(--gold-line);
+  background: #efe9ff;
+}
+
+.lang-options {
+  background: #fff;
+  border-color: var(--border);
+}
+
+.lang-option {
+  color: var(--muted);
+  min-height: 38px;
+}
+
+.lang-option.active {
+  color: var(--gold-strong);
+  background: var(--gold-soft);
+}
+
+.main {
+  padding: 40px 44px 90px;
+}
+
+.page-head {
+  border-bottom: 2px solid var(--border-soft);
+}
+
+.page-title {
+  background: none;
+  color: var(--text);
+  -webkit-text-fill-color: var(--text);
+}
+
+.page-sub {
+  color: var(--muted);
+}
+
+.eyebrow {
+  color: var(--gold-strong);
+}
+
+/* ---------- Cartões e estatísticas ---------- */
+
+.card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.7), transparent 55%),
+    linear-gradient(180deg, var(--panel), var(--bg-soft));
+  border-color: var(--border-soft);
+  box-shadow: var(--shadow);
+}
+
+.card:hover,
+.weeklies-section:hover {
+  border-color: var(--border-strong);
+}
+
+.card-sub {
+  color: var(--muted-2);
+}
+
+details.card > summary.card-head:hover,
+details.panel > summary:hover,
+.list-row:hover {
+  background: #f7f3ff;
+}
+
+.stat {
+  background:
+    radial-gradient(320px 120px at 100% 0%, rgba(255, 196, 222, 0.5), transparent 70%),
+    linear-gradient(180deg, #ffffff, #fffbf4);
+  border-color: var(--border-soft);
+}
+
+.stat-label,
+.metric-label,
+.hero-label {
+  color: var(--muted);
+}
+
+.stat::before {
+  background: linear-gradient(90deg, var(--gold), #f7a8c4 45%, transparent);
+  opacity: 1;
+}
+
+.metric {
+  background: #fbf8ff;
+  border-color: var(--border-soft);
+}
+
+.metric:hover {
+  border-color: var(--border);
+  background: #f4efff;
+}
+
+.server-card.highlight {
+  border-color: var(--gold-line);
+  background:
+    radial-gradient(520px 180px at 100% 0%, rgba(214, 202, 255, 0.55), transparent 70%),
+    linear-gradient(180deg, #ffffff, #fffbf4);
+}
+
+.server-code {
+  color: var(--muted-2);
+  border-color: var(--border);
+  background: #fff;
+}
+
+.server-foot {
+  color: var(--muted);
+}
+
+.hero-strip {
+  background:
+    linear-gradient(100deg, rgba(214, 202, 255, 0.55), transparent 55%),
+    #fff;
+  border-color: var(--border-soft);
+}
+
+.group-title {
+  color: var(--muted);
+}
+
+.empty {
+  color: var(--muted);
+}
+
+.empty strong {
+  color: var(--text);
+}
+
+.divider {
+  background: var(--border-soft);
+}
+
+/* ---------- Tabelas ---------- */
+
+table.data th {
+  background: #f3edff;
+  color: var(--text);
+  border-bottom: 2px solid var(--border);
+}
+
+table.data td {
+  border-bottom-color: var(--border-soft);
+}
+
+table.data tbody tr:nth-child(even) {
+  background: rgba(106, 86, 214, 0.045);
+}
+
+table.data tbody tr:hover {
+  background: #efe9ff;
+}
+
+table.data tbody tr.row-ok {
+  background: #e4f9ef;
+}
+
+table.data tbody tr.row-ok:hover {
+  background: #d4f5e6;
+}
+
+table.data tbody tr.row-ok td:first-child {
+  box-shadow: inset 4px 0 0 var(--ok);
+}
+
+table.data tfoot td {
+  background: #f6f1ff;
+  color: var(--muted);
+  border-top: 2px solid var(--border);
+}
+
+.rank-cell {
+  color: var(--muted);
+}
+
+.rank-cell.top {
+  color: var(--gold-strong);
+}
+
+.player-avatar {
+  background: #ece4ff;
+  border-color: var(--border);
+  color: var(--gold-strong);
+}
+
+.player-clan,
+.copy-name-link {
+  color: var(--muted);
+}
+
+.player-name:hover,
+.clan-link:hover,
+.copy-name-link:hover {
+  color: var(--gold-strong);
+}
+
+.mono-box {
+  background: #f6f1ff;
+  color: var(--text);
+  border-color: var(--border);
+}
+
+.roster-toolbar {
+  background: #f8f4ff;
+}
+
+/* ---------- Badges / alertas ---------- */
+
+.badge {
+  background: #f6f1ff;
+  color: var(--muted);
+  border-color: var(--border);
+}
+
+.badge.gold {
+  color: var(--gold-strong);
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+
+.badge.ok {
+  color: var(--ok);
+  border-color: #8fd9ba;
+  background: #dcf8ea;
+}
+
+.badge.warn {
+  color: var(--warn);
+  border-color: #e6c36a;
+  background: #fff3d2;
+}
+
+.badge.err {
+  color: var(--err);
+  border-color: #e9a3b0;
+  background: #ffe4e9;
+}
+
+.badge.purple {
+  color: var(--violet);
+  border-color: #c9a8ee;
+  background: #f1e5ff;
+}
+
+.prize-key,
+.prize-pick {
+  background: #f6f1ff;
+  color: var(--muted);
+  border-color: var(--border);
+}
+
+.prize-key.legendary {
+  color: var(--gold-strong);
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+
+.prize-key.epic {
+  color: var(--violet);
+  border-color: #c9a8ee;
+  background: #f1e5ff;
+}
+
+.prize-key.rare {
+  color: var(--cyan);
+  border-color: #8ccbe8;
+  background: #dff3ff;
+}
+
+.prize-key.uncommon {
+  color: var(--ok);
+  border-color: #8fd9ba;
+  background: #dcf8ea;
+}
+
+.prize-meter,
+.ce-meter {
+  background: var(--panel-3);
+}
+
+.alert.ok {
+  border-color: #8fd9ba;
+  background: #e2faef;
+  color: #0a5a40;
+}
+
+.alert.error {
+  border-color: #e9a3b0;
+  background: #ffe7eb;
+  color: #8a1c30;
+}
+
+.alert.warn {
+  border-color: #e6c36a;
+  background: #fff5d8;
+  color: #6f4500;
+}
+
+.ce-clan-card {
+  background: linear-gradient(180deg, #ffffff, #fbf8ff);
+}
+
+.ce-clan-card.is-active {
+  border-color: var(--gold-line);
+  background: linear-gradient(180deg, #ffffff, #f1ebff);
+}
+
+.ce-donations.is-hidden table {
+  filter: blur(7px);
+}
+
+.ce-hidden-cover {
+  background: rgba(255, 248, 239, 0.78);
+}
+
+/* ---------- Formulários e botões ---------- */
+
+.field > label,
+.field-label {
+  color: var(--muted);
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+input[type="search"],
+input[type="email"],
+input[type="datetime-local"],
+input[type="time"],
+select,
+textarea {
+  background: #ffffff;
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  min-height: 48px;
+  padding: 11px 14px;
+}
+
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2355587a' stroke-width='2.6'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 36px;
+}
+
+input:hover,
+select:hover,
+textarea:hover {
+  border-color: var(--border-strong);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  background: #ffffff;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(91, 70, 214, 0.18);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted-2);
+  opacity: 1;
+}
+
+.check {
+  color: var(--text);
+}
+
+.check input,
+input[type="checkbox"],
+input[type="radio"] {
+  width: 22px;
+  height: 22px;
+}
+
+.check-chips label {
+  background: #fff;
+  color: var(--muted);
+  border-color: var(--border);
+  min-height: 42px;
+}
+
+.check-chips input {
+  width: 18px;
+  height: 18px;
+}
+
+.check-chips label:has(input:checked) {
+  color: var(--gold-strong);
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+}
+
+.btn {
+  min-height: 46px;
+  padding: 10px 16px;
+  border-width: 1.5px;
+  background: linear-gradient(180deg, #ffffff, #f4efff);
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: 0 2px 6px rgba(91, 70, 214, 0.08);
+}
+
+.btn:hover {
+  background: linear-gradient(180deg, #ffffff, #ece4ff);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.btn.primary {
+  background: linear-gradient(180deg, #cdc2ff, #a392f5);
+  border-color: #8a76e8;
+  color: #191436;
+  box-shadow: 0 8px 20px -12px rgba(91, 70, 214, 0.7);
+}
+
+.btn.primary:hover {
+  background: linear-gradient(180deg, #ddd5ff, #b3a3fa);
+  color: #14102e;
+}
+
+.btn.ok {
+  background: linear-gradient(180deg, #c4f5de, #8fe3c1);
+  border-color: #6fcfaa;
+  color: #073d2b;
+  box-shadow: 0 8px 20px -12px rgba(12, 122, 84, 0.55);
+}
+
+.btn.ok:hover {
+  background: linear-gradient(180deg, #d4fbea, #a5ecd0);
+  color: #052e20;
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn.ghost:hover {
+  background: #f1ebff;
+}
+
+.btn.danger {
+  color: var(--err);
+  border-color: #e9a3b0;
+  background: #ffe9ed;
+}
+
+.btn.danger:hover {
+  background: #ffd6de;
+  border-color: var(--err);
+  color: #851a2d;
+}
+
+.btn.sm {
+  min-height: 40px;
+  padding: 7px 12px;
+}
+
+.btn[disabled] {
+  opacity: 0.65;
+}
+
+details.panel {
+  background: #fff;
+  border-color: var(--border-soft);
+}
+
+details.panel > .panel-body {
+  border-top-color: var(--border-soft);
+}
+
+.access-item {
+  background: #fbf8ff;
+  border-color: var(--border-soft);
+}
+
+.access-item:hover {
+  background: #f2ecff;
+  border-color: var(--border);
+}
+
+.access-item .check {
+  color: var(--text);
+}
+
+.access-item .code {
+  color: var(--muted);
+}
+
+/* ---------- Login ---------- */
+
+.auth-body::before {
+  background:
+    radial-gradient(680px 380px at 22% 18%, rgba(255, 190, 218, 0.5), transparent 65%),
+    radial-gradient(620px 420px at 82% 86%, rgba(186, 228, 255, 0.55), transparent 65%);
+}
+
+.login-shell,
+.weeklies-login.login-shell {
+  background: #ffffff;
+  border-color: var(--border);
+  box-shadow: 0 30px 70px -34px rgba(91, 70, 214, 0.35);
+}
+
+.login-side,
+.weeklies-login .login-side {
+  background:
+    radial-gradient(520px 320px at 8% 0%, rgba(255, 196, 222, 0.6), transparent 65%),
+    radial-gradient(420px 300px at 100% 100%, rgba(190, 228, 255, 0.55), transparent 70%),
+    linear-gradient(165deg, #f3edff, #fff5e9);
+  border-right: 2px solid var(--border-soft);
+}
+
+.login-copy,
+.login-point,
+.login-form-wrap .sub,
+.weeklies-login .login-copy,
+.weeklies-login .login-form-wrap .sub {
+  color: var(--muted);
+}
+
+.login-point {
+  background: rgba(255, 255, 255, 0.65);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+
+.weeklies-login .login-point {
+  background: rgba(255, 255, 255, 0.75);
+  color: var(--text);
+  border-color: var(--border-soft);
+}
+
+.login-foot,
+.login-hint,
+.weeklies-login .login-hint {
+  color: var(--muted);
+}
+
+.weeklies-login .login-form-wrap {
+  background: #fffdf8;
+}
+
+.weeklies-login .login-form input {
+  min-height: 52px;
+}
+
+.weeklies-login .login-form .btn,
+.login-form .btn {
+  min-height: 54px;
+}
+
+/* ---------- Auto-save e avisos ---------- */
+
+.autosave-status {
+  background: #fffdf8;
+  color: var(--text);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.autosave-status.busy {
+  color: var(--warn);
+  border-color: #e6c36a;
+}
+
+.autosave-status.saved {
+  color: var(--ok);
+  border-color: #8fd9ba;
+}
+
+/* ---------- Weeklies: topo e abas ---------- */
+
+.weeklies-topbar {
+  background: rgba(255, 249, 240, 0.94);
+  border-bottom: 2px solid var(--border-soft);
+  box-shadow: 0 10px 28px -22px rgba(91, 70, 214, 0.4);
+}
+
+.weeklies-brand .brand-title {
+  color: var(--text);
+}
+
+.weeklies-nav-link {
+  color: var(--muted);
+  min-height: 46px;
+  padding: 9px 16px;
+}
+
+.weeklies-nav-link:hover {
+  color: var(--text);
+  background: #f1ebff;
+}
+
+.weeklies-nav-link.active {
+  color: var(--gold-strong);
+  background: var(--gold-soft);
+  border-color: var(--gold-line);
+}
+
+.weeklies-nav-link.weeklies-logout {
+  color: var(--muted);
+}
+
+.weeklies-nav-link.weeklies-logout:hover {
+  color: var(--err);
+  background: #ffe4e9;
+}
+
+.weeklies-user {
+  background: #ffffff;
+  border-color: var(--border);
+  color: var(--text);
+}
+
+
+.weeklies-page .page-sub {
+  color: var(--muted);
+}
+
+.weeklies-page .head-actions .badge {
+  padding: 7px 13px;
+}
+
+.weeklies-tabbar {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.75), transparent 60%),
+    linear-gradient(180deg, #f6f1ff, #fff8ee);
+  border-color: var(--border);
+}
+
+.weeklies-tab {
+  background: #ffffff;
+  color: var(--muted);
+  border-color: var(--border);
+  min-height: 46px;
+  padding: 9px 16px;
+}
+
+.weeklies-tab:hover {
+  border-color: var(--gold-line);
+  background: #f3edff;
+  color: var(--text);
+}
+
+.weeklies-tab.active {
+  border-color: var(--gold-line);
+  background: linear-gradient(180deg, #ded4ff, #cbbcff);
+  color: #1e1748;
+  box-shadow: 0 4px 12px -8px rgba(91, 70, 214, 0.6);
+}
+
+.weeklies-tab-new input {
+  background: #ffffff;
+  color: var(--text);
+  min-height: 46px;
+}
+
+.weeklies-tab-new input:focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(91, 70, 214, 0.18);
+}
+
+.weeklies-tab-new .btn {
+  min-height: 46px;
+}
+
+/* ---------- Weeklies: visão geral e checklist ---------- */
+
+.weeklies-overview {
+  border-color: var(--border);
+  background:
+    radial-gradient(620px 220px at 100% 0%, rgba(255, 196, 222, 0.5), transparent 70%),
+    radial-gradient(480px 220px at 0% 100%, rgba(190, 228, 255, 0.45), transparent 70%),
+    linear-gradient(180deg, #ffffff, #fffaf2);
+}
+
+.weeklies-kicker {
+  color: var(--muted);
+}
+
+.weeklies-progress-count {
+  color: var(--muted);
+}
+
+.weeklies-progress-count strong {
+  color: var(--text);
+}
+
+.weeklies-progress-pct {
+  color: var(--gold-strong);
+}
+
+.weeklies-overview-bar,
+.weeklies-section-link-bar {
+  background: #e4dcf7;
+  box-shadow: none;
+}
+
+.weeklies-section-link {
+  background: #fbf8ff;
+  border-color: var(--border-soft);
+}
+
+.weeklies-section-link:hover {
+  border-color: var(--gold-line);
+  background: #f1ebff;
+}
+
+.weeklies-section-link-title {
+  color: var(--text);
+}
+
+.weeklies-section-count {
+  color: var(--gold-strong);
+}
+
+.weeklies-section-head {
+  background: linear-gradient(180deg, #faf6ff, #ffffff);
+}
+
+.weeklies-section-head .card-sub {
+  color: var(--muted);
+}
+
+.weeklies-section-percent {
+  color: var(--gold-strong);
+}
+
+.weeklies-group-title {
+  color: var(--gold-strong);
+}
+
+.weeklies-group-note {
+  color: var(--muted);
+}
+
+.weeklies-row {
+  background: #fbf8ff;
+  border-color: var(--border-soft);
+}
+
+.weeklies-row:hover {
+  background: #f3edff;
+  border-color: var(--border);
+}
+
+.weeklies-row.today {
+  border-color: var(--gold-line);
+  background: linear-gradient(90deg, #e9e1ff, #f8f3ff);
+  box-shadow: inset 4px 0 0 var(--gold);
+}
+
+.weeklies-row.done {
+  border-color: #8fd9ba;
+  background: #e6faf0;
+}
+
+.weeklies-row.today.done {
+  border-color: #6fcfaa;
+  background: linear-gradient(90deg, #d8f7e8, #f0ecff);
+}
+
+.weeklies-row-title {
+  color: var(--text);
+}
+
+.weeklies-row-sub {
+  color: var(--muted);
+}
+
+.weeklies-tag {
+  background: var(--panel-3);
+  color: var(--text);
+  border-color: var(--border-soft);
+}
+
+.weeklies-time {
+  border-color: #8ccbe8;
+  background: #dff3ff;
+  color: var(--cyan);
+}
+
+.weeklies-time.next {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--gold-strong);
+  box-shadow: inset 0 0 0 1px rgba(91, 70, 214, 0.15);
+}
+
+.weeklies-time.live {
+  border-color: #6fcfaa;
+  background: #d8f8e8;
+  color: var(--ok);
+  box-shadow: none;
+}
+
+.weeklies-check {
+  background: linear-gradient(180deg, #ffffff, #f4efff);
+  color: var(--text);
+  border-color: var(--border);
+  border-width: 1.5px;
+  min-height: 50px;
+}
+
+.weeklies-check:hover {
+  background: linear-gradient(180deg, #faf6ff, #ece4ff);
+  color: var(--text);
+}
+
+.weeklies-check.checked {
+  border-color: #6fcfaa;
+  background: linear-gradient(180deg, #d4f7e6, #b8eed6);
+  color: #084c34;
+  box-shadow: 0 6px 14px -12px rgba(12, 122, 84, 0.5);
+}
+
+.weeklies-box {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  background: #ffffff;
+  border-color: var(--muted);
+  color: #ffffff;
+}
+
+.weeklies-check.checked .weeklies-box {
+  border-color: var(--ok);
+  background: var(--ok);
+  color: #ffffff;
+}
+
+/* ---------- Weeklies: abas internas ---------- */
+
+.weeklies-subtabs {
+  background: linear-gradient(180deg, #f6f1ff, #fff8ee);
+  border-color: var(--border);
+}
+
+.weeklies-subtab {
+  color: var(--muted);
+  min-height: 52px;
+  border-radius: 12px;
+}
+
+.weeklies-subtab:hover {
+  color: var(--text);
+  background: #ffffff;
+}
+
+.weeklies-subtab.active {
+  border-color: var(--gold-line);
+  background: linear-gradient(180deg, #ded4ff, #cbbcff);
+  color: #1e1748;
+}
+
+.weeklies-subtab-count {
+  background: #ffffff;
+  color: var(--muted);
+  border: 1px solid var(--border-soft);
+}
+
+.weeklies-subtab.active .weeklies-subtab-count {
+  background: #ffffff;
+  color: var(--gold-strong);
+  border-color: var(--gold-line);
+}
+
+/* ---------- Weeklies: spawns ---------- */
+
+.weeklies-timers {
+  border-color: var(--border);
+  background:
+    radial-gradient(520px 200px at 0% 0%, rgba(190, 228, 255, 0.5), transparent 70%),
+    radial-gradient(480px 220px at 100% 0%, rgba(255, 196, 222, 0.45), transparent 70%),
+    linear-gradient(180deg, #ffffff, #fffaf2);
+}
+
+.weeklies-timers-head {
+  background: linear-gradient(180deg, #faf6ff, #ffffff);
+}
+
+.weeklies-timers-heading .card-sub {
+  color: var(--muted);
+}
+
+.weeklies-clock-label {
+  color: var(--muted);
+}
+
+.weeklies-clock-time {
+  color: var(--gold-strong);
+}
+
+.weeklies-timer-search input,
+.weeklies-timer-select,
+.weeklies-timer-segments,
+.weeklies-timer-chip {
+  background: #ffffff;
+  color: var(--text);
+  border: 1.5px solid var(--border);
+}
+
+.weeklies-timer-search input,
+.weeklies-timer-select,
+.weeklies-timer-chip {
+  min-height: 46px;
+}
+
+.weeklies-timer-segment {
+  color: var(--muted);
+  min-height: 44px;
+}
+
+.weeklies-timer-segment.active {
+  background: linear-gradient(180deg, #ded4ff, #cbbcff);
+  color: #1e1748;
+}
+
+.weeklies-timer-chip {
+  color: var(--muted);
+}
+
+.weeklies-timer-chip:hover {
+  border-color: var(--gold-line);
+  color: var(--text);
+}
+
+.weeklies-timer-chip.active {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--gold-strong);
+}
+
+.weeklies-timer-clear {
+  color: var(--muted);
+  width: 34px;
+  height: 34px;
+}
+
+.weeklies-timer-clear:hover {
+  background: #ece4ff;
+  color: var(--text);
+}
+
+.weeklies-timer-reset {
+  color: var(--muted);
+}
+
+.weeklies-timer-reset:hover {
+  color: var(--gold-strong);
+}
+
+.weeklies-timers-empty {
+  color: var(--muted);
+}
+
+.weeklies-timer-meta {
+  color: var(--muted);
+}
+
+.weeklies-upcoming {
+  background: #fbf8ff;
+  border-color: var(--border-soft);
+}
+
+.weeklies-upcoming-title {
+  color: var(--gold-strong);
+}
+
+.weeklies-upcoming-row {
+  background: #ffffff;
+  border-color: var(--border-soft);
+}
+
+.weeklies-upcoming-count {
+  color: var(--muted);
+}
+
+.weeklies-upcoming-time {
+  color: var(--cyan);
+}
+
+.weeklies-upcoming-boss {
+  background: var(--panel-3);
+  color: var(--text);
+  border-color: var(--border-soft);
+}
+
+.weeklies-upcoming-boss.fav {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--gold-strong);
+}
+
+.weeklies-timer-row {
+  background: #fbf8ff;
+  border-color: var(--border-soft);
+}
+
+.weeklies-timer-row:hover {
+  border-color: var(--border);
+  background: #f3edff;
+}
+
+.weeklies-timer-row.fav {
+  border-color: var(--gold-line);
+  background: linear-gradient(90deg, #ece5ff, #ffffff);
+}
+
+.weeklies-timer-row.live {
+  border-color: #6fcfaa;
+  background: linear-gradient(90deg, #d8f8e8, #ffffff);
+  box-shadow: inset 4px 0 0 var(--ok);
+}
+
+.weeklies-timer-row.dead {
+  border-color: #e9a3b0;
+  background: #fff1f3;
+}
+
+.weeklies-timer-row.dead .weeklies-row-title,
+.weeklies-timer-row.dead .weeklies-timer-map,
+.weeklies-timer-row.dead .weeklies-times {
+  opacity: 0.82;
+}
+
+.weeklies-timer-title-line .weeklies-row-title {
+  color: var(--text);
+}
+
+.weeklies-timer-map {
+  color: var(--text);
+}
+
+.weeklies-timer-stats {
+  color: var(--muted);
+}
+
+.weeklies-zone-badge {
+  border-color: #8ccbe8;
+  background: #dff3ff;
+  color: #0a5578;
+}
+
+.weeklies-timer-stat {
+  background: #ffffff;
+  border-color: var(--border-soft);
+  padding: 5px 11px;
+}
+
+.weeklies-timer-stat strong {
+  color: var(--text);
+}
+
+.weeklies-timer-stat.alive strong {
+  color: var(--ok);
+}
+
+.weeklies-timer-stat.dead strong {
+  color: var(--err);
+}
+
+.weeklies-kill-btn {
+  min-height: 44px;
+  padding: 9px 14px;
+  border: 1.5px solid #e9a3b0;
+  background: #ffe4e9;
+  color: var(--err);
+}
+
+.weeklies-kill-btn:hover:not(:disabled) {
+  border-color: var(--err);
+  background: #ffd2db;
+  color: #851a2d;
+}
+
+.weeklies-kill-btn.alive {
+  border-color: #6fcfaa;
+  background: #dcf8ea;
+  color: var(--ok);
+}
+
+.weeklies-kill-btn.alive:hover:not(:disabled) {
+  border-color: var(--ok);
+  background: #c8f2de;
+  color: #074a33;
+}
+
+.weeklies-dead-badge {
+  border-color: #e9a3b0;
+  background: #ffe4e9;
+  color: var(--err);
+}
+
+.weeklies-timer-star {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  background: #ffffff;
+  border-color: var(--border);
+  color: var(--muted);
+  border-radius: 10px;
+}
+
+.weeklies-timer-star:hover {
+  border-color: var(--gold-line);
+  color: var(--gold-strong);
+}
+
+.weeklies-timer-star.active {
+  border-color: var(--gold-line);
+  background: var(--gold-soft);
+  color: var(--gold-strong);
+}
+
+.weeklies-timer-when {
+  color: var(--muted);
+}
+
+.weeklies-timer-next {
+  color: var(--cyan);
+}
+
+.weeklies-timer-countdown {
+  color: var(--muted);
+}
+
+.weeklies-timer-row.live .weeklies-timer-next,
+.weeklies-timer-row.live .weeklies-timer-countdown {
+  color: var(--ok);
+}
+
+/* ---------- Weeklies: contas ---------- */
+
+.weeklies-user-avatar {
+  background: linear-gradient(150deg, #e3d9ff, #ffe8dd);
+  color: var(--gold-strong);
+}
+
+.weeklies-user-handle {
+  color: var(--muted);
+}
+
+.weeklies-inline-form input {
+  min-height: 46px;
+}
+
+.weeklies-user-card.inactive {
+  opacity: 0.82;
+}
+
+/* ---------- Responsivo ---------- */
+
+.table-hint {
+  color: var(--muted);
+}
+
+@media (max-width: 760px) {
+  .table-wrap:has(table.data th:nth-child(5)) table.data:not(.table-cards) th:first-child,
+  .table-wrap:has(table.data th:nth-child(5)) table.data:not(.table-cards) td:first-child {
+    background: #f8f4ff;
+  }
+
+  .table-wrap:has(table.data th:nth-child(5)) table.data:not(.table-cards) th:first-child {
+    background: #f1ebff;
+  }
+
+  table.data.table-cards tbody tr:hover {
+    background: #f3edff;
+  }
+
+  table.data.table-cards tbody tr.row-ok {
+    background: #e4f9ef;
+  }
+
+  table.data.table-cards tfoot tr {
+    background: #f6f1ff;
+  }
+
+  table.data.table-cards td::before {
+    color: var(--muted);
+  }
+
+  .roster-sort-mobile .btn {
+    min-height: 42px;
+  }
+}
+
+@media (max-width: 900px) {
+  .sidebar {
+    background: linear-gradient(180deg, rgba(246, 241, 255, 0.98), rgba(255, 249, 240, 0.97));
+    border-bottom: 2px solid var(--border-soft);
+    box-shadow: 0 10px 24px -22px rgba(91, 70, 214, 0.4);
+  }
+
+  .weeklies-nav-link {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+}

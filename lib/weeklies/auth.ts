@@ -97,7 +97,7 @@ export async function requireWeekliesUser(): Promise<WeekliesUser> {
 export async function requireWeekliesAdmin(): Promise<WeekliesUser> {
   const user = await requireWeekliesUser();
   if (user.role !== "ADMIN")
-    redirect("/weeklies?error=" + encodeURIComponent(`Acesso restrito ao administrador do ${weekliesAppName()}.`));
+    redirect("/weeklies?error=" + encodeURIComponent(`Access restricted to the ${weekliesAppName()} administrator.`));
   return user;
 }
 
@@ -115,7 +115,7 @@ export function verifyWeekliesUserPassword(userId: number, password: string): bo
   return row ? verifyPassword(password, row.password_hash) : false;
 }
 
-/** Troca a senha do próprio usuário; mantém só a sessão atual. */
+/** Changes the user's own password; keeps only the current session. */
 export async function changeOwnWeekliesPassword(userId: number, password: string): Promise<void> {
   execute("UPDATE weeklies_users SET password_hash = ? WHERE id = ?", hashPassword(password), userId);
   const store = await cookies();

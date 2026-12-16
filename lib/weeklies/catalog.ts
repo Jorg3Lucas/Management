@@ -13,7 +13,7 @@ export type WeekliesRow = {
   tags?: string[];
   times?: string[];
   checks: WeekliesCheck[];
-  /** 0 = segunda ... 6 = domingo, usado só no destaque de "hoje" da agenda. */
+  /** 0 = Monday ... 6 = Sunday, used only to highlight "today" in the schedule. */
   weekday?: number;
 };
 
@@ -36,67 +36,67 @@ function check(key: string, label: string, cadence: WeekliesCadence): WeekliesCh
   return { key, label, cadence };
 }
 
-const weekly = (key: string, label = "Feito") => check(key, label, "weekly");
-const monthly = (key: string, label = "Feito") => check(key, label, "monthly");
+const weekly = (key: string, label = "Done") => check(key, label, "weekly");
+const monthly = (key: string, label = "Done") => check(key, label, "monthly");
 
 const dailySchedule: WeekliesSection = {
   id: "schedule",
   title: "My Schedule",
-  subtitle: "Rotina da semana — reinicia toda segunda-feira.",
+  subtitle: "Weekly routine — resets every Monday.",
   cadence: "weekly",
   groups: [
     {
       id: "week",
-      title: "Agenda diária",
+      title: "Daily schedule",
       rows: [
         {
           id: "mon",
-          title: "Segunda",
+          title: "Monday",
           sub: "Expedition",
           weekday: 0,
-          checks: [weekly("schedule.mon", "Feito")],
+          checks: [weekly("schedule.mon", "Done")],
         },
         {
           id: "tue",
-          title: "Terça",
+          title: "Tuesday",
           sub: "Domination / BDV",
           weekday: 1,
-          checks: [weekly("schedule.tue", "Feito")],
+          checks: [weekly("schedule.tue", "Done")],
         },
         {
           id: "wed",
-          title: "Quarta",
+          title: "Wednesday",
           sub: "Weekly free bosses",
           weekday: 2,
-          checks: [weekly("schedule.wed", "Feito")],
+          checks: [weekly("schedule.wed", "Done")],
         },
         {
           id: "thu",
-          title: "Quinta",
+          title: "Thursday",
           sub: "Purified Stones",
           weekday: 3,
-          checks: [weekly("schedule.thu", "Feito")],
+          checks: [weekly("schedule.thu", "Done")],
         },
         {
           id: "fri",
-          title: "Sexta",
+          title: "Friday",
           sub: "Scroll mission",
           weekday: 4,
-          checks: [weekly("schedule.fri", "Feito")],
+          checks: [weekly("schedule.fri", "Done")],
         },
         {
           id: "sat",
-          title: "Sábado",
+          title: "Saturday",
           sub: "Weekly summon",
           weekday: 5,
-          checks: [weekly("schedule.sat", "Feito")],
+          checks: [weekly("schedule.sat", "Done")],
         },
         {
           id: "sun",
-          title: "Domingo",
+          title: "Sunday",
           sub: "Rest of repeatables",
           weekday: 6,
-          checks: [weekly("schedule.sun", "Feito")],
+          checks: [weekly("schedule.sun", "Done")],
         },
       ],
     },
@@ -106,13 +106,13 @@ const dailySchedule: WeekliesSection = {
 const expeditions: WeekliesSection = {
   id: "expeditions",
   title: "Expeditions",
-  subtitle: "Chefes, portais e summons da semana.",
+  subtitle: "Weekly bosses, portals, and summons.",
   cadence: "weekly",
   groups: [
     {
       id: "bosses",
-      title: "Expedições — chefes",
-      note: "Missão, chefe e mobs por linha.",
+      title: "Expeditions — bosses",
+      note: "Mission, boss, and mobs per row.",
       rows: [
         ["w1", "W1 · Demon Bull", "W1 demon bull"],
         ["w7", "W7 · Redmoon George", "W7 redmoon george"],
@@ -130,7 +130,7 @@ const expeditions: WeekliesSection = {
         title,
         sub,
         checks: [
-          weekly(`exp.${id}.mission`, "Missão"),
+          weekly(`exp.${id}.mission`, "Mission"),
           weekly(`exp.${id}.boss`, "Boss"),
           weekly(`exp.${id}.mobs`, "Mobs"),
         ],
@@ -138,8 +138,8 @@ const expeditions: WeekliesSection = {
     },
     {
       id: "portals",
-      title: "Portais",
-      note: "Red, Yellow, Green e Summon.",
+      title: "Portals",
+      note: "Red, Yellow, Green, and Summon.",
       rows: [
         ...["SP 7", "SP 8", "SP 9", "SP 10", "SP 11", "SP 12"].map((label, index) => ({
           id: `sp${index + 7}`,
@@ -178,65 +178,65 @@ type KentRow = [
   tier?: string,
 ];
 
-// Horários completos de spawn (24h, fuso do servidor SA · UTC-3), cruzados com
-// mir4bossrespawntimer.netlify.app. Região e camada (T1/T3) vêm da mesma fonte.
+// Full spawn times (24h, SA server time · UTC-3), cross-checked with
+// mir4bossrespawntimer.netlify.app. Region and tier (L1/L3) come from the same source.
 const kentRows: KentRow[] = [
   ["wd", "World of Void", "Karark", ""],
   ["W1", "Bullface Forest", "Mata", "00:00 02:00 04:00 06:00 08:00 10:00 12:00 14:00 16:00 18:00 20:00 22:00", "Bicheon", "T3"],
   ["W1", "Demon Bull Temple", "Boltox", "01:00 03:00 05:00 07:00 09:00 11:00 13:00 15:00 17:00 19:00 21:00 23:00", "Bicheon", "T3"],
-  ["W1", "Bullface Kings Sanctuary", "Bullface Feind King", "00:00 03:00 06:00 09:00 12:00 15:00 18:00 21:00", "Bicheon", "T3"],
+  ["W1", "Bullface Fiend King's Sanctuary", "Bullface Fiend King", "00:00 03:00 06:00 09:00 12:00 15:00 18:00 21:00", "Bicheon", "T3"],
   ["W2", "Seocheon Trading Post", "Ma Wonwi", ""],
-  ["W2", "Redmoon Mountain", "Juhui", "02:30 05:30 08:30 11:30 14:30 17:30 20:30 23:30", "Vale da Serpente", "T3"],
-  ["W3", "Nefariox Necropolis", "Tom Beast Gyo", "02:30 08:30 14:30 20:30", "Centro Espiritual", "T3"],
-  ["W3", "ViperBeast Plain", "Dusk Armado", "01:30 03:30 05:30 07:30 09:30 11:30 13:30 15:30 17:30 19:30 21:30 23:30", "Centro Espiritual", "T3"],
-  ["W3", "Rockut Tomb", "Mara", "02:30 05:30 08:30 11:30 14:30 17:30 20:30 23:30", "Centro Espiritual", "T3"],
-  ["W3", "Rockut Tomb", "Badoo", "03:30 09:30 15:30 21:30", "Centro Espiritual", "T3"],
-  ["W4", "Phantasia Dessert", "Nefariox Zenith", "00:00 02:00 04:00 06:00 08:00 10:00 12:00 14:00 16:00 18:00 20:00 22:00", "Phantasia", "T3"],
-  ["W4", "Overlord Sealing Circle", "Kuriliaca", "00:00 03:00 06:00 09:00 12:00 15:00 18:00 21:00", "Phantasia", "T3"],
-  ["W5", "Nine Dragon Icefield", "Illusory Dream", ""],
+  ["W2", "Redmoon Mountain", "Juhui", "02:30 05:30 08:30 11:30 14:30 17:30 20:30 23:30", "Snake Valley", "T3"],
+  ["W3", "Nefariox Necropolis", "Tombbeast Gyo", "02:30 08:30 14:30 20:30", "Spiritual Center", "T3"],
+  ["W3", "Viperbeast Plain", "Dusk Armado Emperor", "01:30 03:30 05:30 07:30 09:30 11:30 13:30 15:30 17:30 19:30 21:30 23:30", "Spiritual Center", "T3"],
+  ["W3", "Rockcut Tomb", "Mara", "02:30 05:30 08:30 11:30 14:30 17:30 20:30 23:30", "Spiritual Center", "T3"],
+  ["W3", "Rockcut Tomb", "Boodo", "03:30 09:30 15:30 21:30", "Spiritual Center", "T3"],
+  ["W4", "Phantasia Desert", "Nefariox Obdurate Zenith", "00:00 02:00 04:00 06:00 08:00 10:00 12:00 14:00 16:00 18:00 20:00 22:00", "Phantasia", "T3"],
+  ["W4", "Overlord Sealing Circle", "Kurilaica", "00:00 03:00 06:00 09:00 12:00 15:00 18:00 21:00", "Phantasia", "T3"],
+  ["W5", "Nine Dragon Ice Field", "Illusory Dream", ""],
   ["W5", "Great Sabuk Wall", "Faluk", "00:30 03:30 06:30 09:30 12:30 15:30 18:30 21:30", "Sabuk", "T3"],
-  ["W5", "Illusion Temple", "Tale Warped Fiend", "01:30 04:30 07:30 10:30 13:30 16:30 19:30 22:30", "Sabuk", "T3"],
-  ["W6", "Bicheon Town", "Bicheon Sura", "04:30 10:30 16:30 22:30", "Domínio", "T3"],
-  ["W6", "Bicheon Town", "Cheol Mokgang", "00:30 02:30 04:30 06:30 08:30 10:30 12:30 14:30 16:30 18:30 20:30 22:30", "Domínio", "T3"],
-  ["W6", "Phantom Woods", "Wuihan", "05:30 11:30 17:30 23:30", "Domínio", "T3"],
-  ["W6", "Demoniac Mine Depths", "Hong Yeom", "01:30 03:30 05:30 07:30 09:30 11:30 13:30 15:30 17:30 19:30 21:30 23:30", "Domínio", "T3"],
-  ["W6", "Bicheon Labyrinth", "Yeticlops", "00:30 06:30 12:30 18:30", "Domínio", "T3"],
-  ["W7", "Taehyuls Garden", "Taehyul", "01:00 03:00 05:00 07:00 09:00 11:00 13:00 15:00 17:00 19:00 21:00 23:00", "Navio da Miragem", "T3"],
-  ["W7", "Demoniac Cult Main Hall", "Yuin", "02:00 05:00 08:00 11:00 14:00 17:00 20:00 23:00", "Navio da Miragem", "T3"],
-  ["W8", "Whitemaur Sealing Circle", "Revenant Yeo Wihuang", "01:00 05:00 09:00 13:00 17:00 21:00", "Terra do Touro Branco", "T3"],
+  ["W5", "Illusion Temple", "Tale Warper Fiend", "01:30 04:30 07:30 10:30 13:30 16:30 19:30 22:30", "Sabuk", "T3"],
+  ["W6", "Bicheon Town", "Bicheon Sura", "04:30 10:30 16:30 22:30", "Domain", "T3"],
+  ["W6", "Bicheon Town", "Cheol Mokgang", "00:30 02:30 04:30 06:30 08:30 10:30 12:30 14:30 16:30 18:30 20:30 22:30", "Domain", "T3"],
+  ["W6", "Phantom Woods", "Wuihan", "05:30 11:30 17:30 23:30", "Domain", "T3"],
+  ["W6", "Demoniac Mine Depths", "Transformed Hong Yeom", "01:30 03:30 05:30 07:30 09:30 11:30 13:30 15:30 17:30 19:30 21:30 23:30", "Domain", "T3"],
+  ["W6", "Bicheon Labyrinth", "Obscene Yeticlops", "00:30 06:30 12:30 18:30", "Domain", "T3"],
+  ["W7", "Taehyul's Garden", "Taehyul", "01:00 03:00 05:00 07:00 09:00 11:00 13:00 15:00 17:00 19:00 21:00 23:00", "Mirage Ship", "T3"],
+  ["W7", "Demonic Cult Main Hall", "Yiun", "02:00 05:00 08:00 11:00 14:00 17:00 20:00 23:00", "Mirage Ship", "T3"],
+  ["W8", "Whitemaur Sealing Circle", "Revenant Yeo Wihuang", "01:00 05:00 09:00 13:00 17:00 21:00", "Whitemaur", "T3"],
   ["L1-W1", "Unseon Town", "Jihwa", "02:30 05:30 08:30 11:30 14:30 17:30 20:30 23:30", "Bicheon", "T1"],
-  ["L1-W1", "Seven Valleys Mountain", "Yaksha dos Olhos Noturnos", "03:30 09:30 15:30 21:30", "Bicheon", "T1"],
-  ["L1-W1", "Seven Valleys Mountain", "Carpace Dusk Armado", "00:30 03:30 06:30 09:30 12:30 15:30 18:30 21:30", "Bicheon", "T1"],
-  ["L1-W1", "Roaring Flame Islands", "Bulhu", "04:30 10:30 16:30 22:30", "Bicheon", "T1"],
-  ["L2-W2", "Nine Dragon Ice Field", "Guemugwang", "05:30 11:30 17:30 23:30", "Vale da Serpente", "T1"],
-  ["L2-W2", "Underground Jail", "Molgrash", "01:30 04:30 07:30 10:30 13:30 16:30 19:30 22:30", "Vale da Serpente", "T1"],
-  ["L2-W2", "Underground Jail", "Do Maeongryong", "00:30 06:30 12:30 18:30", "Vale da Serpente", "T1"],
-  ["L2-W2", "Nine Dragon Palace", "Wi Gwangyreong", "02:30 05:30 08:30 11:30 14:30 17:30 20:30 23:30", "Vale da Serpente", "T1"],
-  ["L1-W3", "Primal Nefariox Ruins", "Krog", "01:30 07:30 13:30 19:30", "Centro Espiritual", "T1"],
-  ["L1-W3", "Frozen George", "Talasa", "02:30 05:30 08:30 11:30 14:30 17:30 20:30 23:30", "Centro Espiritual", "T1"],
-  ["L1-W3", "Frozen George", "Kelis", "02:30 08:30 14:30 20:30", "Centro Espiritual", "T1"],
-  ["L1-W3", "Ancient Ones Old Castle", "Barkas", "03:30 09:30 15:30 21:30", "Centro Espiritual", "T1"],
-  ["L1-W3", "Hydra Temple", "Bargan", "04:30 10:30 16:30 22:30", "Centro Espiritual", "T1"],
-  ["L1-W3", "Hydra Temple", "Morg", "00:30 03:30 06:30 09:30 12:30 15:30 18:30 21:30", "Centro Espiritual", "T1"],
-  ["L1-W3", "Hydra Depths", "Bordo", "05:30 11:30 17:30 23:30", "Centro Espiritual", "T1"],
+  ["L1-W1", "Seven Valleys Mountain", "Nighteyes Yaksha", "03:30 09:30 15:30 21:30", "Bicheon", "T1"],
+  ["L1-W1", "Seven Valleys Mountain", "Black Carapace Dusk Armado", "00:30 03:30 06:30 09:30 12:30 15:30 18:30 21:30", "Bicheon", "T1"],
+  ["L1-W1", "Roaring Flame Island", "Bulhu", "04:30 10:30 16:30 22:30", "Bicheon", "T1"],
+  ["L2-W2", "Nine Dragon Ice Field", "Guemugwang", "05:30 11:30 17:30 23:30", "Snake Valley", "T1"],
+  ["L2-W2", "Underground Jail", "Molgrash", "01:30 04:30 07:30 10:30 13:30 16:30 19:30 22:30", "Snake Valley", "T1"],
+  ["L2-W2", "Underground Jail", "Do Maeongryong", "00:30 06:30 12:30 18:30", "Snake Valley", "T1"],
+  ["L2-W2", "Nine Dragon Palace", "Wi Gwangryeong", "02:30 05:30 08:30 11:30 14:30 17:30 20:30 23:30", "Snake Valley", "T1"],
+  ["L1-W3", "Primal Nefariox Ruins", "Krog", "01:30 07:30 13:30 19:30", "Spiritual Center", "T1"],
+  ["L1-W3", "Frozen Gorge", "Talasa", "02:30 05:30 08:30 11:30 14:30 17:30 20:30 23:30", "Spiritual Center", "T1"],
+  ["L1-W3", "Frozen Gorge", "Kelis", "02:30 08:30 14:30 20:30", "Spiritual Center", "T1"],
+  ["L1-W3", "Ancient One's Old Castle", "Barkas", "03:30 09:30 15:30 21:30", "Spiritual Center", "T1"],
+  ["L1-W3", "Hydra Temple", "Bargan", "04:30 10:30 16:30 22:30", "Spiritual Center", "T1"],
+  ["L1-W3", "Hydra Temple", "Morg", "00:30 03:30 06:30 09:30 12:30 15:30 18:30 21:30", "Spiritual Center", "T1"],
+  ["L1-W3", "Hydra Depths", "Bordo", "05:30 11:30 17:30 23:30", "Spiritual Center", "T1"],
 ];
 
 const kentBosses: WeekliesSection = {
   id: "kent",
   title: "Weekly Mission Bosses of Kent",
-  subtitle: "Chefes de missão semanais por mapa, região e horário (servidor SA · UTC-3).",
+  subtitle: "Weekly mission bosses by map, region, and spawn time (SA server · UTC-3).",
   cadence: "weekly",
   groups: [
     {
       id: "kent",
-      title: "Chefes",
+      title: "Bosses",
       rows: kentRows.map(([world, map, boss, times, region, tier], index) => ({
         id: `kent-${index}`,
         title: boss,
         sub: map,
         tags: [world, ...(tier ? [tier] : []), ...(region ? [region] : [])],
         times: times ? times.split(" ") : undefined,
-        checks: [weekly(`kent.${index}`, "Feito")],
+        checks: [weekly(`kent.${index}`, "Done")],
       })),
     },
   ],
@@ -245,7 +245,7 @@ const kentBosses: WeekliesSection = {
 const dungeons: WeekliesSection = {
   id: "dungeons",
   title: "Dungeons & Bosses",
-  subtitle: "Domination, Black Dragon Valley, Purgatory e chefes.",
+  subtitle: "Domination, Black Dragon Valley, Purgatory, and bosses.",
   cadence: "weekly",
   groups: [
     {
@@ -257,34 +257,34 @@ const dungeons: WeekliesSection = {
           title: "DOMI · Scutes",
           sub: "1-2-3-4",
           tags: ["Domi", "1f", "2f", "3f", "4f"],
-          checks: [weekly("dungeon.domi", "Feito")],
+          checks: [weekly("dungeon.domi", "Done")],
         },
         {
           id: "bdv-mobs",
           title: "Black Dragon Valley · Mobs",
           sub: "1-2-3-4",
           tags: ["1f", "2f", "3f", "4f"],
-          checks: [weekly("dungeon.bdv-mobs", "Feito")],
+          checks: [weekly("dungeon.bdv-mobs", "Done")],
         },
         {
           id: "bdv-summons",
           title: "Black Dragon Valley · Summons",
           sub: "1-2-3",
           tags: ["1f", "2f", "3f"],
-          checks: [weekly("dungeon.bdv-summons", "Feito")],
+          checks: [weekly("dungeon.bdv-summons", "Done")],
         },
         {
           id: "purgatory",
           title: "Purgatory · Dragonsteels",
           sub: "1000 mobs",
           tags: ["3f", "4f", "5f", "6f", "7f"],
-          checks: [weekly("dungeon.purgatory", "Feito")],
+          checks: [weekly("dungeon.purgatory", "Done")],
         },
       ],
     },
     {
       id: "field-bosses",
-      title: "Chefes de campo",
+      title: "Field bosses",
       rows: [
         { id: "drakazan", title: "Drakazan", checks: [weekly("boss.drakazan")] },
         { id: "krukan-specter", title: "Krukan Specter", checks: [weekly("boss.krukan-specter")] },
@@ -305,7 +305,7 @@ const dungeons: WeekliesSection = {
 type SummonRow = [world: string, map: string, summon: string];
 
 const summonRows: SummonRow[] = [
-  ["FIELD", "Phantasia Dessert", "Larva's Heart"],
+  ["FIELD", "Phantasia Desert", "Larva's Heart"],
   ["W8", "Pakua", "Viper"],
   ["W8", "Pakua", "Arahan"],
   ["W8", "ABM", "09:00"],
@@ -338,7 +338,7 @@ const summonRows: SummonRow[] = [
 const summonMissions: WeekliesSection = {
   id: "summons",
   title: "Weekly Boss Summons",
-  subtitle: "Summons semanais e missões de 100 mobs.",
+  subtitle: "Weekly summons and 100-mob missions.",
   cadence: "weekly",
   groups: [
     {
@@ -349,12 +349,12 @@ const summonMissions: WeekliesSection = {
         title: summon,
         sub: map,
         tags: [world],
-        checks: [weekly(`summon.${index}`, "Feito")],
+        checks: [weekly(`summon.${index}`, "Done")],
       })),
     },
     {
       id: "mobs100",
-      title: "Mission boss com 100 mobs mortos",
+      title: "Mission boss with 100 mobs killed",
       rows: [
         ["W2", "Twinway Maze", "Twinway Maze (x2)"],
         ["W3", "Dusk Armado Liar", "Dusk Armado Liar (x2)"],
@@ -368,7 +368,7 @@ const summonMissions: WeekliesSection = {
         title,
         sub: map,
         tags: [world],
-        checks: [weekly(`mobs100.${index}`, "Feito")],
+        checks: [weekly(`mobs100.${index}`, "Done")],
       })),
     },
   ],
@@ -377,7 +377,7 @@ const summonMissions: WeekliesSection = {
 const monthlyMission: WeekliesSection = {
   id: "monthly",
   title: "Monthly Mission",
-  subtitle: "Redmoon Purgatory e Hydra — reinicia todo mês.",
+  subtitle: "Redmoon Purgatory and Hydra — resets every month.",
   cadence: "monthly",
   groups: [
     {
@@ -397,7 +397,7 @@ const monthlyMission: WeekliesSection = {
         id: `redmoon-${index}`,
         title: `Redmoon Purgatory · ${floor}`,
         sub: tier,
-        checks: [monthly(`monthly.redmoon.${index}`, "Feito")],
+        checks: [monthly(`monthly.redmoon.${index}`, "Done")],
       })),
     },
     {
@@ -406,7 +406,7 @@ const monthlyMission: WeekliesSection = {
       rows: [1, 2, 3, 4, 5].map((floor) => ({
         id: `hydra-${floor}`,
         title: `Hydra ${floor}f`,
-        checks: [monthly(`monthly.hydra.${floor}`, "Feito")],
+        checks: [monthly(`monthly.hydra.${floor}`, "Done")],
       })),
     },
   ],
@@ -460,7 +460,7 @@ function datePartsInZone(date = new Date()): { year: number; month: number; day:
   };
 }
 
-/** Chave do período atual para o item: dia, semana (segunda) ou mês, no fuso da app. */
+/** Current period key for the item: day, week (Monday), or month, in the app timezone. */
 export function weekliesPeriodKey(cadence: WeekliesCadence, date = new Date()): string {
   const { year, month, day, weekday } = datePartsInZone(date);
   const pad = (value: number) => String(value).padStart(2, "0");
@@ -476,11 +476,11 @@ export function weekliesTodayWeekday(): number {
 }
 
 export function weekliesPeriodLabel(cadence: WeekliesCadence): string {
-  if (cadence === "daily") return "Reseta todo dia";
-  if (cadence === "monthly") return "Reseta todo mês";
+  if (cadence === "daily") return "Resets every day";
+  if (cadence === "monthly") return "Resets every month";
   const { weekday } = datePartsInZone();
   const remaining = 7 - weekday;
-  return remaining === 1 ? "Reseta amanhã" : `Reseta em ${remaining} dias`;
+  return remaining === 1 ? "Resets tomorrow" : `Resets in ${remaining} days`;
 }
 
 export const WEEKLIES_TOTAL_ITEMS = Object.keys(WEEKLIES_CADENCE).length;

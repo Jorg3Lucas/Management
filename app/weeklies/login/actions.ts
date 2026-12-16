@@ -8,13 +8,13 @@ export async function loginWeekliesAction(formData: FormData): Promise<void> {
   const password = String(formData.get("password") ?? "");
 
   if (!username || !password) {
-    redirect("/weeklies/login?error=" + encodeURIComponent("Informe usuário e senha."));
+    redirect("/weeklies/login?error=" + encodeURIComponent("Enter username and password."));
   }
 
   const user = verifyWeekliesCredentials(username, password);
   if (!user) {
     await new Promise((resolve) => setTimeout(resolve, 350));
-    redirect("/weeklies/login?error=" + encodeURIComponent("Usuário ou senha inválidos."));
+    redirect("/weeklies/login?error=" + encodeURIComponent("Invalid username or password."));
   }
 
   await createWeekliesSession(user.id);

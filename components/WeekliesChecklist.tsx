@@ -53,7 +53,7 @@ export function WeekliesChecklist({ tabId, sections, initialChecked, todayWeekda
     try {
       const result = await toggleWeekliesAction(tabId, key, nextValue);
       if (!result.ok) {
-        // Sessão expirada: volta ao login.
+        // Expired session: redirect to login.
         window.location.href = "/weeklies/login";
       }
     } catch {
@@ -80,11 +80,11 @@ export function WeekliesChecklist({ tabId, sections, initialChecked, todayWeekda
     <div className="weeklies-board">
       <div className="weeklies-overview card">
         <div>
-          <div className="weeklies-kicker">Progresso do período</div>
+          <div className="weeklies-kicker">Period progress</div>
           <div className="weeklies-progress-top">
             <div className="weeklies-progress-count">
               <strong>{totalDone}</strong>
-              <span>de {totalItems} tarefas concluídas</span>
+              <span>of {totalItems} tasks completed</span>
             </div>
             <div className="weeklies-progress-pct">{overallPercent}%</div>
           </div>
@@ -95,7 +95,7 @@ export function WeekliesChecklist({ tabId, sections, initialChecked, todayWeekda
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={overallPercent}
-          aria-label="Progresso total do checklist"
+          aria-label="Overall checklist progress"
         >
           <span style={{ width: `${overallPercent}%` }} />
         </div>
@@ -165,7 +165,7 @@ export function WeekliesChecklist({ tabId, sections, initialChecked, todayWeekda
                           <div className="weeklies-row-main">
                             <div className="weeklies-row-title">
                               {row.title}
-                              {isToday ? <span className="badge ok weeklies-today-badge">hoje</span> : null}
+                              {isToday ? <span className="badge ok weeklies-today-badge">today</span> : null}
                             </div>
                             {row.sub ? <div className="weeklies-row-sub">{row.sub}</div> : null}
                             {row.tags && row.tags.length > 0 ? (

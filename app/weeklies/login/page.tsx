@@ -5,7 +5,7 @@ import { getWeekliesUser } from "@/lib/weeklies/auth";
 import { weekliesAppName } from "@/lib/weeklies/config";
 import { loginWeekliesAction } from "./actions";
 
-export const metadata: Metadata = { title: "Entrar" };
+export const metadata: Metadata = { title: "Log in" };
 
 export default async function WeekliesLoginPage({
   searchParams,
@@ -30,20 +30,20 @@ export default async function WeekliesLoginPage({
             </div>
           </div>
           <h1 className="login-title">
-            A rotina do MIR4 <span>em um só lugar.</span>
+            The MIR4 routine <span>in one place.</span>
           </h1>
           <p className="login-copy">
-            Checklists semanais e mensais de expedições, chefes, portais, summons e missões — cada amigo com a própria
-            conta e abas nomeadas para cada conta do jogo.
+            Weekly and monthly checklists for expeditions, bosses, portals, summons, and missions — each friend with
+            their own account and named tabs for every game account.
           </p>
           <div className="login-points">
-            <div className="login-point">✓ Salva as marcações por aba da sua conta</div>
-            <div className="login-point">✓ Reseta automaticamente por semana e por mês</div>
-            <div className="login-point">✓ Subsistema separado do painel administrativo</div>
+            <div className="login-point">✓ Saves checks per tab on your account</div>
+            <div className="login-point">✓ Resets automatically every week and month</div>
+            <div className="login-point">✓ Separate subsystem from the admin panel</div>
           </div>
         </div>
         <div className="login-foot">
-          <Link href="/login">Ir para o painel MIR4 Ranking Ops →</Link>
+          <Link href="/login">Go to the MIR4 Ranking Ops panel →</Link>
         </div>
       </aside>
 
@@ -56,28 +56,28 @@ export default async function WeekliesLoginPage({
           </div>
         </div>
         <div>
-          <h2>Entrar</h2>
-          <p className="sub">Use a conta criada pelo administrador.</p>
+          <h2>Log in</h2>
+          <p className="sub">Use the account created by the administrator.</p>
         </div>
 
         {params.error ? <div className="alert error">{params.error}</div> : null}
 
         <form className="login-form" action={loginWeekliesAction}>
           <div className="field">
-            <label htmlFor="username">Usuário</label>
+            <label htmlFor="username">Username</label>
             <input id="username" name="username" type="text" autoComplete="username" autoFocus required />
           </div>
           <div className="field">
-            <label htmlFor="password">Senha</label>
+            <label htmlFor="password">Password</label>
             <input id="password" name="password" type="password" autoComplete="current-password" required />
           </div>
           <button className="btn primary" type="submit">
-            Entrar
+            Log in
           </button>
         </form>
 
         <p className="login-hint">
-          Ainda não tem conta? Peça para o administrador criar o seu acesso em <strong>Contas</strong>.
+          No account yet? Ask the administrator to create your access in <strong>Accounts</strong>.
         </p>
       </section>
     </div>

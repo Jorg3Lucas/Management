@@ -18,7 +18,7 @@ export function verifyPassword(password: string, stored: string): boolean {
 }
 
 export function validatePassword(password: string): string | null {
-  if (password.length < 8) return "A senha precisa ter pelo menos 8 caracteres.";
-  if (password.length > 200) return "A senha é longa demais.";
+  if (password.length < 8) return "Password must be at least 8 characters long.";
+  if (password.length > 200) return "Password is too long.";
   return null;
 }

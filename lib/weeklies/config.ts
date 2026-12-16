@@ -1,6 +1,6 @@
 /**
- * Nome exibido do subsistema de checklist. Configurável por WEEKLIES_APP_NAME;
- * padrão: "MIR4 Schedule". A rota pública fica em /weeklies.
+ * Checklist subsystem display name. Configurable via WEEKLIES_APP_NAME;
+ * default: "MIR4 Schedule". The public route is /weeklies.
  */
 export function weekliesAppName(): string {
   const raw = (process.env.WEEKLIES_APP_NAME || "").trim();

@@ -19,15 +19,15 @@ export async function changeWeekliesPasswordAction(formData: FormData): Promise<
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirmPassword") ?? "");
 
-  if (!current || !password || !confirm) redirect(back("error", "Preencha todos os campos."));
-  if (!verifyWeekliesUserPassword(user.id, current)) redirect(back("error", "Senha atual incorreta."));
-  if (password !== confirm) redirect(back("error", "As senhas não coincidem."));
-  if (password === current) redirect(back("error", "A nova senha precisa ser diferente da atual."));
+  if (!current || !password || !confirm) redirect(back("error", "Fill in all fields."));
+  if (!verifyWeekliesUserPassword(user.id, current)) redirect(back("error", "Current password is incorrect."));
+  if (password !== confirm) redirect(back("error", "Passwords do not match."));
+  if (password === current) redirect(back("error", "The new password must be different from the current one."));
 
   const passwordError = validatePassword(password);
   if (passwordError) redirect(back("error", passwordError));
 
   await changeOwnWeekliesPassword(user.id, password);
   revalidatePath("/weeklies/account");
-  redirect(back("ok", "Senha alterada."));
+  redirect(back("ok", "Password changed."));
 }

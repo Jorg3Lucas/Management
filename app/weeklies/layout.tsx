@@ -12,7 +12,7 @@ export function generateMetadata(): Metadata {
       default: `${appName} · MIR4 Checklist`,
       template: `%s · ${appName}`,
     },
-    description: "Agenda e checklist do MIR4 com abas por conta.",
+    description: "MIR4 schedule and checklist with one tab per account.",
   };
 }
 

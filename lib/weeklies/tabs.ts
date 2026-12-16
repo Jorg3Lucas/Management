@@ -52,7 +52,7 @@ export function createWeekliesTab(userId: number, name: string): number {
   return result.lastInsertRowid;
 }
 
-/** Cria a primeira aba da conta (nome = nome de exibição do usuário). */
+/** Creates the account's first tab (name = the user's display name). */
 export function ensureDefaultWeekliesTab(userId: number, name: string): number {
   const existing = queryOne<{ id: number }>(
     "SELECT id FROM weeklies_tabs WHERE user_id = ? ORDER BY id ASC LIMIT 1",

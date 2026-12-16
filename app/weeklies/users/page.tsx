@@ -9,7 +9,7 @@ import {
   toggleWeekliesUserActiveAction,
 } from "./actions";
 
-export const metadata: Metadata = { title: "Contas" };
+export const metadata: Metadata = { title: "Accounts" };
 export const dynamic = "force-dynamic";
 
 export default async function WeekliesUsersPage({
@@ -27,14 +27,14 @@ export default async function WeekliesUsersPage({
       <div className="page-head">
         <div>
           <p className="eyebrow">{appName}</p>
-          <h1 className="page-title">Contas</h1>
+          <h1 className="page-title">Accounts</h1>
           <p className="page-sub">
-            Crie acessos para os amigos e controle quem pode entrar no checklist. Cada pessoa pode criar as próprias
-            abas com o nome das contas dela.
+            Create access for your friends and control who can use the checklist. Each person can create their own
+            tabs named after their accounts.
           </p>
         </div>
         <div className="head-actions">
-          <span className="badge">{users.length} conta(s)</span>
+          <span className="badge">{users.length} account(s)</span>
         </div>
       </div>
 
@@ -42,20 +42,20 @@ export default async function WeekliesUsersPage({
       {flash.ok ? <div className="alert ok">{flash.ok}</div> : null}
 
       <details className="panel" open>
-        <summary>Nova conta</summary>
+        <summary>New account</summary>
         <div className="panel-body">
           <form action={createWeekliesUserAction}>
             <div className="form-grid">
               <div className="field">
-                <label htmlFor="username">Usuário</label>
-                <input id="username" name="username" type="text" maxLength={32} required placeholder="ex: joao" />
+                <label htmlFor="username">Username</label>
+                <input id="username" name="username" type="text" maxLength={32} required placeholder="e.g. joao" />
               </div>
               <div className="field">
-                <label htmlFor="displayName">Nome de exibição</label>
-                <input id="displayName" name="displayName" type="text" maxLength={60} required placeholder="João" />
+                <label htmlFor="displayName">Display name</label>
+                <input id="displayName" name="displayName" type="text" maxLength={60} required placeholder="John" />
               </div>
               <div className="field">
-                <label htmlFor="password">Senha inicial</label>
+                <label htmlFor="password">Initial password</label>
                 <input
                   id="password"
                   name="password"
@@ -63,19 +63,19 @@ export default async function WeekliesUsersPage({
                   minLength={8}
                   autoComplete="new-password"
                   required
-                  placeholder="mínimo 8 caracteres"
+                  placeholder="at least 8 characters"
                 />
               </div>
               <div className="field">
-                <label htmlFor="role">Papel</label>
+                <label htmlFor="role">Role</label>
                 <select id="role" name="role" defaultValue="MEMBER">
-                  <option value="MEMBER">Membro</option>
-                  <option value="ADMIN">Administrador</option>
+                  <option value="MEMBER">Member</option>
+                  <option value="ADMIN">Administrator</option>
                 </select>
               </div>
             </div>
             <button className="btn primary" type="submit">
-              Criar conta
+              Create account
             </button>
           </form>
         </div>
@@ -95,11 +95,11 @@ export default async function WeekliesUsersPage({
                     <span className="weeklies-user-handle">@{user.username}</span>
                   </div>
                   <div className="card-sub">
-                    {user.role === "ADMIN" ? "Administrador" : "Membro"} · criado em {formatDate(user.createdAt)}
+                    {user.role === "ADMIN" ? "Administrator" : "Member"} · created {formatDate(user.createdAt)}
                   </div>
                 </div>
               </div>
-              <span className={`badge ${user.active ? "ok" : "err"}`}>{user.active ? "Ativo" : "Desativado"}</span>
+              <span className={`badge ${user.active ? "ok" : "err"}`}>{user.active ? "Active" : "Disabled"}</span>
             </div>
             <div className="card-body">
               <div className="weeklies-user-actions">
@@ -109,21 +109,21 @@ export default async function WeekliesUsersPage({
                     name="password"
                     type="password"
                     minLength={8}
-                    placeholder="Nova senha"
+                    placeholder="New password"
                     autoComplete="new-password"
                     required
                   />
                   <button className="btn ghost sm" type="submit">
-                    Redefinir senha
+                    Reset password
                   </button>
                 </form>
                 {user.id === admin.id ? (
-                  <span className="card-sub">Sua conta</span>
+                  <span className="card-sub">Your account</span>
                 ) : (
                   <form action={toggleWeekliesUserActiveAction}>
                     <input type="hidden" name="userId" value={user.id} />
                     <button className={`btn sm ${user.active ? "danger" : "ok"}`} type="submit">
-                      {user.active ? "Desativar" : "Ativar"}
+                      {user.active ? "Disable" : "Enable"}
                     </button>
                   </form>
                 )}

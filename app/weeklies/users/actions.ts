@@ -33,9 +33,9 @@ export async function createWeekliesUserAction(formData: FormData): Promise<void
   const role: WeekliesRole = formData.get("role") === "ADMIN" ? "ADMIN" : "MEMBER";
 
   if (!/^[a-z0-9._-]{3,32}$/.test(username)) {
-    redirect(back("error", "Usuário deve ter de 3 a 32 caracteres: letras, números, ponto, hífen ou _."));
+    redirect(back("error", "Username must be 3–32 characters: letters, numbers, dot, hyphen, or _."));
   }
-  if (!displayName) redirect(back("error", "Informe o nome de exibição."));
+  if (!displayName) redirect(back("error", "Enter a display name."));
   const passwordError = validatePassword(password);
   if (passwordError) redirect(back("error", passwordError));
 
@@ -43,11 +43,11 @@ export async function createWeekliesUserAction(formData: FormData): Promise<void
     createWeekliesUser({ username, displayName, password, role });
   } catch (error) {
     const duplicate = error instanceof Error && error.message.includes("UNIQUE");
-    redirect(back("error", duplicate ? "Esse usuário já existe." : "Não foi possível criar a conta."));
+    redirect(back("error", duplicate ? "That username already exists." : "Could not create the account."));
   }
 
   revalidatePath("/weeklies/users");
-  redirect(back("ok", `Conta ${username} criada.`));
+  redirect(back("ok", `Account ${username} created.`));
 }
 
 export async function resetWeekliesPasswordAction(formData: FormData): Promise<void> {
@@ -56,18 +56,18 @@ export async function resetWeekliesPasswordAction(formData: FormData): Promise<v
   const password = String(formData.get("password") ?? "");
   const target = getWeekliesUserById(userId);
 
-  if (!target) redirect(back("error", "Conta não encontrada."));
+  if (!target) redirect(back("error", "Account not found."));
   const passwordError = validatePassword(password);
   if (passwordError) redirect(back("error", passwordError));
 
   if (target.id === admin.id) {
-    // A própria senha é trocada em Minha conta, onde a sessão atual é preservada.
-    redirect(back("error", "Para trocar a sua própria senha, use Minha conta."));
+    // Own password is changed in My account, where the current session is kept.
+    redirect(back("error", "To change your own password, use My account."));
   }
 
   resetWeekliesPassword(userId, password);
   revalidatePath("/weeklies/users");
-  redirect(back("ok", `Senha de ${target.username} redefinida.`));
+  redirect(back("ok", `Password for ${target.username} reset.`));
 }
 
 export async function toggleWeekliesUserActiveAction(formData: FormData): Promise<void> {
@@ -75,15 +75,15 @@ export async function toggleWeekliesUserActiveAction(formData: FormData): Promis
   const userId = Number(formData.get("userId"));
   const target = getWeekliesUserById(userId);
 
-  if (!target) redirect(back("error", "Conta não encontrada."));
-  if (target.id === admin.id) redirect(back("error", "Você não pode desativar a própria conta."));
+  if (!target) redirect(back("error", "Account not found."));
+  if (target.id === admin.id) redirect(back("error", "You cannot disable your own account."));
 
   const nextActive = !target.active;
   if (!nextActive && target.role === "ADMIN" && target.active && countWeekliesAdmins() <= 1) {
-    redirect(back("error", "Precisa existir pelo menos um administrador ativo."));
+    redirect(back("error", "There must be at least one active administrator."));
   }
 
   setWeekliesUserActive(userId, nextActive);
   revalidatePath("/weeklies/users");
-  redirect(back("ok", `${target.username} ${nextActive ? "ativado" : "desativado"}.`));
+  redirect(back("ok", `${target.username} ${nextActive ? "enabled" : "disabled"}.`));
 }

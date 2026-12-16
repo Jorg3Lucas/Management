@@ -1,7 +1,7 @@
 import { execute, queryAll } from "@/lib/db";
 import { weekliesCadenceOf, weekliesPeriodKey } from "./catalog";
 
-/** Chaves já marcadas na aba no período atual. */
+/** Keys already checked in the tab for the current period. */
 export function getWeekliesProgress(tabId: number): Set<string> {
   const rows = queryAll<{ item_key: string; period_key: string }>(
     "SELECT item_key, period_key FROM weeklies_checks WHERE tab_id = ?",

@@ -22,13 +22,13 @@ export function WeekliesNav({ isAdmin }: { isAdmin: boolean }) {
   };
 
   return (
-    <nav className="weeklies-nav" aria-label="Navegação">
+    <nav className="weeklies-nav" aria-label="Navigation">
       <Link {...linkProps("/weeklies")}>Checklist</Link>
-      {isAdmin ? <Link {...linkProps("/weeklies/users")}>Contas</Link> : null}
-      <Link {...linkProps("/weeklies/account")}>Minha conta</Link>
+      {isAdmin ? <Link {...linkProps("/weeklies/users")}>Accounts</Link> : null}
+      <Link {...linkProps("/weeklies/account")}>My account</Link>
       <form action={logoutWeekliesAction}>
         <button className="weeklies-nav-link weeklies-logout" type="submit">
-          Sair
+          Log out
         </button>
       </form>
     </nav>

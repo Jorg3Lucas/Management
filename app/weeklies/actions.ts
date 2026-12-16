@@ -34,10 +34,10 @@ export async function createWeekliesTabAction(formData: FormData): Promise<void>
     .slice(0, 40);
 
   if (!name) {
-    redirect("/weeklies?error=" + encodeURIComponent("Informe um nome para a nova aba."));
+    redirect("/weeklies?error=" + encodeURIComponent("Enter a name for the new tab."));
   }
   if (countWeekliesTabs(user.id) >= 30) {
-    redirect("/weeklies?error=" + encodeURIComponent("Limite de 30 abas por conta atingido."));
+    redirect("/weeklies?error=" + encodeURIComponent("Limit of 30 tabs per account reached."));
   }
 
   let tabId: number;
@@ -46,7 +46,7 @@ export async function createWeekliesTabAction(formData: FormData): Promise<void>
   } catch (error) {
     const duplicate = error instanceof Error && error.message.includes("UNIQUE");
     redirect(
-      "/weeklies?error=" + encodeURIComponent(duplicate ? "Você já tem uma aba com esse nome." : "Não foi possível criar a aba."),
+      "/weeklies?error=" + encodeURIComponent(duplicate ? "You already have a tab with that name." : "Could not create the tab."),
     );
   }
 

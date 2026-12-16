@@ -37,7 +37,7 @@ export default async function WeekliesPage({
   return (
     <div className="weeklies-page">
       <div className="weeklies-tabbar">
-        <div className="weeklies-tabs" aria-label="Abas de checklist">
+        <div className="weeklies-tabs" aria-label="Checklist tabs">
           {tabs.map((tab) => (
             <Link
               key={tab.id}
@@ -54,12 +54,12 @@ export default async function WeekliesPage({
             name="name"
             type="text"
             maxLength={40}
-            placeholder="Nome da nova aba (ex: conta)"
-            aria-label="Nome da nova aba"
+            placeholder="New tab name (e.g. account)"
+            aria-label="New tab name"
             required
           />
           <button className="btn primary sm" type="submit">
-            + Nova aba
+            + New tab
           </button>
         </form>
       </div>
@@ -71,13 +71,13 @@ export default async function WeekliesPage({
             <span className="weeklies-title-mark">My Schedule</span> {activeTab.name}
           </h1>
           <p className="page-sub">
-            Checklist semanal e mensal do MIR4, salvo nesta aba da sua conta. {checked.length} de {WEEKLIES_TOTAL_ITEMS}{" "}
-            marcações feitas neste período.
+            Weekly and monthly MIR4 checklist, saved to this tab of your account. {checked.length} of {WEEKLIES_TOTAL_ITEMS}{" "}
+            items checked this period.
           </p>
         </div>
         <div className="head-actions">
-          <span className="badge gold">Semanal · {weekliesPeriodLabel("weekly")}</span>
-          <span className="badge purple">Mensal · {weekliesPeriodLabel("monthly")}</span>
+          <span className="badge gold">Weekly · {weekliesPeriodLabel("weekly")}</span>
+          <span className="badge purple">Monthly · {weekliesPeriodLabel("monthly")}</span>
         </div>
       </div>
 

@@ -85,13 +85,18 @@ export default async function WeekliesUsersPage({
         {users.map((user) => (
           <section key={user.id} className={`card weeklies-user-card${user.active ? "" : " inactive"}`}>
             <div className="card-head">
-              <div>
-                <div className="card-title">
-                  {user.displayName}{" "}
-                  <span className="weeklies-user-handle">@{user.username}</span>
-                </div>
-                <div className="card-sub">
-                  {user.role === "ADMIN" ? "Administrador" : "Membro"} · criado em {formatDate(user.createdAt)}
+              <div className="weeklies-user-identity">
+                <span className="weeklies-user-avatar" aria-hidden="true">
+                  {Array.from(user.displayName.trim() || user.username)[0]?.toUpperCase() ?? "?"}
+                </span>
+                <div>
+                  <div className="card-title">
+                    {user.displayName}{" "}
+                    <span className="weeklies-user-handle">@{user.username}</span>
+                  </div>
+                  <div className="card-sub">
+                    {user.role === "ADMIN" ? "Administrador" : "Membro"} · criado em {formatDate(user.createdAt)}
+                  </div>
                 </div>
               </div>
               <span className={`badge ${user.active ? "ok" : "err"}`}>{user.active ? "Ativo" : "Desativado"}</span>

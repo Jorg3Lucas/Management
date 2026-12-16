@@ -30,7 +30,9 @@ export function WeekliesChecklist({ tabId, sections, initialChecked, todayWeekda
       sections.map((section) => {
         const keys = sectionKeys(section);
         const done = keys.filter((key) => checked.has(key)).length;
-        return { id: section.id, done, total: keys.length };
+        const total = keys.length;
+        const percent = total > 0 ? Math.round((done / total) * 100) : 0;
+        return { id: section.id, done, total, percent };
       }),
     [sections, checked],
   );
@@ -70,29 +72,51 @@ export function WeekliesChecklist({ tabId, sections, initialChecked, todayWeekda
     }
   }
 
+  function statOf(sectionId: string) {
+    return sectionStats.find((item) => item.id === sectionId);
+  }
+
   return (
     <div className="weeklies-board">
       <div className="weeklies-overview card">
-        <div className="weeklies-overview-head">
-          <div>
-            <div className="card-title">Progresso de hoje</div>
-            <div className="card-sub">
-              {totalDone} de {totalItems} marcações concluídas ({overallPercent}%)
+        <div>
+          <div className="weeklies-kicker">Progresso do período</div>
+          <div className="weeklies-progress-top">
+            <div className="weeklies-progress-count">
+              <strong>{totalDone}</strong>
+              <span>de {totalItems} tarefas concluídas</span>
             </div>
+            <div className="weeklies-progress-pct">{overallPercent}%</div>
           </div>
-          <div className="weeklies-overview-badge">{overallPercent}%</div>
         </div>
-        <div className="weeklies-overview-bar">
+        <div
+          className="weeklies-overview-bar"
+          role="progressbar"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={overallPercent}
+          aria-label="Progresso total do checklist"
+        >
           <span style={{ width: `${overallPercent}%` }} />
         </div>
         <div className="weeklies-section-links">
           {sections.map((section) => {
-            const stat = sectionStats.find((item) => item.id === section.id);
+            const stat = statOf(section.id);
+            const percent = stat?.percent ?? 0;
             return (
-              <a key={section.id} href={`#weeklies-${section.id}`} className="weeklies-section-link">
-                <span>{section.title}</span>
-                <span className="weeklies-section-count">
-                  {stat?.done ?? 0}/{stat?.total ?? 0}
+              <a
+                key={section.id}
+                href={`#weeklies-${section.id}`}
+                className={`weeklies-section-link${percent === 100 ? " complete" : ""}`}
+              >
+                <span className="weeklies-section-link-top">
+                  <span className="weeklies-section-link-title">{section.title}</span>
+                  <span className="weeklies-section-count">
+                    {stat?.done ?? 0}/{stat?.total ?? 0}
+                  </span>
+                </span>
+                <span className="weeklies-section-link-bar" aria-hidden="true">
+                  <span style={{ width: `${percent}%` }} />
                 </span>
               </a>
             );
@@ -101,18 +125,26 @@ export function WeekliesChecklist({ tabId, sections, initialChecked, todayWeekda
       </div>
 
       {sections.map((section) => {
-        const stat = sectionStats.find((item) => item.id === section.id);
-        const percent = stat && stat.total > 0 ? Math.round((stat.done / stat.total) * 100) : 0;
+        const stat = statOf(section.id);
+        const done = stat?.done ?? 0;
+        const total = stat?.total ?? 0;
+        const percent = stat?.percent ?? 0;
         return (
           <section key={section.id} id={`weeklies-${section.id}`} className="card weeklies-section">
             <div className="card-head weeklies-section-head">
-              <div>
+              <div className="weeklies-section-heading">
                 <div className="card-title">{section.title}</div>
                 {section.subtitle ? <div className="card-sub">{section.subtitle}</div> : null}
               </div>
-              <span className={`badge ${percent === 100 ? "ok" : ""}`}>
-                {stat?.done ?? 0}/{stat?.total ?? 0}
-              </span>
+              <div className="weeklies-section-progress">
+                <span className="weeklies-section-percent">{percent}%</span>
+                <span className={`badge ${percent === 100 ? "ok" : ""}`}>
+                  {done}/{total}
+                </span>
+              </div>
+            </div>
+            <div className="weeklies-section-meter" aria-hidden="true">
+              <span style={{ width: `${percent}%` }} />
             </div>
             <div className="card-body weeklies-section-body">
               {section.groups.map((group) => (
@@ -124,8 +156,12 @@ export function WeekliesChecklist({ tabId, sections, initialChecked, todayWeekda
                   <div className="weeklies-rows">
                     {group.rows.map((row) => {
                       const isToday = row.weekday === todayWeekday;
+                      const rowDone = row.checks.length > 0 && row.checks.every((item) => checked.has(item.key));
                       return (
-                        <div key={row.id} className={`weeklies-row${isToday ? " today" : ""}`}>
+                        <div
+                          key={row.id}
+                          className={`weeklies-row${isToday ? " today" : ""}${rowDone ? " done" : ""}`}
+                        >
                           <div className="weeklies-row-main">
                             <div className="weeklies-row-title">
                               {row.title}
@@ -153,22 +189,21 @@ export function WeekliesChecklist({ tabId, sections, initialChecked, todayWeekda
                           </div>
                           <div className="weeklies-checks">
                             {row.checks.map((item) => {
-                              const done = checked.has(item.key);
+                              const isChecked = checked.has(item.key);
                               const isPending = pending.has(item.key);
-                              const showLabel = row.checks.length > 1 || item.label !== "Feito";
                               return (
                                 <button
                                   key={item.key}
                                   type="button"
-                                  className={`weeklies-check${done ? " checked" : ""}${isPending ? " pending" : ""}`}
-                                  aria-pressed={done}
-                                  aria-label={`${row.title} ${item.label}`}
-                                  onClick={() => toggle(item.key, !done)}
+                                  className={`weeklies-check${isChecked ? " checked" : ""}${isPending ? " pending" : ""}`}
+                                  aria-pressed={isChecked}
+                                  aria-label={`${row.title} — ${item.label}`}
+                                  onClick={() => toggle(item.key, !isChecked)}
                                 >
                                   <span className="weeklies-box" aria-hidden="true">
-                                    {done ? "✓" : ""}
+                                    {isChecked ? "✓" : ""}
                                   </span>
-                                  {showLabel ? <span>{item.label}</span> : null}
+                                  <span>{item.label}</span>
                                 </button>
                               );
                             })}

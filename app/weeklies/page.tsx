@@ -36,27 +36,29 @@ export default async function WeekliesPage({
 
   return (
     <div className="weeklies-page">
-      <div className="weeklies-tabs" aria-label="Abas de checklist">
-        {tabs.map((tab) => (
-          <Link
-            key={tab.id}
-            href={`/weeklies?tab=${tab.id}`}
-            className={`weeklies-tab${tab.id === activeTab.id ? " active" : ""}`}
-            aria-current={tab.id === activeTab.id ? "page" : undefined}
-          >
-            {tab.name}
-          </Link>
-        ))}
+      <div className="weeklies-tabbar">
+        <div className="weeklies-tabs" aria-label="Abas de checklist">
+          {tabs.map((tab) => (
+            <Link
+              key={tab.id}
+              href={`/weeklies?tab=${tab.id}`}
+              className={`weeklies-tab${tab.id === activeTab.id ? " active" : ""}`}
+              aria-current={tab.id === activeTab.id ? "page" : undefined}
+            >
+              {tab.name}
+            </Link>
+          ))}
+        </div>
         <form action={createWeekliesTabAction} className="weeklies-tab-new">
           <input
             name="name"
             type="text"
             maxLength={40}
-            placeholder="Nova aba (ex: nome da conta)"
+            placeholder="Nome da nova aba (ex: conta)"
             aria-label="Nome da nova aba"
             required
           />
-          <button className="btn ghost sm" type="submit">
+          <button className="btn primary sm" type="submit">
             + Nova aba
           </button>
         </form>
@@ -75,7 +77,7 @@ export default async function WeekliesPage({
         </div>
         <div className="head-actions">
           <span className="badge gold">Semanal · {weekliesPeriodLabel("weekly")}</span>
-          <span className="badge violet">Mensal · {weekliesPeriodLabel("monthly")}</span>
+          <span className="badge purple">Mensal · {weekliesPeriodLabel("monthly")}</span>
         </div>
       </div>
 

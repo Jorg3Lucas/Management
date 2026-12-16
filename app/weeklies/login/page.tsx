@@ -48,6 +48,13 @@ export default async function WeekliesLoginPage({
       </aside>
 
       <section className="login-form-wrap">
+        <div className="weeklies-login-mobile-brand">
+          <div className="brand-mark">{mark}</div>
+          <div className="brand-text">
+            <span className="brand-title">{appName}</span>
+            <span className="brand-sub">MIR4 Checklist</span>
+          </div>
+        </div>
         <div>
           <h2>Entrar</h2>
           <p className="sub">Use a conta criada pelo administrador.</p>

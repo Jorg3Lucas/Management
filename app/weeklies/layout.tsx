@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { getWeekliesUser } from "@/lib/weeklies/auth";
 import { weekliesAppName } from "@/lib/weeklies/config";
-import { logoutWeekliesAction } from "./actions";
+import { WeekliesNav } from "@/components/WeekliesNav";
 
 export function generateMetadata(): Metadata {
   const appName = weekliesAppName();
@@ -32,19 +32,10 @@ export default async function WeekliesLayout({ children }: { children: ReactNode
               <span className="brand-sub">MIR4 Checklist</span>
             </div>
           </Link>
-          <nav className="weeklies-nav" aria-label="Navegação">
-            <Link href="/weeklies">Checklist</Link>
-            {user.role === "ADMIN" ? <Link href="/weeklies/users">Contas</Link> : null}
-            <Link href="/weeklies/account">Minha conta</Link>
-            <form action={logoutWeekliesAction}>
-              <button className="btn ghost sm" type="submit">
-                Sair
-              </button>
-            </form>
-          </nav>
-          <div className="weeklies-user">
+          <WeekliesNav isAdmin={user.role === "ADMIN"} />
+          <div className="weeklies-user" title={user.displayName}>
             <span className="avatar">{Array.from(user.displayName.trim() || user.username)[0]?.toUpperCase() ?? "?"}</span>
-            <span>{user.displayName}</span>
+            <span className="weeklies-user-name">{user.displayName}</span>
           </div>
         </header>
       ) : null}

@@ -178,7 +178,7 @@ type KentRow = [
   tier?: string,
 ];
 
-// Full spawn times (24h, SA server time · UTC-3), cross-checked with
+// Full spawn times (24h, server time · same clock on every continent), cross-checked with
 // mir4bossrespawntimer.netlify.app. Region and tier (L1/L3) come from the same source.
 const kentRows: KentRow[] = [
   ["wd", "World of Void", "Karark", ""],
@@ -224,7 +224,7 @@ const kentRows: KentRow[] = [
 const kentBosses: WeekliesSection = {
   id: "kent",
   title: "Weekly Mission Bosses of Kent",
-  subtitle: "Weekly mission bosses by layer, world, map, and spawn time (SA server · UTC-3).",
+  subtitle: "Weekly mission bosses by layer, world, map, and spawn time (server time).",
   cadence: "weekly",
   groups: [
     {

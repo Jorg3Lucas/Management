@@ -11,7 +11,6 @@ type Props = {
   onTabChange?: (key: string) => void;
 };
 
-const SA_OFFSET_MS = -3 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 const LIVE_WINDOW_MS = 5 * 60 * 1000;
 const UPCOMING_HORIZON_MS = 12 * 60 * 60 * 1000;
@@ -24,29 +23,22 @@ type Continent = {
   id: ContinentId;
   label: string;
   utc: string;
-  /** Minutes to add to SA server time (UTC-3). */
-  shiftMinutes: number;
+  /** Offset of the continent server clock from UTC. */
+  offsetMs: number;
 };
 
+const HOUR_MS = 60 * 60 * 1000;
+
 const CONTINENTS: Continent[] = [
-  { id: "SA", label: "SA", utc: "UTC-3", shiftMinutes: 0 },
-  { id: "NA", label: "NA", utc: "UTC-4", shiftMinutes: -60 },
-  { id: "EU", label: "EU", utc: "UTC+2", shiftMinutes: 300 },
-  { id: "ASIA", label: "Asia", utc: "UTC+8", shiftMinutes: 660 },
-  { id: "INMENA", label: "Inmena", utc: "UTC+6", shiftMinutes: 540 },
+  { id: "SA", label: "SA", utc: "UTC-3", offsetMs: -3 * HOUR_MS },
+  { id: "NA", label: "NA", utc: "UTC-4", offsetMs: -4 * HOUR_MS },
+  { id: "EU", label: "EU", utc: "UTC+2", offsetMs: 2 * HOUR_MS },
+  { id: "ASIA", label: "Asia", utc: "UTC+8", offsetMs: 8 * HOUR_MS },
+  { id: "INMENA", label: "Inmena", utc: "UTC+6", offsetMs: 6 * HOUR_MS },
 ];
 
 function findContinent(id: string): Continent {
   return CONTINENTS.find((continent) => continent.id === id) ?? CONTINENTS[0];
-}
-
-function shiftTime(time: string, shiftMinutes: number): string {
-  const minutes = parseTime(time);
-  if (minutes === null) return time;
-  const shifted = (((minutes + shiftMinutes) % 1440) + 1440) % 1440;
-  const hours = Math.floor(shifted / 60);
-  const mins = shifted % 60;
-  return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
 }
 
 function parseTime(time: string): number | null {
@@ -58,8 +50,8 @@ function parseTime(time: string): number | null {
   return hours * 60 + minutes;
 }
 
-function saDayStart(shiftedNow: number): number {
-  const date = new Date(shiftedNow);
+function localDayStart(localNow: number): number {
+  const date = new Date(localNow);
   return Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate());
 }
 
@@ -69,9 +61,9 @@ type NextSpawn = {
   nextAt: number | null;
 };
 
-function computeNext(times: string[], nowMs: number): NextSpawn {
-  const shiftedNow = nowMs + SA_OFFSET_MS;
-  const dayStart = saDayStart(shiftedNow);
+function computeNext(times: string[], nowMs: number, offsetMs: number): NextSpawn {
+  const shiftedNow = nowMs + offsetMs;
+  const dayStart = localDayStart(shiftedNow);
   let liveTime: string | null = null;
   let nextTime: string | null = null;
   let nextAt: number | null = null;
@@ -109,8 +101,8 @@ function formatCountdown(ms: number): string {
   return `${seconds}s`;
 }
 
-function formatClock(nowMs: number, shiftMinutes: number): string {
-  const date = new Date(nowMs + SA_OFFSET_MS + shiftMinutes * 60_000);
+function formatClock(nowMs: number, offsetMs: number): string {
+  const date = new Date(nowMs + offsetMs);
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`;
 }
@@ -163,8 +155,9 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
   }
 
   const continent = findContinent(continentId);
-  const shift = continent.shiftMinutes;
-  const displayTime = (time: string | null) => (time === null ? "" : shiftTime(time, shift));
+  const offsetMs = continent.offsetMs;
+  // Spawn times are fixed in server time, so the clock times are the same for every continent.
+  const displayTime = (time: string | null) => time ?? "";
 
   useEffect(() => {
     setNowMs(Date.now());
@@ -228,10 +221,11 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
   const allEnriched = useMemo<EnrichedBoss[]>(() => {
     return rows.map((row) => {
       const isDead = checked.has(row.checkKey);
-      const next = nowMs === null ? { liveTime: null, nextTime: null, nextAt: null } : computeNext(row.times, nowMs);
+      const next =
+        nowMs === null ? { liveTime: null, nextTime: null, nextAt: null } : computeNext(row.times, nowMs, offsetMs);
       return { ...row, isDead, ...next };
     });
-  }, [rows, checked, nowMs]);
+  }, [rows, checked, nowMs, offsetMs]);
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -277,8 +271,8 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
 
   const upcoming = useMemo(() => {
     if (nowMs === null) return [];
-    const shiftedNow = nowMs + SA_OFFSET_MS;
-    const dayStart = saDayStart(shiftedNow);
+    const shiftedNow = nowMs + offsetMs;
+    const dayStart = localDayStart(shiftedNow);
     const groups = new Map<number, { time: string; spawnAt: number; bosses: EnrichedBoss[] }>();
 
     for (const boss of allEnriched) {
@@ -303,7 +297,7 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
         bosses: [...group.bosses].sort((a, b) => a.title.localeCompare(b.title)),
       }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [allEnriched, nowMs, normalizedQuery, selectedOnly, favorites]);
+  }, [allEnriched, nowMs, offsetMs, normalizedQuery, selectedOnly, favorites]);
 
   const hasActiveFilters = query.trim() !== "" || selectedOnly || (!isUpcomingTab && showDead);
   const allDead = rows.length > 0 && deadCount === rows.length && !showDead;
@@ -370,7 +364,7 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
               {continent.label} time · {continent.utc}
             </span>
             <span className="weeklies-clock-time">
-              {nowMs === null ? "--:--:--" : formatClock(nowMs, shift)}
+              {nowMs === null ? "--:--:--" : formatClock(nowMs, offsetMs)}
             </span>
           </div>
         </div>
@@ -499,7 +493,9 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
             <div className="weeklies-upcoming">
               <div className="weeklies-upcoming-head">
                 <span className="weeklies-upcoming-title">Next spawns · next 12 hours</span>
-                <span className="weeklies-timer-meta">SA time (UTC-3)</span>
+                <span className="weeklies-timer-meta">
+                  {continent.label} time ({continent.utc})
+                </span>
               </div>
               {nowMs === null ? (
                 <div className="weeklies-timers-empty">Loading spawn times…</div>
@@ -574,7 +570,7 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
                   const isPending = pending.has(boss.checkKey);
                   const countdown =
                     nowMs !== null && boss.nextAt !== null && !boss.isDead
-                      ? formatCountdown(boss.nextAt - (nowMs + SA_OFFSET_MS))
+                      ? formatCountdown(boss.nextAt - (nowMs + offsetMs))
                       : null;
                   return (
                     <div

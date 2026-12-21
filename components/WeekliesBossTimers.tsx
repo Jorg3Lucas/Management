@@ -16,6 +16,38 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const LIVE_WINDOW_MS = 5 * 60 * 1000;
 const UPCOMING_HORIZON_MS = 12 * 60 * 60 * 1000;
 const FAVORITES_KEY = "mir4-weeklies-boss-favorites";
+const CONTINENT_KEY = "mir4-weeklies-continent";
+
+type ContinentId = "SA" | "NA" | "EU" | "ASIA" | "INMENA";
+
+type Continent = {
+  id: ContinentId;
+  label: string;
+  utc: string;
+  /** Minutes to add to SA server time (UTC-3). */
+  shiftMinutes: number;
+};
+
+const CONTINENTS: Continent[] = [
+  { id: "SA", label: "SA", utc: "UTC-3", shiftMinutes: 0 },
+  { id: "NA", label: "NA", utc: "UTC-4", shiftMinutes: -60 },
+  { id: "EU", label: "EU", utc: "UTC+2", shiftMinutes: 300 },
+  { id: "ASIA", label: "Asia", utc: "UTC+8", shiftMinutes: 660 },
+  { id: "INMENA", label: "Inmena", utc: "UTC+6", shiftMinutes: 540 },
+];
+
+function findContinent(id: string): Continent {
+  return CONTINENTS.find((continent) => continent.id === id) ?? CONTINENTS[0];
+}
+
+function shiftTime(time: string, shiftMinutes: number): string {
+  const minutes = parseTime(time);
+  if (minutes === null) return time;
+  const shifted = (((minutes + shiftMinutes) % 1440) + 1440) % 1440;
+  const hours = Math.floor(shifted / 60);
+  const mins = shifted % 60;
+  return `${String(hours).padStart(2, "0")}:${String(mins).padStart(2, "0")}`;
+}
 
 function parseTime(time: string): number | null {
   const match = /^(\d{1,2}):(\d{2})$/.exec(time);
@@ -77,8 +109,8 @@ function formatCountdown(ms: number): string {
   return `${seconds}s`;
 }
 
-function formatClock(nowMs: number): string {
-  const date = new Date(nowMs + SA_OFFSET_MS);
+function formatClock(nowMs: number, shiftMinutes: number): string {
+  const date = new Date(nowMs + SA_OFFSET_MS + shiftMinutes * 60_000);
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${pad(date.getUTCHours())}:${pad(date.getUTCMinutes())}:${pad(date.getUTCSeconds())}`;
 }
@@ -108,6 +140,31 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
   const [selectedOnly, setSelectedOnly] = useState(false);
   const [showDead, setShowDead] = useState(false);
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set());
+  const [continentId, setContinentId] = useState<ContinentId>("SA");
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(CONTINENT_KEY);
+      if (saved && CONTINENTS.some((continent) => continent.id === saved)) {
+        setContinentId(saved as ContinentId);
+      }
+    } catch {
+      // Ignore unavailable storage.
+    }
+  }, []);
+
+  function selectContinent(id: ContinentId) {
+    setContinentId(id);
+    try {
+      window.localStorage.setItem(CONTINENT_KEY, id);
+    } catch {
+      // Storage can be unavailable in private mode.
+    }
+  }
+
+  const continent = findContinent(continentId);
+  const shift = continent.shiftMinutes;
+  const displayTime = (time: string | null) => (time === null ? "" : shiftTime(time, shift));
 
   useEffect(() => {
     setNowMs(Date.now());
@@ -289,13 +346,33 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
             Weekly Spawns
           </h2>
           <p className="card-sub">
-            Kent weekly mission bosses in SA server time (UTC-3). Mark dead to check it in the Checklist and hide it
-            until the next reset.
+            Kent weekly mission bosses in {continent.label} time ({continent.utc}). Mark dead to check it in the
+            Checklist and hide it until the next reset.
           </p>
         </div>
-        <div className="weeklies-timers-clock" aria-live="off">
-          <span className="weeklies-clock-label">SA server time · UTC-3</span>
-          <span className="weeklies-clock-time">{nowMs === null ? "--:--:--" : formatClock(nowMs)}</span>
+        <div className="weeklies-timers-side">
+          <label className="weeklies-continent-picker">
+            <span className="weeklies-continent-label">Continent</span>
+            <select
+              value={continentId}
+              onChange={(event) => selectContinent(event.target.value as ContinentId)}
+              aria-label="Continent time zone"
+            >
+              {CONTINENTS.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label} ({option.utc})
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className="weeklies-timers-clock" aria-live="off">
+            <span className="weeklies-clock-label">
+              {continent.label} time · {continent.utc}
+            </span>
+            <span className="weeklies-clock-time">
+              {nowMs === null ? "--:--:--" : formatClock(nowMs, shift)}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -382,7 +459,9 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
               <div className="weeklies-live-block">
                 <div className="weeklies-upcoming-head">
                   <span className="weeklies-upcoming-title">Live now</span>
-                  <span className="weeklies-timer-meta">SA time (UTC-3)</span>
+                  <span className="weeklies-timer-meta">
+                    {continent.label} time ({continent.utc})
+                  </span>
                 </div>
                 <div className="weeklies-live-list">
                   {liveNow.map((boss) => {
@@ -400,7 +479,7 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
                           <div className="weeklies-timer-map">{boss.map}</div>
                         </div>
                         <div className="weeklies-live-side">
-                          <span className="weeklies-time live">{boss.liveTime}</span>
+                          <span className="weeklies-time live">{displayTime(boss.liveTime)}</span>
                           <button
                             type="button"
                             className="weeklies-kill-btn"
@@ -443,7 +522,7 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
                 <div className="weeklies-upcoming-list">
                   {upcoming.map((group) => (
                     <div key={group.spawnAt} className="weeklies-upcoming-row">
-                      <div className="weeklies-upcoming-time">{group.time}</div>
+                      <div className="weeklies-upcoming-time">{displayTime(group.time)}</div>
                       <div className="weeklies-upcoming-main">
                         <div className="weeklies-upcoming-count">
                           in {formatCountdown(group.diffMs)} · {group.bosses.length} boss
@@ -533,7 +612,7 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
                                 key={time}
                                 className={`weeklies-time${isLiveTime ? " live" : ""}${isNextTime ? " next" : ""}`}
                               >
-                                {time}
+                                {displayTime(time)}
                               </span>
                             );
                           })}
@@ -547,12 +626,12 @@ export function WeekliesBossTimers({ rows, checked, pending, onToggle, onTabChan
                             <span className="weeklies-timer-countdown">loading…</span>
                           ) : isLive ? (
                             <>
-                              <span className="weeklies-timer-next">{boss.liveTime}</span>
+                              <span className="weeklies-timer-next">{displayTime(boss.liveTime)}</span>
                               <span className="weeklies-timer-countdown">spawning now</span>
                             </>
                           ) : boss.nextTime ? (
                             <>
-                              <span className="weeklies-timer-next">next {boss.nextTime}</span>
+                              <span className="weeklies-timer-next">next {displayTime(boss.nextTime)}</span>
                               <span className="weeklies-timer-countdown">in {countdown}</span>
                             </>
                           ) : null}

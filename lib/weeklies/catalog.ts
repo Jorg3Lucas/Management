@@ -377,7 +377,7 @@ const summonMissions: WeekliesSection = {
 const monthlyMission: WeekliesSection = {
   id: "monthly",
   title: "Monthly Mission",
-  subtitle: "Redmoon Purgatory and Hydra — resets every month.",
+  subtitle: "Redmoon Purgatory and Hydra — resets on day 1 at 00:00 (UTC+8).",
   cadence: "monthly",
   groups: [
     {
@@ -527,12 +527,17 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** Sunday 13:00 Brazil time + 11h = Monday 00:00, so the week key changes at the reset. */
 const WEEKLY_RESET_SHIFT_MS = 11 * 60 * 60 * 1000;
 
-/** Current period key for the item: day, week (Sunday 13:00 Brazil time), or month, in the app timezone. */
+const ASIA_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+/** Current period key: day/week in the app timezone, week resets Sunday 13:00 Brazil time, month resets day 1 00:00 UTC+8. */
 export function weekliesPeriodKey(cadence: WeekliesCadence, date = new Date()): string {
   const { year, month, day } = datePartsInZone(date);
   const pad = (value: number) => String(value).padStart(2, "0");
   if (cadence === "daily") return `${year}-${pad(month)}-${pad(day)}`;
-  if (cadence === "monthly") return `${year}-${pad(month)}`;
+  if (cadence === "monthly") {
+    const shifted = new Date(date.getTime() + ASIA_OFFSET_MS);
+    return `${shifted.getUTCFullYear()}-${pad(shifted.getUTCMonth() + 1)}`;
+  }
   const shifted = new Date(date.getTime() + BRAZIL_OFFSET_MS + WEEKLY_RESET_SHIFT_MS);
   const weekday = (shifted.getUTCDay() + 6) % 7;
   const monday = new Date(
@@ -547,7 +552,18 @@ export function weekliesTodayWeekday(): number {
 
 export function weekliesPeriodLabel(cadence: WeekliesCadence): string {
   if (cadence === "daily") return "Resets every day";
-  if (cadence === "monthly") return "Resets every month";
+  if (cadence === "monthly") {
+    const shiftedNow = Date.now() + ASIA_OFFSET_MS;
+    const nowDate = new Date(shiftedNow);
+    const nextReset = Date.UTC(nowDate.getUTCFullYear(), nowDate.getUTCMonth() + 1, 1);
+    const diff = nextReset - shiftedNow;
+    const weeks = Math.floor(diff / (7 * DAY_MS));
+    const days = Math.floor((diff % (7 * DAY_MS)) / DAY_MS);
+    const hours = Math.floor((diff % DAY_MS) / (60 * 60 * 1000));
+    if (weeks > 0) return `Resets day 1 · in ${weeks}w ${days}d`;
+    if (days > 0) return `Resets day 1 · in ${days}d ${hours}h`;
+    return `Resets day 1 · in ${Math.max(1, hours)}h`;
+  }
   const brtNow = Date.now() + BRAZIL_OFFSET_MS;
   const dayStart = Math.floor(brtNow / DAY_MS) * DAY_MS;
   const weekday = new Date(dayStart).getUTCDay();

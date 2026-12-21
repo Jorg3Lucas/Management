@@ -42,7 +42,7 @@ const monthly = (key: string, label = "Done") => check(key, label, "monthly");
 const dailySchedule: WeekliesSection = {
   id: "schedule",
   title: "My Schedule",
-  subtitle: "Weekly routine — resets every Monday.",
+  subtitle: "Weekly routine — resets Sunday 13:00 (Brazil time).",
   cadence: "weekly",
   groups: [
     {
@@ -522,15 +522,23 @@ function datePartsInZone(date = new Date()): { year: number; month: number; day:
   };
 }
 
-/** Current period key for the item: day, week (Monday), or month, in the app timezone. */
+const BRAZIL_OFFSET_MS = -3 * 60 * 60 * 1000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Sunday 13:00 Brazil time + 11h = Monday 00:00, so the week key changes at the reset. */
+const WEEKLY_RESET_SHIFT_MS = 11 * 60 * 60 * 1000;
+
+/** Current period key for the item: day, week (Sunday 13:00 Brazil time), or month, in the app timezone. */
 export function weekliesPeriodKey(cadence: WeekliesCadence, date = new Date()): string {
-  const { year, month, day, weekday } = datePartsInZone(date);
+  const { year, month, day } = datePartsInZone(date);
   const pad = (value: number) => String(value).padStart(2, "0");
   if (cadence === "daily") return `${year}-${pad(month)}-${pad(day)}`;
   if (cadence === "monthly") return `${year}-${pad(month)}`;
-  const utc = new Date(Date.UTC(year, month - 1, day));
-  utc.setUTCDate(utc.getUTCDate() - weekday);
-  return `${utc.getUTCFullYear()}-${pad(utc.getUTCMonth() + 1)}-${pad(utc.getUTCDate())}`;
+  const shifted = new Date(date.getTime() + BRAZIL_OFFSET_MS + WEEKLY_RESET_SHIFT_MS);
+  const weekday = (shifted.getUTCDay() + 6) % 7;
+  const monday = new Date(
+    Date.UTC(shifted.getUTCFullYear(), shifted.getUTCMonth(), shifted.getUTCDate() - weekday),
+  );
+  return `${monday.getUTCFullYear()}-${pad(monday.getUTCMonth() + 1)}-${pad(monday.getUTCDate())}`;
 }
 
 export function weekliesTodayWeekday(): number {
@@ -540,9 +548,17 @@ export function weekliesTodayWeekday(): number {
 export function weekliesPeriodLabel(cadence: WeekliesCadence): string {
   if (cadence === "daily") return "Resets every day";
   if (cadence === "monthly") return "Resets every month";
-  const { weekday } = datePartsInZone();
-  const remaining = 7 - weekday;
-  return remaining === 1 ? "Resets tomorrow" : `Resets in ${remaining} days`;
+  const brtNow = Date.now() + BRAZIL_OFFSET_MS;
+  const dayStart = Math.floor(brtNow / DAY_MS) * DAY_MS;
+  const weekday = new Date(dayStart).getUTCDay();
+  const daysUntilSunday = (7 - weekday) % 7;
+  let resetAt = dayStart + daysUntilSunday * DAY_MS + 13 * 60 * 60 * 1000;
+  if (resetAt <= brtNow) resetAt += 7 * DAY_MS;
+  const diff = resetAt - brtNow;
+  const days = Math.floor(diff / DAY_MS);
+  const hours = Math.floor((diff % DAY_MS) / (60 * 60 * 1000));
+  const remaining = days > 0 ? (hours > 0 ? `${days}d ${hours}h` : `${days}d`) : `${Math.max(1, hours)}h`;
+  return `Resets Sun 13:00 BRT · in ${remaining}`;
 }
 
 export const WEEKLIES_TOTAL_ITEMS = Object.keys(WEEKLIES_CADENCE).length;

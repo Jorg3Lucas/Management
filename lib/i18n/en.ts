@@ -1154,6 +1154,11 @@ const en: Record<MessageKey, string> = {
   "boss.mapsStatFilled": "Filled slots",
   "boss.mapsStatMembers": "Assigned members",
   "boss.mapsStatSlots": "Available slots: {count}",
+  "boss.mapsChestsByMemberTitle": "Chests per member",
+  "boss.mapsChestsByMemberSub": "Sum of chests from the maps where each assigned member is on this server.",
+  "boss.mapsChestsByMemberMaps": "Maps",
+  "boss.mapsChestsByMemberTotal": "Chests",
+  "boss.mapsChestsByMemberEmpty": "No members assigned on this server.",
   "account.statAccess": "Granted servers",
   "account.statManaged": "Managed servers",
 };

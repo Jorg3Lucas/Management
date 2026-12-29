@@ -23,10 +23,11 @@ function cleanMembers(members: string[]): string[] {
   return cleaned;
 }
 
-/** Escalação de todos os mapas, por chave do mapa. */
-export function listSlotMembers(): Map<string, string[]> {
+/** Escalação de todos os mapas do servidor, por chave do mapa. */
+export function listSlotMembers(serverId: number): Map<string, string[]> {
   const rows = queryAll<{ slot_key: string; member_name: string }>(
-    "SELECT slot_key, member_name FROM world_boss_distribution ORDER BY slot_key, position",
+    "SELECT slot_key, member_name FROM world_boss_distribution WHERE server_id = ? ORDER BY slot_key, position",
+    serverId,
   );
   const map = new Map<string, string[]>();
   for (const row of rows) {
@@ -38,19 +39,20 @@ export function listSlotMembers(): Map<string, string[]> {
 }
 
 /**
- * Substitui os membros de um mapa/horário. Devolve a lista como ficou salva
- * (sem duplicados, no máximo 3) ou `null` se a chave do mapa não existir.
+ * Substitui os membros de um mapa/horário do servidor. Devolve a lista como
+ * ficou salva (sem duplicados, no máximo 3) ou `null` se a chave não existir.
  */
-export function saveSlotMembers(slotKey: string, members: string[]): string[] | null {
+export function saveSlotMembers(serverId: number, slotKey: string, members: string[]): string[] | null {
   if (!VALID_KEYS.has(slotKey)) return null;
 
   const cleaned = cleanMembers(members);
   const now = new Date().toISOString();
 
-  execute("DELETE FROM world_boss_distribution WHERE slot_key = ?", slotKey);
+  execute("DELETE FROM world_boss_distribution WHERE server_id = ? AND slot_key = ?", serverId, slotKey);
   cleaned.forEach((member, position) => {
     execute(
-      "INSERT INTO world_boss_distribution (slot_key, position, member_name, updated_at) VALUES (?, ?, ?, ?)",
+      "INSERT INTO world_boss_distribution (server_id, slot_key, position, member_name, updated_at) VALUES (?, ?, ?, ?, ?)",
+      serverId,
       slotKey,
       position,
       member,
@@ -61,10 +63,11 @@ export function saveSlotMembers(slotKey: string, members: string[]): string[] | 
   return cleaned;
 }
 
-/** Nomes conhecidos para sugerir no campo de membro (personagens do ranking). */
-export function listMemberSuggestions(limit = 500): string[] {
+/** Nomes conhecidos para sugerir no campo de membro (personagens do ranking do servidor). */
+export function listMemberSuggestions(serverId: number, limit = 500): string[] {
   const rows = queryAll<{ name: string }>(
-    "SELECT DISTINCT name FROM characters WHERE gone_at IS NULL ORDER BY name LIMIT ?",
+    "SELECT DISTINCT name FROM characters WHERE server_id = ? AND gone_at IS NULL ORDER BY name LIMIT ?",
+    serverId,
     limit,
   );
   return rows.map((row) => row.name);

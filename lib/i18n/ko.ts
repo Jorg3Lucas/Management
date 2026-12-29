@@ -1154,6 +1154,11 @@ const ko: Record<MessageKey, string> = {
   "boss.mapsStatFilled": "배치된 슬롯",
   "boss.mapsStatMembers": "배정된 멤버",
   "boss.mapsStatSlots": "사용 가능 슬롯: {count}",
+  "boss.mapsChestsByMemberTitle": "멤버별 상자",
+  "boss.mapsChestsByMemberSub": "이 서버에서 배정된 각 멤버가 참여한 맵의 상자 합계입니다.",
+  "boss.mapsChestsByMemberMaps": "맵",
+  "boss.mapsChestsByMemberTotal": "상자",
+  "boss.mapsChestsByMemberEmpty": "이 서버에 배정된 멤버가 없습니다.",
   "account.statAccess": "허용된 서버",
   "account.statManaged": "관리 서버",
 };

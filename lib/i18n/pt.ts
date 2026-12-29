@@ -1181,6 +1181,11 @@ const pt = {
   "boss.mapsStatFilled": "Slots preenchidos",
   "boss.mapsStatMembers": "Membros escalados",
   "boss.mapsStatSlots": "Slots disponíveis: {count}",
+  "boss.mapsChestsByMemberTitle": "Baús por membro",
+  "boss.mapsChestsByMemberSub": "Soma dos baús dos mapas em que cada membro escalado está no servidor.",
+  "boss.mapsChestsByMemberMaps": "Mapas",
+  "boss.mapsChestsByMemberTotal": "Baús",
+  "boss.mapsChestsByMemberEmpty": "Nenhum membro escalado neste servidor.",
   "account.statAccess": "Servidores liberados",
   "account.statManaged": "Servidores gerenciados",
 };

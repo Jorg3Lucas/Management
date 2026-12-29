@@ -1153,6 +1153,11 @@ const es: Record<MessageKey, string> = {
   "boss.mapsStatFilled": "Slots ocupados",
   "boss.mapsStatMembers": "Miembros asignados",
   "boss.mapsStatSlots": "Slots disponibles: {count}",
+  "boss.mapsChestsByMemberTitle": "Cofres por miembro",
+  "boss.mapsChestsByMemberSub": "Suma de cofres de los mapas donde está cada miembro asignado en este servidor.",
+  "boss.mapsChestsByMemberMaps": "Mapas",
+  "boss.mapsChestsByMemberTotal": "Cofres",
+  "boss.mapsChestsByMemberEmpty": "Ningún miembro asignado en este servidor.",
   "account.statAccess": "Servidores liberados",
   "account.statManaged": "Servidores gestionados",
 };

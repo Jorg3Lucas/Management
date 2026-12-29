@@ -6,6 +6,7 @@ import { useT } from "@/components/I18nProvider";
 import { MAX_SLOT_MEMBERS, splitChests } from "@/lib/world-boss-maps";
 
 type Props = {
+  serverId: number;
   slotKey: string;
   /** Baús do mapa por horário; sem valor, o mapa não reparte nada. */
   chests?: number;
@@ -16,7 +17,7 @@ type Props = {
  * Escalação de um mapa do World Boss: até 3 membros por horário, com os baús
  * do mapa divididos entre eles. Salva a cada adição/remoção.
  */
-export function WorldBossSlotEditor({ slotKey, chests, members: initial }: Props) {
+export function WorldBossSlotEditor({ serverId, slotKey, chests, members: initial }: Props) {
   const { t } = useT();
   const [members, setMembers] = useState(initial);
   const [draft, setDraft] = useState("");
@@ -31,7 +32,7 @@ export function WorldBossSlotEditor({ slotKey, chests, members: initial }: Props
     setError("");
     startTransition(async () => {
       try {
-        const result = await saveSlotMembersAction(slotKey, next);
+        const result = await saveSlotMembersAction(serverId, slotKey, next);
         if (result.ok) {
           setMembers(result.members);
         } else {

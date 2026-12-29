@@ -415,11 +415,12 @@ function migrate(db: DatabaseSync) {
     -- vale ou canal do Mirage) e por horário. O total de baús do mapa é
     -- dividido entre os nomes escalados na hora de exibir.
     CREATE TABLE IF NOT EXISTS world_boss_distribution (
+      server_id INTEGER NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
       slot_key TEXT NOT NULL,
       position INTEGER NOT NULL,
       member_name TEXT NOT NULL,
       updated_at TEXT NOT NULL,
-      PRIMARY KEY (slot_key, position)
+      PRIMARY KEY (server_id, slot_key, position)
     );
 
     CREATE TABLE IF NOT EXISTS players (
@@ -750,6 +751,37 @@ function migrate(db: DatabaseSync) {
 
       CREATE INDEX IF NOT EXISTS idx_castle_prizes_server
         ON castle_prize_awards (server_id, month_start);
+    `);
+    db.exec("PRAGMA foreign_keys = ON");
+  }
+
+  // A distribuição do World Boss passou a ser por servidor. A tabela antiga
+  // não tinha servidor: as escalações existentes ficam no primeiro servidor.
+  const distributionSql = db
+    .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'world_boss_distribution'")
+    .get() as unknown as { sql: string | null } | undefined;
+  if (distributionSql?.sql && !/server_id/.test(distributionSql.sql)) {
+    db.exec("PRAGMA foreign_keys = OFF");
+    db.exec(`
+      CREATE TABLE world_boss_distribution_new (
+        server_id INTEGER NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
+        slot_key TEXT NOT NULL,
+        position INTEGER NOT NULL,
+        member_name TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (server_id, slot_key, position)
+      );
+
+      INSERT INTO world_boss_distribution_new (server_id, slot_key, position, member_name, updated_at)
+        SELECT (SELECT id FROM servers
+                ORDER BY CASE WHEN group_name = 'EU1' THEN 0 ELSE 1 END, group_name, code
+                LIMIT 1),
+               slot_key, position, member_name, updated_at
+        FROM world_boss_distribution
+        WHERE EXISTS (SELECT 1 FROM servers);
+
+      DROP TABLE world_boss_distribution;
+      ALTER TABLE world_boss_distribution_new RENAME TO world_boss_distribution;
     `);
     db.exec("PRAGMA foreign_keys = ON");
   }

@@ -1183,6 +1183,11 @@ const uk: Record<MessageKey, string> = {
   "boss.mapsStatFilled": "Заповнені слоти",
   "boss.mapsStatMembers": "Призначені учасники",
   "boss.mapsStatSlots": "Доступні слоти: {count}",
+  "boss.mapsChestsByMemberTitle": "Скрині за учасниками",
+  "boss.mapsChestsByMemberSub": "Сума скринь з карт, де кожен призначений учасник є на цьому сервері.",
+  "boss.mapsChestsByMemberMaps": "Карти",
+  "boss.mapsChestsByMemberTotal": "Скрині",
+  "boss.mapsChestsByMemberEmpty": "На цьому сервері немає призначених учасників.",
   "account.statAccess": "Доступні сервери",
   "account.statManaged": "Керовані сервери",
 };

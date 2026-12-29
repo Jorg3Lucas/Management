@@ -163,7 +163,7 @@ export default async function WorldBossPage({ searchParams }: { searchParams: Pr
         </div>
       </div>
 
-      <WorldBossTabs active="attendance" />
+      <WorldBossTabs active="attendance" server={selected?.code} />
 
       <Flash ok={params.ok} error={params.error} />
 

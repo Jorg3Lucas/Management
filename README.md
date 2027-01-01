@@ -229,7 +229,9 @@ Um bot externo lê o último ranking salvo no painel (não depende do fórum no 
 | `GET /api/ranking?server=EU011` | Apenas um servidor (aceita vários códigos separados por vírgula) |
 | `GET /api/ranking?limit=500` | Limite opcional de jogadores por servidor |
 
-Autenticação: `Authorization: Bearer $RANKING_API_TOKEN` (se vazio, usa `SYNC_TOKEN`) ou sessão de admin.
+Token: gere em **Sincronização → API do ranking (bots)** e copie o bloco pronto para o `.env` do bot. O token do
+`.env` do painel (`RANKING_API_TOKEN`, ou `SYNC_TOKEN` se vazio) também vale. Autenticação:
+`Authorization: Bearer <token>` ou sessão de admin.
 
 Cada servidor vem com `code`, `label`, `group`, `lastSyncAt`, `lastSyncStatus`, `totalPlayers` e `players`
 (`rank`, `name`, `clan`, `clanStance`, `className`, `level`, `power`, `peakPower`, `lastSeenAt`), ordenado pela posição

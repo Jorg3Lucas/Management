@@ -1,13 +1,17 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { requireAdmin } from "@/lib/auth";
 import { formatDuration, formatNumber } from "@/lib/format";
 import { getT } from "@/lib/i18n";
 import { recentSyncRuns } from "@/lib/queries";
+import { rankingApiToken } from "@/lib/ranking-token";
 import { formatDateTime } from "@/lib/time";
 import { enabledServers } from "@/lib/sync";
 import { EmptyState, Flash, RichText, StatCard, SyncBadge } from "@/components/ui";
-import { syncAllAction } from "./actions";
+import { CopyText } from "@/components/CopyText";
+import { ConfirmButton } from "@/components/ConfirmButton";
+import { generateRankingTokenAction, revokeRankingTokenAction, syncAllAction } from "./actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getT();
@@ -30,6 +34,12 @@ export default async function SyncPage({
   const lastRun = runs[0];
   const dailyHour = Number(process.env.SYNC_DAILY_HOUR ?? 17);
   const maxPages = Number(process.env.SYNC_MAX_PAGES ?? 10);
+  const rankToken = rankingApiToken();
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "";
+  const proto =
+    requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
+  const siteUrl = host ? `${proto}://${host}` : "";
 
   return (
     <>
@@ -70,6 +80,58 @@ export default async function SyncPage({
           foot={t("sync.windowFoot", { count: maxPages })}
         />
       </div>
+
+      <section className="card" style={{ marginBottom: 16 }}>
+        <div className="card-head">
+          <div>
+            <div className="card-title">{t("sync.rankTokenTitle")}</div>
+            <div className="card-sub">{t("sync.rankTokenSub")}</div>
+          </div>
+        </div>
+        <div style={{ display: "grid", gap: 10 }}>
+          {rankToken ? (
+            <>
+              <div className="row" style={{ gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                <span className="small muted">{t("sync.rankTokenLabel")}:</span>
+                <CopyText
+                  value={rankToken.token}
+                  label={t("sync.rankTokenCopy")}
+                  copiedLabel={t("common.copied")}
+                />
+              </div>
+              <div className="small muted">
+                {t("sync.rankTokenCreated", { date: rankToken.created_at.slice(0, 16).replace("T", " ") })}
+                {rankToken.last_seen_at
+                  ? ` · ${t("sync.rankTokenLastSeen", { date: rankToken.last_seen_at.slice(0, 16).replace("T", " ") })}`
+                  : ""}
+              </div>
+              <div className="small muted">{t("sync.rankTokenEnvTitle")}:</div>
+              <pre style={{ margin: 0, padding: 10, borderRadius: 8, overflowX: "auto", fontSize: 12 }}>
+                {`PANEL_API_URL=${siteUrl}\nRANKING_API_TOKEN=${rankToken.token}`}
+              </pre>
+            </>
+          ) : (
+            <div className="alert warn" style={{ margin: 0 }}>
+              {t("sync.rankTokenNone")}
+            </div>
+          )}
+          <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+            <form action={generateRankingTokenAction} className="inline-form">
+              <button type="submit" className="btn sm primary">
+                {rankToken ? t("sync.rankTokenRegenerate") : t("sync.rankTokenGenerate")}
+              </button>
+            </form>
+            {rankToken ? (
+              <form action={revokeRankingTokenAction} className="inline-form">
+                <ConfirmButton message={t("sync.rankTokenRevokeConfirm")}>
+                  {t("sync.rankTokenRevoke")}
+                </ConfirmButton>
+              </form>
+            ) : null}
+          </div>
+          <div className="small muted">{t("sync.rankTokenEnv")}</div>
+        </div>
+      </section>
 
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="card-head">

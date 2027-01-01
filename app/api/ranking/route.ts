@@ -1,6 +1,7 @@
 import { getSessionUser } from "@/lib/auth";
 import { queryAll } from "@/lib/db";
 import { getServerByCode, listServers } from "@/lib/queries";
+import { resolveRankingApiToken } from "@/lib/ranking-token";
 
 export const runtime = "nodejs";
 
@@ -107,8 +108,11 @@ export async function GET(request: Request): Promise<Response> {
 }
 
 async function isAuthorized(request: Request): Promise<boolean> {
-  const token = process.env.RANKING_API_TOKEN || process.env.SYNC_TOKEN;
   const header = request.headers.get("authorization");
+  const bearer = header?.startsWith("Bearer ") ? header.slice(7).trim() : "";
+  if (bearer && resolveRankingApiToken(bearer)) return true;
+
+  const token = process.env.RANKING_API_TOKEN || process.env.SYNC_TOKEN;
   if (token && header === `Bearer ${token}`) return true;
 
   const user = await getSessionUser();

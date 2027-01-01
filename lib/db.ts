@@ -306,6 +306,15 @@ function migrate(db: DatabaseSync) {
 
     CREATE INDEX IF NOT EXISTS idx_salary_poll_votes_week ON salary_poll_votes (week);
 
+    -- Token único da API de leitura do ranking (GET /api/ranking), gerado em /sync.
+    CREATE TABLE IF NOT EXISTS ranking_api_tokens (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      token TEXT NOT NULL UNIQUE,
+      created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      created_at TEXT NOT NULL,
+      last_seen_at TEXT
+    );
+
     -- Token de cada cópia do bot (um por servidor); identifica o servidor no painel.
     CREATE TABLE IF NOT EXISTS salary_bot_tokens (
       server_id INTEGER PRIMARY KEY REFERENCES servers(id) ON DELETE CASCADE,

@@ -19,20 +19,19 @@ import {
   getSalaryEntry,
   getSalaryPeriod,
   isSalaryCostSource,
-  isSalaryPreference,
   isSalaryTier,
-  isStoneSplit,
+  normalizeSalaryVote,
   recalculateSalaryMemberTiers,
   removeSalaryMember,
   SALARY_TIERS,
   SALARY_VALES,
   setSalaryProductionSlot,
   setSalaryTier,
-  stoneSplitLabel,
   toggleSalaryMemberPaid,
   updateSalaryMember,
   type SalaryPeriodRow,
 } from "@/lib/salaries";
+import { emitSalaryEvent } from "@/lib/salary-realtime";
 import type { SessionUser } from "@/lib/types";
 
 function back(path: string, kind: "ok" | "error", message: string): string {
@@ -409,14 +408,13 @@ export async function updateSalaryMemberAction(formData: FormData): Promise<void
   const penaltyPercent = Math.max(0, Math.min(100, Math.round(penaltyRaw)));
   const sharePercent = 100 - penaltyPercent;
 
-  const preferenceRaw = String(formData.get("preference") ?? "darksteel");
-  if (!isSalaryPreference(preferenceRaw)) {
-    redirect(back(redirectTo, "error", "Preferência inválida."));
-  }
-
-  const stoneSplitRaw = String(formData.get("stoneSplit") ?? "half");
-  if (!isStoneSplit(stoneSplitRaw)) {
-    redirect(back(redirectTo, "error", "Divisão da pedra inválida."));
+  const yellowRaw = formData.get("yellowPercent");
+  const purpleRaw = formData.get("purplePercent");
+  const yellowPercent = yellowRaw === null ? 0 : Number(yellowRaw);
+  const purplePercent = purpleRaw === null ? 0 : Number(purpleRaw);
+  const vote = normalizeSalaryVote(yellowPercent, purplePercent);
+  if (!vote.ok) {
+    redirect(back(redirectTo, "error", "Percentuais inválidos: escolha 0/25/50/75/100 e a soma não pode passar de 100%."));
   }
 
   const attendedHeist = formData.get("attendedHeist") === "1";
@@ -432,11 +430,13 @@ export async function updateSalaryMemberAction(formData: FormData): Promise<void
     attendedHeist,
     attendedAltar,
     attendedVale,
-    preference: preferenceRaw,
-    stoneSplit: stoneSplitRaw,
+    yellowPercent: vote.yellowPercent,
+    purplePercent: vote.purplePercent,
   });
 
   if (!updated) redirect(back(redirectTo, "error", "Jogador não está no elenco desta semana."));
+
+  emitSalaryEvent({ type: "member-update", periodId: period.id, characterId });
 
   logAudit({
     user,
@@ -444,9 +444,7 @@ export async function updateSalaryMemberAction(formData: FormData): Promise<void
     entity: "salary_period",
     entityId: period.id,
     serverId: period.server_id,
-    detail: `Personagem ${characterId}: ${tierRaw}, penalidade ${penaltyPercent}%, presenças ${attendedCount}/3, ${
-      preferenceRaw === "stone" ? `pedra (${stoneSplitLabel(stoneSplitRaw)})` : preferenceRaw
-    }`,
+    detail: `Personagem ${characterId}: ${tierRaw}, penalidade ${penaltyPercent}%, presenças ${attendedCount}/3, amarela ${vote.yellowPercent}% + roxa ${vote.purplePercent}% + darksteel ${vote.dsPercent}%`,
   });
 
   revalidatePath("/salaries");

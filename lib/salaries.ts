@@ -63,20 +63,51 @@ export const SALARY_ACTIVITIES = [
   { field: "vale", label: "Vale" },
 ] as const;
 
-/** Recompensa que o membro prefere receber pela participação. */
-export const SALARY_PREFERENCES = [
-  { value: "darksteel", label: "Darksteel" },
-  { value: "stone", label: "Pedra" },
-] as const;
+/** Percentuais que o membro pode escolher para cada pedra (regra do bot). */
+export const SALARY_PERCENT_OPTIONS = [0, 25, 50, 75, 100] as const;
 
-export type SalaryPreference = (typeof SALARY_PREFERENCES)[number]["value"];
+export function isValidSalaryPercent(value: unknown): value is number {
+  return typeof value === "number" && (SALARY_PERCENT_OPTIONS as readonly number[]).includes(value);
+}
 
-/** Para quem recebe pedra: quanto vai de amarela e quanto vai de roxa. */
-export const SALARY_STONE_SPLITS = [
-  { value: "half", label: "50% amarela + 50% roxa" },
-  { value: "yellow", label: "100% amarela" },
-  { value: "purple", label: "100% roxa" },
-] as const;
+export type SalaryVote = { yellowPercent: number; purplePercent: number; dsPercent: number };
+export type SalaryVoteResult = ({ ok: true } & SalaryVote) | { ok: false; error: string };
+
+/**
+ * Valida o voto: amarela + roxa não podem passar de 100%; o resto é Darksteel.
+ * Mesma regra de `src/core/salary-utils.js` do bot.
+ */
+export function normalizeSalaryVote(yellowPercent: unknown, purplePercent: unknown): SalaryVoteResult {
+  const yellow = Number(yellowPercent);
+  const purple = Number(purplePercent);
+  if (!isValidSalaryPercent(yellow) || !isValidSalaryPercent(purple)) {
+    return { ok: false, error: `Choose percentages from ${SALARY_PERCENT_OPTIONS.join("%, ")}%.` };
+  }
+  const total = yellow + purple;
+  if (total > 100) {
+    return { ok: false, error: `The sum (${total}%) exceeds 100%! Adjust the values.` };
+  }
+  return { ok: true, yellowPercent: yellow, purplePercent: purple, dsPercent: 100 - total };
+}
+
+export type SalaryBreakdown = {
+  ok: true;
+  salaryDs: number;
+  yellowPercent: number;
+  purplePercent: number;
+  dsPercent: number;
+  yellowValueDs: number;
+  purpleValueDs: number;
+  darksteelValueDs: number;
+  yellow: StonePurchase;
+  purple: StonePurchase;
+  totalStones: number;
+  totalClanPoints: number;
+  spentDs: number;
+  leftoverDs: number;
+};
+
+export type SalaryBreakdownResult = SalaryBreakdown | { ok: false; error: string };
 
 /** Preço de compra das pedras na loja de clã: DS e pontos de clã por pedra. */
 export const STONE_PRICES = {
@@ -107,35 +138,38 @@ export function stonePurchase(value: number, color: StoneColor): StonePurchase {
   };
 }
 
-export type StoneSplit = (typeof SALARY_STONE_SPLITS)[number]["value"];
+/**
+ * Salário em DS + voto (amarela/roxa) vira o pagamento real: pedras inteiras,
+ * pontos de clã e o DS que sobra. Mesma conta de `computeSalaryBreakdown` do bot.
+ */
+export function salaryBreakdown(salaryDs: number, yellowPercent: unknown, purplePercent: unknown): SalaryBreakdownResult {
+  const normalized = normalizeSalaryVote(yellowPercent, purplePercent);
+  if (!normalized.ok) return normalized;
 
-export function isStoneSplit(value: string): value is StoneSplit {
-  return SALARY_STONE_SPLITS.some((entry) => entry.value === value);
-}
+  const base = Math.max(0, Number(salaryDs) || 0);
+  const yellowValueDs = (base * normalized.yellowPercent) / 100;
+  const purpleValueDs = (base * normalized.purplePercent) / 100;
+  const darksteelValueDs = (base * normalized.dsPercent) / 100;
+  const yellow = stonePurchase(yellowValueDs, "yellow");
+  const purple = stonePurchase(purpleValueDs, "purple");
 
-export function stoneSplitLabel(value: string): string {
-  return SALARY_STONE_SPLITS.find((entry) => entry.value === value)?.label ?? value;
-}
-
-/** Divide o valor de um salário em pedra entre as cores (50/50 sem perder unidade). */
-export function stoneSplitValues(value: number, split: StoneSplit): { yellow: number; purple: number } {
-  if (value <= 0) return { yellow: 0, purple: 0 };
-  if (split === "yellow") return { yellow: value, purple: 0 };
-  if (split === "purple") return { yellow: 0, purple: value };
-  const yellow = Math.floor(value / 2);
-  return { yellow, purple: value - yellow };
+  return {
+    ...normalized,
+    salaryDs: base,
+    yellowValueDs,
+    purpleValueDs,
+    darksteelValueDs,
+    yellow,
+    purple,
+    totalStones: yellow.stones + purple.stones,
+    totalClanPoints: yellow.clanPoints + purple.clanPoints,
+    spentDs: yellow.ds + purple.ds,
+    leftoverDs: darksteelValueDs + yellow.leftover + purple.leftover,
+  };
 }
 
 export function isSalaryTier(value: string): value is SalaryTier {
   return (SALARY_TIERS as readonly string[]).includes(value);
-}
-
-export function isSalaryPreference(value: string): value is SalaryPreference {
-  return SALARY_PREFERENCES.some((entry) => entry.value === value);
-}
-
-export function preferenceLabel(value: string): string {
-  return SALARY_PREFERENCES.find((entry) => entry.value === value)?.label ?? value;
 }
 
 export type SalaryPeriodRow = {
@@ -184,8 +218,8 @@ export type SalaryMemberRow = {
   attended_heist: number;
   attended_altar: number;
   attended_vale: number;
-  preference: SalaryPreference;
-  stone_split: StoneSplit;
+  yellow_percent: number;
+  purple_percent: number;
   note: string | null;
   paid_at: string | null;
   team_name: string | null;
@@ -214,7 +248,7 @@ export type SalarySummary = {
   tiers: SalaryTierSummary[];
   members: (SalaryMemberRow & { weight: number; attendedCount: number; salary: number })[];
   attended: number;
-  preferences: Record<SalaryPreference, number>;
+  preferences: { darksteel: number; stone: number };
   paid: number;
   leftover: number;
 };
@@ -517,8 +551,8 @@ export function salaryMembers(periodId: number): SalaryMemberRow[] {
             m.attended_heist,
             m.attended_altar,
             m.attended_vale,
-            m.preference,
-            m.stone_split,
+            m.yellow_percent,
+            m.purple_percent,
             m.note,
             m.paid_at,
             COALESCE(ti.name, t.name) AS team_name,
@@ -560,8 +594,8 @@ export function addSalaryMembers(periodId: number, serverId: number, characterId
     for (const row of rows) {
       added += execute(
         `INSERT OR IGNORE INTO salary_members
-           (period_id, character_id, tier, share_percent, attended_heist, attended_altar, attended_vale, preference, updated_at)
-         VALUES (?, ?, ?, 100, 0, 0, 0, 'darksteel', ?)`,
+           (period_id, character_id, tier, share_percent, attended_heist, attended_altar, attended_vale, preference, yellow_percent, purple_percent, updated_at)
+         VALUES (?, ?, ?, 100, 0, 0, 0, 'darksteel', 0, 0, ?)`,
         periodId,
         row.id,
         tierForPower(row.power_score, tiers),
@@ -654,26 +688,62 @@ export function updateSalaryMember(input: {
   attendedHeist: boolean;
   attendedAltar: boolean;
   attendedVale: boolean;
-  preference: SalaryPreference;
-  stoneSplit: StoneSplit;
+  yellowPercent: number;
+  purplePercent: number;
 }): boolean {
+  const vote = normalizeSalaryVote(input.yellowPercent, input.purplePercent);
+  if (!vote.ok) return false;
   const result = execute(
     `UPDATE salary_members
      SET tier = ?, share_percent = ?, attended_heist = ?, attended_altar = ?, attended_vale = ?,
-         preference = ?, stone_split = ?, updated_at = ?
+         yellow_percent = ?, purple_percent = ?, updated_at = ?
      WHERE period_id = ? AND character_id = ?`,
     input.tier,
     Math.max(0, Math.min(100, Math.round(input.sharePercent))),
     input.attendedHeist ? 1 : 0,
     input.attendedAltar ? 1 : 0,
     input.attendedVale ? 1 : 0,
-    input.preference,
-    input.stoneSplit,
+    vote.yellowPercent,
+    vote.purplePercent,
     new Date().toISOString(),
     input.periodId,
     input.characterId,
   );
   return result.changes > 0;
+}
+
+/** Grava só o voto de pedras de um membro (usado pela ponte em tempo real do bot). */
+export function updateSalaryMemberVote(
+  periodId: number,
+  characterId: number,
+  yellowPercent: number,
+  purplePercent: number,
+): boolean {
+  const vote = normalizeSalaryVote(yellowPercent, purplePercent);
+  if (!vote.ok) return false;
+  return (
+    execute(
+      "UPDATE salary_members SET yellow_percent = ?, purple_percent = ?, updated_at = ? WHERE period_id = ? AND character_id = ?",
+      vote.yellowPercent,
+      vote.purplePercent,
+      new Date().toISOString(),
+      periodId,
+      characterId,
+    ).changes > 0
+  );
+}
+
+/** Procura um membro do elenco pelo nome do personagem (comparação normalizada). */
+export function findSalaryMembersByName(periodId: number, name: string): { character_id: number; name: string }[] {
+  const term = normalizeSearch(name);
+  if (!term) return [];
+  return queryAll<{ character_id: number; name: string }>(
+    `SELECT m.character_id, c.name
+     FROM salary_members m
+     JOIN characters c ON c.id = m.character_id
+     WHERE m.period_id = ?`,
+    periodId,
+  ).filter((row) => normalizeSearch(row.name) === term);
 }
 
 export function removeSalaryMember(periodId: number, characterId: number): void {
@@ -837,10 +907,11 @@ export function salarySummary(periodId: number, tiers: SalaryTierSetting[]): Sal
     };
   });
 
-  const preferences: Record<SalaryPreference, number> = { darksteel: 0, stone: 0 };
+  const preferences = { darksteel: 0, stone: 0 };
   for (const member of members) {
     if (member.attendedCount === 0) continue;
-    preferences[member.preference] += 1;
+    const vote = normalizeSalaryVote(member.yellow_percent, member.purple_percent);
+    preferences[vote.ok && vote.yellowPercent + vote.purplePercent > 0 ? "stone" : "darksteel"] += 1;
   }
 
   // Salário cheio: pontos do membro sobre os pontos de todos, sem penalidade.

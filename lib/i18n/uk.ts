@@ -849,6 +849,15 @@ const uk: Record<MessageKey, string> = {
   "salary.split.half": "50% жовте + 50% фіолетове",
   "salary.split.yellow": "100% жовте",
   "salary.split.purple": "100% фіолетове",
+  "salary.miniYellow": "Жовтий %",
+  "salary.miniPurple": "Фіолетовий %",
+  "salary.live": "У реальному часі",
+  "salary.liveOffline": "Реальний час офлайн",
+  "salary.pollOpen": "Опитування відкрите",
+  "salary.pollClosed": "Опитування закрите",
+  "salary.liveVote": "Отримано голос: {name}",
+  "salary.liveReset": "Голоси скинуто на 100% Darksteel",
+  "salary.liveWeek": "тиждень {week}",
 
   // Тижні (CE та World Boss)
   "week.prev": "Попередній тиждень",

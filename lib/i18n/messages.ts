@@ -76,6 +76,8 @@ const en: Record<string, string> = {
   "Postura inválida.": "Invalid stance.",
   "Precisa existir pelo menos um administrador ativo.": "There must be at least one active administrator.",
   "Preferência inválida.": "Invalid preference.",
+  "Percentuais inválidos: escolha 0/25/50/75/100 e a soma não pode passar de 100%.":
+    "Invalid percentages: pick 0/25/50/75/100 and the sum cannot exceed 100%.",
   "Produção vai nos três espaços de vale; aqui entram só custos.":
     "Production goes in the three vale slots; only costs go here.",
   "Registro de guerra removido.": "War record removed.",
@@ -299,6 +301,8 @@ const es: Record<string, string> = {
   "Precisa existir pelo menos um administrador ativo.":
     "Debe existir al menos un administrador activo.",
   "Preferência inválida.": "Preferencia inválida.",
+  "Percentuais inválidos: escolha 0/25/50/75/100 e a soma não pode passar de 100%.":
+    "Porcentajes inválidos: elige 0/25/50/75/100 y la suma no puede pasar de 100%.",
   "Produção vai nos três espaços de vale; aqui entram só custos.":
     "La producción va en los tres huecos de valle; aquí solo entran costes.",
   "Registro de guerra removido.": "Registro de guerra eliminado.",
@@ -525,6 +529,8 @@ const ko: Record<string, string> = {
   "Postura inválida.": "관계가 잘못되었습니다.",
   "Precisa existir pelo menos um administrador ativo.": "활성 관리자가 최소 한 명 있어야 합니다.",
   "Preferência inválida.": "보상 설정이 잘못되었습니다.",
+  "Percentuais inválidos: escolha 0/25/50/75/100 e a soma não pode passar de 100%.":
+    "비율이 잘못되었습니다: 0/25/50/75/100 중 선택하고 합계가 100%를 넘을 수 없습니다.",
   "Produção vai nos três espaços de vale; aqui entram só custos.":
     "생산은 계곡 세 칸에 입력하고, 여기에는 비용만 넣습니다.",
   "Registro de guerra removido.": "전쟁 기록을 삭제했습니다.",
@@ -750,6 +756,8 @@ const uk: Record<string, string> = {
   "Postura inválida.": "Недійсне ставлення.",
   "Precisa existir pelo menos um administrador ativo.": "Має існувати щонайменше один активний адміністратор.",
   "Preferência inválida.": "Недійсна настройка.",
+  "Percentuais inválidos: escolha 0/25/50/75/100 e a soma não pode passar de 100%.":
+    "Недійсні відсотки: виберіть 0/25/50/75/100, сума не може перевищувати 100%.",
   "Produção vai nos três espaços de vale; aqui entram só custos.":
     "Виробництво йде в три комірки долини; тут лише витрати.",
   "Registro de guerra removido.": "Запис війни видалено.",

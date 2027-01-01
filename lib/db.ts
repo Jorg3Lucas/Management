@@ -273,6 +273,8 @@ function migrate(db: DatabaseSync) {
       attended_vale INTEGER NOT NULL DEFAULT 0,
       preference TEXT NOT NULL DEFAULT 'darksteel',
       stone_split TEXT NOT NULL DEFAULT 'half',
+      yellow_percent INTEGER NOT NULL DEFAULT 0,
+      purple_percent INTEGER NOT NULL DEFAULT 0,
       note TEXT,
       paid_at TEXT,
       updated_at TEXT NOT NULL,
@@ -280,6 +282,28 @@ function migrate(db: DatabaseSync) {
     );
 
     CREATE INDEX IF NOT EXISTS idx_salary_members_character ON salary_members (character_id);
+
+    CREATE TABLE IF NOT EXISTS salary_poll_state (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      status TEXT NOT NULL DEFAULT 'closed',
+      week TEXT,
+      poll_closes_at TEXT,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS salary_poll_votes (
+      week TEXT NOT NULL,
+      discord_user_id TEXT NOT NULL,
+      user_name TEXT,
+      ranked_name TEXT,
+      yellow_percent INTEGER NOT NULL DEFAULT 0,
+      purple_percent INTEGER NOT NULL DEFAULT 0,
+      ds_percent INTEGER NOT NULL DEFAULT 100,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (week, discord_user_id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_salary_poll_votes_week ON salary_poll_votes (week);
 
     CREATE TABLE IF NOT EXISTS salary_tiers (
       server_id INTEGER NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
@@ -801,6 +825,19 @@ function migrate(db: DatabaseSync) {
   ensureColumn(db, "ce_donations", "gold_amount", "INTEGER NOT NULL DEFAULT 0");
   ensureColumn(db, "salary_members", "preference", "TEXT NOT NULL DEFAULT 'darksteel'");
   ensureColumn(db, "salary_members", "stone_split", "TEXT NOT NULL DEFAULT 'half'");
+  // Voto do salário em percentual de pedra (0/25/50/75/100), como no bot.
+  ensureColumn(db, "salary_members", "yellow_percent", "INTEGER NOT NULL DEFAULT 0");
+  const percentAdded = ensureColumn(db, "salary_members", "purple_percent", "INTEGER NOT NULL DEFAULT 0");
+  if (percentAdded && hasColumn(db, "salary_members", "preference")) {
+    db.exec(`
+      UPDATE salary_members SET yellow_percent = 50, purple_percent = 50
+       WHERE preference = 'stone' AND stone_split = 'half';
+      UPDATE salary_members SET yellow_percent = 100, purple_percent = 0
+       WHERE preference = 'stone' AND stone_split = 'yellow';
+      UPDATE salary_members SET yellow_percent = 0, purple_percent = 100
+       WHERE preference = 'stone' AND stone_split = 'purple';
+    `);
+  }
   ensureColumn(db, "salary_members", "attended_heist", "INTEGER NOT NULL DEFAULT 0");
   ensureColumn(db, "salary_members", "attended_altar", "INTEGER NOT NULL DEFAULT 0");
   const valeAdded = ensureColumn(db, "salary_members", "attended_vale", "INTEGER NOT NULL DEFAULT 0");

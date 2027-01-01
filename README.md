@@ -186,6 +186,38 @@ npm run compact   # poda o histórico antigo e roda VACUUM no banco
 - Em VPS apertada, rode o build e apague `node_modules/.cache` e `.next/cache` depois; se precisar de mais, o build
   pode ser feito fora da VPS e enviado com `rsync` (`.next`, `package.json`, `package-lock.json` e `public`).
 
+## Salário e bot em tempo real
+
+As regras do voto semanal seguem o bot (`src/core/salary-utils.js` no repositório do bot):
+
+- A base do salário é em **Darksteel (DS)**. O membro escolhe **0%, 25%, 50%, 75% ou 100%** para pedra amarela e o mesmo para roxa; a soma não passa de 100% e o resto é pago em DS.
+- Pedras são compradas pelo preço da loja de clã do painel: amarela = 2.000 DS + 160 pontos de clã; roxa = 4.500 DS + 375 pontos de clã. O DS que não fecha uma pedra inteira fica em DS.
+- A semana do salário vai de **quinta a quarta** (mesma chave do bot: a data da quinta).
+
+O bot e o painel conversam por HTTP + SSE:
+
+| Rota | Quem chama | O que faz |
+|------|-----------|-----------|
+| `POST /api/salary/votes` | bot (Bearer `SALARY_TOKEN`) | Recebe `{ userId, userName, rankedName, yellowPercent, purplePercent, week }`, valida o voto, grava em `salary_poll_votes` e aplica no elenco da semana quando o nome do personagem bate |
+| `POST /api/salary/poll` | bot (Bearer `SALARY_TOKEN`) | Recebe `{ status: "open"\|"closed", week, pollClosesAt }` ou `{ event: "votes-reset", week }` |
+| `GET /api/salary/events` | painel (sessão) ou bot (`?token=`) | Fluxo SSE com `snapshot`, `vote`, `poll`, `votes-reset` e `member-update` |
+| `GET /api/salary/state` | bot ou painel | Snapshot com estado da enquete, votos e médias |
+| `GET /api/salary/poll` | bot ou painel | Estado atual da enquete |
+
+No lado do bot, copie `bot-bridge/salary-bridge.mjs` para o repositório e ligue no boot:
+
+```js
+import { attachSalaryBridge } from "./salary-bridge.mjs";
+import { salaryEvents } from "./handlers/salary-service.js";
+
+attachSalaryBridge(salaryEvents, {
+    siteUrl: process.env.SITE_URL,
+    token: process.env.SALARY_BRIDGE_TOKEN
+});
+```
+
+Cada evento `vote`, `poll` e `votes-reset` do bot vira uma chamada ao painel. As telas de `/salaries` abertas recebem o evento por SSE e se atualizam sozinhas. Edições feitas no painel também entram no mesmo fluxo SSE. Defina `SALARY_TOKEN` no `.env` do painel e o mesmo valor em `SALARY_BRIDGE_TOKEN` no bot.
+
 ## Limitações
 
 - O parser depende do HTML do fórum; se a Wemade mudar o layout, ajuste `lib/mir4/forum.ts`.

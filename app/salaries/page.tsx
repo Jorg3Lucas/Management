@@ -5,6 +5,7 @@ import { AutoSave } from "@/components/AutoSave";
 import { ClearValueButton } from "@/components/ClearValueButton";
 import { ConfirmButton } from "@/components/ConfirmButton";
 import { CopyPlayerName } from "@/components/CopyPlayerName";
+import { SalaryLive } from "@/components/SalaryLive";
 import { EmptyState, Flash, StatCard } from "@/components/ui";
 import { formatNumber, formatPower, normalizeSearch } from "@/lib/format";
 import { getT } from "@/lib/i18n";
@@ -15,12 +16,13 @@ import {
   periodTitle,
   SALARY_ACTIVITIES,
   SALARY_MEMBER_CAP,
-  SALARY_PREFERENCES,
-  SALARY_STONE_SPLITS,
+  SALARY_PERCENT_OPTIONS,
   SALARY_TIERS,
   SALARY_VALES,
   salaryAlliedClans,
+  salaryBreakdown,
   salaryCandidates,
+  normalizeSalaryVote,
   salaryEntries,
   salarySummary,
   salaryTiers,
@@ -28,7 +30,6 @@ import {
   salaryWeekRange,
   STONE_PRICES,
   stonePurchase,
-  stoneSplitValues,
 } from "@/lib/salaries";
 import type { SalarySummary, StonePurchase } from "@/lib/salaries";
 import {
@@ -129,8 +130,11 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
     new Set(members.map((member) => member.clan).filter((clan): clan is string => Boolean(clan))),
   ).sort((a, b) => a.localeCompare(b, INTL_LOCALE[locale], { sensitivity: "base" }));
   const membersWithTeam = members.filter((member) => Boolean(member.team_name)).length;
-  const darksteelMembers = members.filter((member) => member.preference === "darksteel").length;
-  const stonePreferenceMembers = members.filter((member) => member.preference === "stone").length;
+  const wantsStones = (member: RosterMember) =>
+    normalizeSalaryVote(member.yellow_percent, member.purple_percent).ok &&
+    member.yellow_percent + member.purple_percent > 0;
+  const darksteelMembers = members.filter((member) => !wantsStones(member)).length;
+  const stonePreferenceMembers = members.filter(wantsStones).length;
   const rosterFiltered =
     rosterQuery !== "" ||
     clanFilter !== "" ||
@@ -148,7 +152,7 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
     .filter((member) => clanFilter === "" || member.clan === clanFilter)
     .filter((member) => tierFilter === null || member.tier === tierFilter)
     .filter((member) => teamFilter === "all" || !member.team_name)
-    .filter((member) => prefFilter === "all" || member.preference === prefFilter)
+    .filter((member) => prefFilter === "all" || (prefFilter === "stone" ? wantsStones(member) : !wantsStones(member)))
     .sort((a, b) => {
       const factor = sortDir === "asc" ? 1 : -1;
       const byName = a.name.localeCompare(b.name, INTL_LOCALE[locale], { sensitivity: "base" });
@@ -164,7 +168,7 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
   const filtered = presence !== "all" || paidFilter !== "all" || rosterFiltered;
 
   // Pedras da semana: soma as compras de cada membro, na mesma conversão da tabela.
-  const stoneMembers = members.filter((member) => member.preference === "stone" && member.salary > 0);
+  const stoneMembers = members.filter((member) => wantsStones(member) && member.salary > 0);
   const yellow = stoneMembers.reduce(
     (total, member) => addStonePurchase(total, memberStonePurchase(member).yellow),
     stonePurchase(0, "yellow"),
@@ -175,7 +179,7 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
   );
   const stones = {
     members: stoneMembers.length,
-    half: stoneMembers.filter((member) => member.stone_split === "half").length,
+    half: stoneMembers.filter((member) => member.yellow_percent > 0 && member.purple_percent > 0).length,
   };
   const stoneLeftover = yellow.leftover + purple.leftover;
 
@@ -251,6 +255,17 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
           <p className="page-sub">{t("salary.sub")}</p>
         </div>
         <div className="head-actions">
+          <SalaryLive
+            labels={{
+              live: t("salary.live"),
+              offline: t("salary.liveOffline"),
+              pollOpen: t("salary.pollOpen"),
+              pollClosed: t("salary.pollClosed"),
+              vote: t("salary.liveVote"),
+              votesReset: t("salary.liveReset"),
+              week: t("salary.liveWeek"),
+            }}
+          />
           {managed.slice(0, 6).map((server) => (
             <Link
               key={server.id}
@@ -974,30 +989,26 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
                                     ))}
                                   </div>
                                 </div>
-                                <label className="mini-field">
-                                  <span>{t("salary.miniReward")}</span>
-                                  <select name="preference" defaultValue={member.preference}>
-                                    {SALARY_PREFERENCES.map((option) => (
-                                      <option key={option.value} value={option.value}>
-                                        {t(`salary.pref.${option.value}`)}
+                                <label className="mini-field narrow">
+                                  <span>{t("salary.miniYellow")}</span>
+                                  <select name="yellowPercent" defaultValue={String(member.yellow_percent)}>
+                                    {SALARY_PERCENT_OPTIONS.map((option) => (
+                                      <option key={option} value={option}>
+                                        {option}%
                                       </option>
                                     ))}
                                   </select>
                                 </label>
-                                {member.preference === "stone" ? (
-                                  <label className="mini-field">
-                                    <span>{t("salary.miniStone")}</span>
-                                    <select name="stoneSplit" defaultValue={member.stone_split}>
-                                      {SALARY_STONE_SPLITS.map((split) => (
-                                        <option key={split.value} value={split.value}>
-                                          {t(`salary.split.${split.value}`)}
-                                        </option>
-                                      ))}
-                                    </select>
-                                  </label>
-                                ) : (
-                                  <input type="hidden" name="stoneSplit" value={member.stone_split} />
-                                )}
+                                <label className="mini-field narrow">
+                                  <span>{t("salary.miniPurple")}</span>
+                                  <select name="purplePercent" defaultValue={String(member.purple_percent)}>
+                                    {SALARY_PERCENT_OPTIONS.map((option) => (
+                                      <option key={option} value={option}>
+                                        {option}%
+                                      </option>
+                                    ))}
+                                  </select>
+                                </label>
                               </form>
                             </td>
                             <td className="num mono" data-label={t("salary.colSalary")}>
@@ -1220,11 +1231,24 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
 type RosterMember = SalarySummary["members"][number];
 
 function memberStonePurchase(member: RosterMember) {
-  const split = stoneSplitValues(member.salary, member.stone_split);
+  const breakdown = salaryBreakdown(member.salary, member.yellow_percent, member.purple_percent);
+  if (!breakdown.ok) {
+    return {
+      breakdown: null,
+      yellow: stonePurchase(0, "yellow"),
+      purple: stonePurchase(0, "purple"),
+      yellowValueDs: 0,
+      purpleValueDs: 0,
+      dsPercent: 100,
+    };
+  }
   return {
-    split,
-    yellow: stonePurchase(split.yellow, "yellow"),
-    purple: stonePurchase(split.purple, "purple"),
+    breakdown,
+    yellow: breakdown.yellow,
+    purple: breakdown.purple,
+    yellowValueDs: breakdown.yellowValueDs,
+    purpleValueDs: breakdown.purpleValueDs,
+    dsPercent: breakdown.dsPercent,
   };
 }
 
@@ -1239,19 +1263,23 @@ function addStonePurchase(total: StonePurchase, entry: StonePurchase): StonePurc
 
 /** Quantas pedras de cada cor o membro leva, já convertidas pelo preço da loja. */
 function MemberStones({ member, locale, t }: { member: RosterMember; locale: Locale; t: T }) {
-  if (member.preference !== "stone") return <span className="small muted">{t("salary.darksteel")}</span>;
+  const vote = normalizeSalaryVote(member.yellow_percent, member.purple_percent);
+  if (!vote.ok || vote.yellowPercent + vote.purplePercent === 0) {
+    return <span className="small muted">{t("salary.darksteel")}</span>;
+  }
   if (member.salary <= 0) return <span className="small muted">—</span>;
 
-  const { split, yellow, purple } = memberStonePurchase(member);
+  const { yellow, purple, yellowValueDs, purpleValueDs, dsPercent } = memberStonePurchase(member);
 
   return (
     <div className="stone-cell">
-      <span className="badge gold" title={t("salary.yellowTitle", { value: formatNumber(split.yellow, locale) })}>
-        A · {formatNumber(yellow.stones, locale)}
+      <span className="badge gold" title={t("salary.yellowTitle", { value: formatNumber(yellowValueDs, locale) })}>
+        A · {formatNumber(yellow.stones, locale)} · {member.yellow_percent}%
       </span>
-      <span className="badge purple" title={t("salary.purpleTitle", { value: formatNumber(split.purple, locale) })}>
-        R · {formatNumber(purple.stones, locale)}
+      <span className="badge purple" title={t("salary.purpleTitle", { value: formatNumber(purpleValueDs, locale) })}>
+        R · {formatNumber(purple.stones, locale)} · {member.purple_percent}%
       </span>
+      <span className="small muted">DS {dsPercent}%</span>
     </div>
   );
 }

@@ -847,6 +847,15 @@ const pt = {
   "salary.split.half": "50% amarela + 50% roxa",
   "salary.split.yellow": "100% amarela",
   "salary.split.purple": "100% roxa",
+  "salary.miniYellow": "Amarela %",
+  "salary.miniPurple": "Roxa %",
+  "salary.live": "Tempo real ligado",
+  "salary.liveOffline": "Tempo real desligado",
+  "salary.pollOpen": "Enquete aberta",
+  "salary.pollClosed": "Enquete fechada",
+  "salary.liveVote": "Voto recebido: {name}",
+  "salary.liveReset": "Votos zerados para 100% Darksteel",
+  "salary.liveWeek": "semana {week}",
 
   // Semanas (CE e World Boss)
   "week.prev": "Semana anterior",

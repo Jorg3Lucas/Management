@@ -3,25 +3,51 @@ import { execute, queryAll, queryOne, transaction } from "./db";
 import {
   findSalaryMembersByName,
   normalizeSalaryVote,
+  salaryMemberVoteInfo,
   updateSalaryMemberVote,
   SALARY_PERCENT_OPTIONS,
 } from "./salaries";
+import { resolveSalaryBotToken } from "./salary-tokens";
 
 /**
- * Ponte em tempo real do salário entre o bot do Discord e o painel.
+ * Ponte em tempo real do salário entre cada bot do Discord e o painel.
  *
- * O bot emite `salaryEvents` (`vote`, `poll`, `votes-reset`) e manda cada
- * evento para `POST /api/salary/votes` e `POST /api/salary/poll`. Aqui o voto é
- * validado com as mesmas regras, gravado no elenco da semana (quando o nome do
- * personagem bate) e reemitido pelo SSE em `/api/salary/events` para todas as
- * telas abertas do painel.
+ * Cada servidor tem a sua cópia do bot com um token próprio (`salary_bot_tokens`,
+ * gerado em `/salaries`). O token identifica o servidor: o bot manda os eventos
+ * `vote`, `poll` e `votes-reset` para `POST /api/salary/votes` e
+ * `POST /api/salary/poll`, e o voto é gravado no elenco da semana daquele
+ * servidor. O bot também escuta o SSE em `/api/salary/events` para receber
+ * edições feitas no painel (`member-update`).
  */
 
+export type SalaryScope = { serverId: number; serverCode: string };
+
 export type SalaryRealtimeEvent =
-  | { type: "vote"; week: string; userId: string; userName: string; rankedName: string | null; yellowPercent: number; purplePercent: number; dsPercent: number; matched: number }
-  | { type: "poll"; status: string; week: string; pollClosesAt: string | null }
-  | { type: "votes-reset"; week: string; count: number }
-  | { type: "member-update"; periodId: number; characterId: number };
+  | {
+      type: "vote";
+      serverId: number;
+      week: string;
+      userId: string;
+      userName: string;
+      rankedName: string | null;
+      yellowPercent: number;
+      purplePercent: number;
+      dsPercent: number;
+      matched: number;
+    }
+  | { type: "poll"; serverId: number; status: string; week: string; pollClosesAt: string | null }
+  | { type: "votes-reset"; serverId: number; week: string; count: number }
+  | {
+      type: "member-update";
+      serverId: number;
+      server: string | null;
+      periodId: number;
+      characterId: number;
+      name?: string;
+      yellowPercent?: number;
+      purplePercent?: number;
+      week?: string;
+    };
 
 const globalForSalaryEvents = globalThis as unknown as { __salaryEvents?: EventEmitter };
 
@@ -36,6 +62,27 @@ export function emitSalaryEvent(event: SalaryRealtimeEvent): void {
   salaryEvents().emit("event", event);
 }
 
+/** Emite `member-update` com nome, voto e semana para o bot aplicar no Discord. */
+export function emitMemberUpdate(periodId: number, characterId: number): void {
+  const info = salaryMemberVoteInfo(periodId, characterId);
+  const server = queryOne<{ server_id: number; code: string }>(
+    `SELECT p.server_id, s.code
+     FROM salary_periods p
+     JOIN servers s ON s.id = p.server_id
+     WHERE p.id = ?`,
+    periodId,
+  );
+  if (!server) return;
+  emitSalaryEvent({
+    type: "member-update",
+    serverId: server.server_id,
+    server: server.code,
+    periodId,
+    characterId,
+    ...(info ?? {}),
+  });
+}
+
 export type SalaryPollState = {
   status: "open" | "closed";
   week: string | null;
@@ -43,13 +90,17 @@ export type SalaryPollState = {
   updatedAt: string;
 };
 
-export function getSalaryPollState(): SalaryPollState {
+/** Estado da enquete do servidor; sem linha ainda, devolve "closed". */
+export function getSalaryPollState(serverId: number): SalaryPollState {
   const row = queryOne<{
     status: string;
     week: string | null;
     poll_closes_at: string | null;
     updated_at: string;
-  }>("SELECT status, week, poll_closes_at, updated_at FROM salary_poll_state WHERE id = 1");
+  }>(
+    "SELECT status, week, poll_closes_at, updated_at FROM salary_poll_state WHERE server_id = ?",
+    serverId,
+  );
   return {
     status: row?.status === "open" ? "open" : "closed",
     week: row?.week ?? null,
@@ -58,15 +109,19 @@ export function getSalaryPollState(): SalaryPollState {
   };
 }
 
-function savePollState(state: { status: "open" | "closed"; week: string | null; pollClosesAt: string | null }): void {
+function savePollState(
+  serverId: number,
+  state: { status: "open" | "closed"; week: string | null; pollClosesAt: string | null },
+): void {
   execute(
-    `INSERT INTO salary_poll_state (id, status, week, poll_closes_at, updated_at)
-     VALUES (1, ?, ?, ?, ?)
-     ON CONFLICT(id) DO UPDATE SET
+    `INSERT INTO salary_poll_state (server_id, status, week, poll_closes_at, updated_at)
+     VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(server_id) DO UPDATE SET
        status = excluded.status,
        week = excluded.week,
        poll_closes_at = excluded.poll_closes_at,
        updated_at = excluded.updated_at`,
+    serverId,
     state.status,
     state.week,
     state.pollClosesAt,
@@ -84,7 +139,7 @@ export type SalaryPollVote = {
   updatedAt: string;
 };
 
-export function salaryPollVotes(week: string): SalaryPollVote[] {
+export function salaryPollVotes(week: string, serverId: number): SalaryPollVote[] {
   return queryAll<{
     discord_user_id: string;
     user_name: string | null;
@@ -93,7 +148,11 @@ export function salaryPollVotes(week: string): SalaryPollVote[] {
     purple_percent: number;
     ds_percent: number;
     updated_at: string;
-  }>("SELECT * FROM salary_poll_votes WHERE week = ? ORDER BY updated_at DESC", week).map((row) => ({
+  }>(
+    "SELECT * FROM salary_poll_votes WHERE week = ? AND server_id = ? ORDER BY updated_at DESC",
+    week,
+    serverId,
+  ).map((row) => ({
     userId: row.discord_user_id,
     userName: row.user_name,
     rankedName: row.ranked_name,
@@ -104,11 +163,18 @@ export function salaryPollVotes(week: string): SalaryPollVote[] {
   }));
 }
 
-/** Aplica o voto recebido do bot no elenco das semanas com a mesma quinta. */
-function applyVoteToRoster(week: string, names: string[], yellowPercent: number, purplePercent: number): number {
+/** Aplica o voto recebido do bot no elenco da semana do servidor. */
+function applyVoteToRoster(
+  serverId: number,
+  week: string,
+  names: string[],
+  yellowPercent: number,
+  purplePercent: number,
+): number {
   const periods = queryAll<{ id: number }>(
-    "SELECT id FROM salary_periods WHERE starts_on = ?",
+    "SELECT id FROM salary_periods WHERE starts_on = ? AND server_id = ?",
     week,
+    serverId,
   );
   let matched = 0;
   for (const period of periods) {
@@ -120,11 +186,7 @@ function applyVoteToRoster(week: string, names: string[], yellowPercent: number,
         seen.add(member.character_id);
         if (updateSalaryMemberVote(period.id, member.character_id, yellowPercent, purplePercent)) {
           matched += 1;
-          emitSalaryEvent({
-            type: "member-update",
-            periodId: period.id,
-            characterId: member.character_id,
-          });
+          emitMemberUpdate(period.id, member.character_id);
         }
       }
     }
@@ -143,6 +205,7 @@ export type BotVoteInput = {
 };
 
 export function applyBotVote(
+  scope: SalaryScope,
   input: BotVoteInput,
 ): { ok: true; week: string; matched: number } | { ok: false; error: string } {
   const userId = String(input.userId ?? "").trim();
@@ -151,7 +214,7 @@ export function applyBotVote(
   const vote = normalizeSalaryVote(Number(input.yellowPercent), Number(input.purplePercent));
   if (!vote.ok) return vote;
 
-  const week = String(input.week ?? "").trim() || getSalaryPollState().week || currentWeekKey();
+  const week = String(input.week ?? "").trim() || getSalaryPollState(scope.serverId).week || currentWeekKey();
   const userName = String(input.userName ?? input.displayName ?? "").trim() || null;
   const rankedName = String(input.rankedName ?? "").trim() || null;
   const now = new Date().toISOString();
@@ -159,15 +222,16 @@ export function applyBotVote(
   transaction(() => {
     execute(
       `INSERT INTO salary_poll_votes
-         (week, discord_user_id, user_name, ranked_name, yellow_percent, purple_percent, ds_percent, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-       ON CONFLICT(week, discord_user_id) DO UPDATE SET
+         (server_id, week, discord_user_id, user_name, ranked_name, yellow_percent, purple_percent, ds_percent, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(server_id, week, discord_user_id) DO UPDATE SET
          user_name = excluded.user_name,
          ranked_name = excluded.ranked_name,
          yellow_percent = excluded.yellow_percent,
          purple_percent = excluded.purple_percent,
          ds_percent = excluded.ds_percent,
          updated_at = excluded.updated_at`,
+      scope.serverId,
       week,
       userId,
       userName,
@@ -180,6 +244,7 @@ export function applyBotVote(
   });
 
   const matched = applyVoteToRoster(
+    scope.serverId,
     week,
     [rankedName ?? "", userName ?? ""],
     vote.yellowPercent,
@@ -188,6 +253,7 @@ export function applyBotVote(
 
   emitSalaryEvent({
     type: "vote",
+    serverId: scope.serverId,
     week,
     userId,
     userName: userName ?? "",
@@ -201,23 +267,26 @@ export function applyBotVote(
   return { ok: true, week, matched };
 }
 
-export function applyPollStatus(input: {
-  status?: unknown;
-  week?: unknown;
-  pollClosesAt?: unknown;
-}): { status: "open" | "closed"; week: string; pollClosesAt: string | null } {
+export function applyPollStatus(
+  scope: SalaryScope,
+  input: { status?: unknown; week?: unknown; pollClosesAt?: unknown },
+): { status: "open" | "closed"; week: string; pollClosesAt: string | null } {
   const status = String(input.status ?? "").toLowerCase() === "open" ? "open" : "closed";
-  const week = String(input.week ?? "").trim() || getSalaryPollState().week || currentWeekKey();
+  const week = String(input.week ?? "").trim() || getSalaryPollState(scope.serverId).week || currentWeekKey();
   const pollClosesAt = input.pollClosesAt ? String(input.pollClosesAt) : null;
-  savePollState({ status, week, pollClosesAt });
-  emitSalaryEvent({ type: "poll", status, week, pollClosesAt });
+  savePollState(scope.serverId, { status, week, pollClosesAt });
+  emitSalaryEvent({ type: "poll", serverId: scope.serverId, status, week, pollClosesAt });
   return { status, week, pollClosesAt };
 }
 
 /** Volta todos os votos da semana para 100% Darksteel (0% de pedra). */
-export function resetSalaryVotes(weekInput?: unknown): number {
-  const week = String(weekInput ?? "").trim() || getSalaryPollState().week || currentWeekKey();
-  const periods = queryAll<{ id: number }>("SELECT id FROM salary_periods WHERE starts_on = ?", week);
+export function resetSalaryVotes(scope: SalaryScope, weekInput?: unknown): number {
+  const week = String(weekInput ?? "").trim() || getSalaryPollState(scope.serverId).week || currentWeekKey();
+  const periods = queryAll<{ id: number }>(
+    "SELECT id FROM salary_periods WHERE starts_on = ? AND server_id = ?",
+    week,
+    scope.serverId,
+  );
   let count = 0;
 
   transaction(() => {
@@ -229,13 +298,14 @@ export function resetSalaryVotes(weekInput?: unknown): number {
       ).changes;
     }
     execute(
-      "UPDATE salary_poll_votes SET yellow_percent = 0, purple_percent = 0, ds_percent = 100, updated_at = ? WHERE week = ?",
+      "UPDATE salary_poll_votes SET yellow_percent = 0, purple_percent = 0, ds_percent = 100, updated_at = ? WHERE week = ? AND server_id = ?",
       new Date().toISOString(),
       week,
+      scope.serverId,
     );
   });
 
-  emitSalaryEvent({ type: "votes-reset", week, count });
+  emitSalaryEvent({ type: "votes-reset", serverId: scope.serverId, week, count });
   return count;
 }
 
@@ -252,11 +322,11 @@ function currentWeekKey(): string {
   return start.toISOString().slice(0, 10);
 }
 
-/** Snapshot usado pelo bot (leitura) e por testes. */
-export function salaryRealtimeSnapshot(weekInput?: string | null) {
-  const poll = getSalaryPollState();
+/** Snapshot usado pela tela e pelo bot. */
+export function salaryRealtimeSnapshot(scope: SalaryScope, weekInput?: string | null) {
+  const poll = getSalaryPollState(scope.serverId);
   const week = weekInput?.trim() || poll.week || currentWeekKey();
-  const votes = salaryPollVotes(week);
+  const votes = salaryPollVotes(week, scope.serverId);
   const sum = { yellow: 0, purple: 0, ds: 0 };
   for (const vote of votes) {
     sum.yellow += vote.yellowPercent;
@@ -265,6 +335,8 @@ export function salaryRealtimeSnapshot(weekInput?: string | null) {
   }
   const count = votes.length;
   return {
+    server: scope.serverCode,
+    serverId: scope.serverId,
     week,
     status: poll.status,
     pollClosesAt: poll.pollClosesAt,
@@ -276,16 +348,22 @@ export function salaryRealtimeSnapshot(weekInput?: string | null) {
   };
 }
 
-/** Token compartilhado entre o bot e o painel (SALARY_TOKEN ou SYNC_TOKEN). */
-export function salaryBridgeToken(): string {
-  return (process.env.SALARY_TOKEN || process.env.SYNC_TOKEN || "").trim();
+/** Token da requisição: Authorization: Bearer <token> ou ?token=<token>. */
+function requestToken(request: Request): string {
+  const header = request.headers.get("authorization");
+  if (header?.startsWith("Bearer ")) return header.slice(7).trim();
+  return new URL(request.url).searchParams.get("token")?.trim() ?? "";
+}
+
+/**
+ * Resolve o servidor dono do token do bot. Devolve null quando o token é
+ * inválido/ausente (ou foi revogado em /salaries).
+ */
+export function resolveSalaryBridgeAuth(request: Request): SalaryScope | null {
+  const resolved = resolveSalaryBotToken(requestToken(request));
+  return resolved ? { serverId: resolved.serverId, serverCode: resolved.serverCode } : null;
 }
 
 export function isSalaryBridgeAuthorized(request: Request): boolean {
-  const token = salaryBridgeToken();
-  if (!token) return false;
-  const header = request.headers.get("authorization");
-  if (header === `Bearer ${token}`) return true;
-  const url = new URL(request.url);
-  return url.searchParams.get("token") === token;
+  return Boolean(resolveSalaryBridgeAuth(request));
 }

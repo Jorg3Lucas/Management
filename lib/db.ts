@@ -284,7 +284,7 @@ function migrate(db: DatabaseSync) {
     CREATE INDEX IF NOT EXISTS idx_salary_members_character ON salary_members (character_id);
 
     CREATE TABLE IF NOT EXISTS salary_poll_state (
-      id INTEGER PRIMARY KEY CHECK (id = 1),
+      server_id INTEGER PRIMARY KEY REFERENCES servers(id) ON DELETE CASCADE,
       status TEXT NOT NULL DEFAULT 'closed',
       week TEXT,
       poll_closes_at TEXT,
@@ -292,6 +292,7 @@ function migrate(db: DatabaseSync) {
     );
 
     CREATE TABLE IF NOT EXISTS salary_poll_votes (
+      server_id INTEGER NOT NULL DEFAULT 0,
       week TEXT NOT NULL,
       discord_user_id TEXT NOT NULL,
       user_name TEXT,
@@ -300,10 +301,19 @@ function migrate(db: DatabaseSync) {
       purple_percent INTEGER NOT NULL DEFAULT 0,
       ds_percent INTEGER NOT NULL DEFAULT 100,
       updated_at TEXT NOT NULL,
-      PRIMARY KEY (week, discord_user_id)
+      PRIMARY KEY (server_id, week, discord_user_id)
     );
 
     CREATE INDEX IF NOT EXISTS idx_salary_poll_votes_week ON salary_poll_votes (week);
+
+    -- Token de cada cópia do bot (um por servidor); identifica o servidor no painel.
+    CREATE TABLE IF NOT EXISTS salary_bot_tokens (
+      server_id INTEGER PRIMARY KEY REFERENCES servers(id) ON DELETE CASCADE,
+      token TEXT NOT NULL UNIQUE,
+      created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+      created_at TEXT NOT NULL,
+      last_seen_at TEXT
+    );
 
     CREATE TABLE IF NOT EXISTS salary_tiers (
       server_id INTEGER NOT NULL REFERENCES servers(id) ON DELETE CASCADE,
@@ -570,6 +580,42 @@ function migrate(db: DatabaseSync) {
         PRIMARY KEY (tab_id, item_key, period_key)
       )
     `);
+  }
+
+  // Enquete de salário passou a ser por servidor (uma cópia do bot por servidor).
+  if (hasColumn(db, "salary_poll_state", "id")) {
+    db.exec("DROP TABLE salary_poll_state");
+    db.exec(`
+      CREATE TABLE salary_poll_state (
+        server_id INTEGER PRIMARY KEY REFERENCES servers(id) ON DELETE CASCADE,
+        status TEXT NOT NULL DEFAULT 'closed',
+        week TEXT,
+        poll_closes_at TEXT,
+        updated_at TEXT NOT NULL
+      )
+    `);
+  }
+  if (!hasColumn(db, "salary_poll_votes", "server_id")) {
+    db.exec("PRAGMA foreign_keys = OFF");
+    db.exec(`
+      CREATE TABLE salary_poll_votes_new (
+        server_id INTEGER NOT NULL DEFAULT 0,
+        week TEXT NOT NULL,
+        discord_user_id TEXT NOT NULL,
+        user_name TEXT,
+        ranked_name TEXT,
+        yellow_percent INTEGER NOT NULL DEFAULT 0,
+        purple_percent INTEGER NOT NULL DEFAULT 0,
+        ds_percent INTEGER NOT NULL DEFAULT 100,
+        updated_at TEXT NOT NULL,
+        PRIMARY KEY (server_id, week, discord_user_id)
+      );
+
+      DROP TABLE salary_poll_votes;
+      ALTER TABLE salary_poll_votes_new RENAME TO salary_poll_votes;
+      CREATE INDEX IF NOT EXISTS idx_salary_poll_votes_week ON salary_poll_votes (week);
+    `);
+    db.exec("PRAGMA foreign_keys = ON");
   }
 
   // A primeira versão do plano de CE era única por servidor; vira a semana atual.

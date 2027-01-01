@@ -31,7 +31,8 @@ import {
   updateSalaryMember,
   type SalaryPeriodRow,
 } from "@/lib/salaries";
-import { emitSalaryEvent } from "@/lib/salary-realtime";
+import { emitMemberUpdate } from "@/lib/salary-realtime";
+import { revokeSalaryBotToken, rotateSalaryBotToken } from "@/lib/salary-tokens";
 import type { SessionUser } from "@/lib/types";
 
 function back(path: string, kind: "ok" | "error", message: string): string {
@@ -436,7 +437,7 @@ export async function updateSalaryMemberAction(formData: FormData): Promise<void
 
   if (!updated) redirect(back(redirectTo, "error", "Jogador não está no elenco desta semana."));
 
-  emitSalaryEvent({ type: "member-update", periodId: period.id, characterId });
+  emitMemberUpdate(period.id, characterId);
 
   logAudit({
     user,
@@ -580,4 +581,64 @@ export async function setSalaryWeightsAction(formData: FormData): Promise<void> 
 
   revalidatePath("/salaries");
   redirect(back(redirectTo, "ok", "Coeficientes e poderes mínimos atualizados."));
+}
+
+/** Gera (ou troca) o token que a cópia do bot deste servidor usa no painel. */
+export async function generateSalaryBotTokenAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const serverId = Number(formData.get("serverId"));
+  const redirectTo = safePath(formData.get("redirectTo"), "/salaries");
+  const server = getServerById(serverId);
+
+  if (!server || !canEditServer(user, serverId)) {
+    redirect(back(redirectTo, "error", "Servidor inválido ou sem permissão para administrá-lo."));
+  }
+
+  rotateSalaryBotToken(serverId, user.id);
+
+  logAudit({
+    user,
+    action: "salary.bot_token",
+    entity: "server",
+    entityId: serverId,
+    serverId,
+    detail: `${server.label}: token do bot gerado (o anterior foi invalidado)`,
+  });
+
+  revalidatePath("/salaries");
+  const { m } = await getT();
+  redirect(
+    back(
+      redirectTo,
+      "ok",
+      m("Token do bot gerado. Copie e coloque em SALARY_BRIDGE_TOKEN no .env do bot."),
+    ),
+  );
+}
+
+/** Revoga o token do bot deste servidor (o bot para de mandar eventos até gerar outro). */
+export async function revokeSalaryBotTokenAction(formData: FormData): Promise<void> {
+  const user = await requireUser();
+  const serverId = Number(formData.get("serverId"));
+  const redirectTo = safePath(formData.get("redirectTo"), "/salaries");
+  const server = getServerById(serverId);
+
+  if (!server || !canEditServer(user, serverId)) {
+    redirect(back(redirectTo, "error", "Servidor inválido ou sem permissão para administrá-lo."));
+  }
+
+  revokeSalaryBotToken(serverId);
+
+  logAudit({
+    user,
+    action: "salary.bot_token.revoke",
+    entity: "server",
+    entityId: serverId,
+    serverId,
+    detail: `${server.label}: token do bot revogado`,
+  });
+
+  revalidatePath("/salaries");
+  const { m } = await getT();
+  redirect(back(redirectTo, "ok", m("Token do bot revogado.")));
 }

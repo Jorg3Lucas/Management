@@ -27,7 +27,7 @@ type SalaryEvent = {
  * Escuta o fluxo SSE do salário e atualiza a página sozinha quando o bot
  * (ou outra aba) muda um voto ou o estado da enquete.
  */
-export function SalaryLive({ labels }: { labels: SalaryLiveLabels }) {
+export function SalaryLive({ labels, serverCode }: { labels: SalaryLiveLabels; serverCode?: string }) {
   const router = useRouter();
   const [connected, setConnected] = useState(false);
   const [status, setStatus] = useState<"open" | "closed" | null>(null);
@@ -35,7 +35,8 @@ export function SalaryLive({ labels }: { labels: SalaryLiveLabels }) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const source = new EventSource("/api/salary/events");
+    const url = serverCode ? `/api/salary/events?server=${encodeURIComponent(serverCode)}` : "/api/salary/events";
+    const source = new EventSource(url);
 
     const refresh = () => {
       if (timer.current) clearTimeout(timer.current);
@@ -81,7 +82,7 @@ export function SalaryLive({ labels }: { labels: SalaryLiveLabels }) {
       source.close();
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [labels.pollClosed, labels.pollOpen, labels.vote, labels.votesReset, labels.week, router]);
+  }, [labels.pollClosed, labels.pollOpen, labels.vote, labels.votesReset, labels.week, router, serverCode]);
 
   return (
     <div className="salary-live" style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>

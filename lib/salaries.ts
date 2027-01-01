@@ -733,6 +733,37 @@ export function updateSalaryMemberVote(
   );
 }
 
+/**
+ * Dados de um membro do elenco para o evento em tempo real (nome, voto de
+ * pedras e a quinta da semana) — usados para o bot refletir edições do painel.
+ */
+export function salaryMemberVoteInfo(
+  periodId: number,
+  characterId: number,
+): { name: string; yellowPercent: number; purplePercent: number; week: string } | null {
+  const row = queryOne<{
+    name: string;
+    yellow_percent: number;
+    purple_percent: number;
+    starts_on: string;
+  }>(
+    `SELECT c.name, m.yellow_percent, m.purple_percent, p.starts_on
+     FROM salary_members m
+     JOIN characters c ON c.id = m.character_id
+     JOIN salary_periods p ON p.id = m.period_id
+     WHERE m.period_id = ? AND m.character_id = ?`,
+    periodId,
+    characterId,
+  );
+  if (!row) return null;
+  return {
+    name: row.name,
+    yellowPercent: row.yellow_percent,
+    purplePercent: row.purple_percent,
+    week: row.starts_on,
+  };
+}
+
 /** Procura um membro do elenco pelo nome do personagem (comparação normalizada). */
 export function findSalaryMembersByName(periodId: number, name: string): { character_id: number; name: string }[] {
   const term = normalizeSearch(name);

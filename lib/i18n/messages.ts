@@ -225,6 +225,8 @@ const en: Record<string, string> = {
   "Não foi possível adicionar o personagem ao time.": "Could not add the character to the team.",
   "{name} entrou no time de {server}.": "{name} joined the {server} team.",
   "{name} saiu do time de {server}.": "{name} left the {server} team.",
+  "Token do bot gerado. Copie e coloque em SALARY_BRIDGE_TOKEN no .env do bot.": "Bot token generated. Copy it into SALARY_BRIDGE_TOKEN in the bot .env.",
+  "Token do bot revogado.": "Bot token revoked.",
 };
 
 const es: Record<string, string> = {
@@ -454,6 +456,8 @@ const es: Record<string, string> = {
   "Não foi possível adicionar o personagem ao time.": "No se pudo añadir el personaje al equipo.",
   "{name} entrou no time de {server}.": "{name} entró en el equipo de {server}.",
   "{name} saiu do time de {server}.": "{name} salió del equipo de {server}.",
+  "Token do bot gerado. Copie e coloque em SALARY_BRIDGE_TOKEN no .env do bot.": "Token del bot generado. Cópialo en SALARY_BRIDGE_TOKEN en el .env del bot.",
+  "Token do bot revogado.": "Token del bot revocado.",
 };
 
 const ko: Record<string, string> = {
@@ -681,6 +685,8 @@ const ko: Record<string, string> = {
   "Não foi possível adicionar o personagem ao time.": "캐릭터를 팀에 추가하지 못했습니다.",
   "{name} entrou no time de {server}.": "{name}이(가) {server} 팀에 들어갔습니다.",
   "{name} saiu do time de {server}.": "{name}이(가) {server} 팀에서 나갔습니다.",
+  "Token do bot gerado. Copie e coloque em SALARY_BRIDGE_TOKEN no .env do bot.": "봇 토큰이 생성되었습니다. 봇 .env의 SALARY_BRIDGE_TOKEN에 붙여넣으세요.",
+  "Token do bot revogado.": "봇 토큰이 취소되었습니다.",
 };
 
 const uk: Record<string, string> = {
@@ -906,6 +912,8 @@ const uk: Record<string, string> = {
   "Não foi possível adicionar o personagem ao time.": "Не вдалося додати персонажа до команди.",
   "{name} entrou no time de {server}.": "{name} приєднався до команди {server}.",
   "{name} saiu do time de {server}.": "{name} вийшов з команди {server}.",
+  "Token do bot gerado. Copie e coloque em SALARY_BRIDGE_TOKEN no .env do bot.": "Токен бота створено. Скопіюйте його в SALARY_BRIDGE_TOKEN у .env бота.",
+  "Token do bot revogado.": "Токен бота відкликано.",
 };
 
 const tables: Record<Locale, Record<string, string>> = { pt: {}, en, es, ko, uk };

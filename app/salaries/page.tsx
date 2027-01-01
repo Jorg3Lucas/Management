@@ -1,6 +1,9 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import type { Metadata } from "next";
 import { accessibleServers, canEditServer, requireUser } from "@/lib/auth";
+import { CopyText } from "@/components/CopyText";
+import { salaryBotToken } from "@/lib/salary-tokens";
 import { AutoSave } from "@/components/AutoSave";
 import { ClearValueButton } from "@/components/ClearValueButton";
 import { ConfirmButton } from "@/components/ConfirmButton";
@@ -39,7 +42,9 @@ import {
   createSalaryPeriodAction,
   deleteSalaryEntryAction,
   deleteSalaryPeriodAction,
+  generateSalaryBotTokenAction,
   removeSalaryMemberAction,
+  revokeSalaryBotTokenAction,
   recalculateSalaryTiersAction,
   setSalaryProductionSlotAction,
   setSalaryWeightsAction,
@@ -117,6 +122,12 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
   const alliedClans = selected ? salaryAlliedClans(selected.id) : 0;
   // Semana do salário por padrão: quinta a quarta (vale e pagamento).
   const weekDefaults = salaryWeekRange();
+  const botToken = selected ? salaryBotToken(selected.id) : null;
+  // URL pública do painel para o exemplo de .env do bot (usa o host da requisição).
+  const requestHeaders = await headers();
+  const host = requestHeaders.get("x-forwarded-host") ?? requestHeaders.get("host") ?? "";
+  const proto = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
+  const siteUrl = host ? `${proto}://${host}` : "";
 
   const presence: PresenceFilter =
     params.presence === "with" || params.presence === "without" ? params.presence : "all";
@@ -256,6 +267,7 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
         </div>
         <div className="head-actions">
           <SalaryLive
+            serverCode={selected?.code}
             labels={{
               live: t("salary.live"),
               offline: t("salary.liveOffline"),
@@ -284,6 +296,59 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
 
       {selected ? (
         <>
+          {canEditServer(user, selected.id) ? (
+            <section className="card" style={{ marginBottom: 16 }}>
+              <div className="card-head">
+                <div>
+                  <div className="card-title">{t("salary.botTitle")}</div>
+                  <div className="card-sub">{t("salary.botSub")}</div>
+                </div>
+              </div>
+              <div style={{ display: "grid", gap: 10 }}>
+                {botToken ? (
+                  <>
+                    <div className="row" style={{ gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                      <span className="small muted">{t("salary.botTokenLabel")}:</span>
+                      <CopyText
+                        value={botToken.token}
+                        label={t("salary.botCopy")}
+                        copiedLabel={t("common.copied")}
+                      />
+                    </div>
+                    <div className="small muted">
+                      {t("salary.botCreated", { date: botToken.created_at.slice(0, 16).replace("T", " ") })}
+                      {botToken.last_seen_at
+                        ? ` · ${t("salary.botLastSeen", { date: botToken.last_seen_at.slice(0, 16).replace("T", " ") })}`
+                        : ""}
+                    </div>
+                    <div className="small muted">{t("salary.botEnvTitle")}:</div>
+                    <pre style={{ margin: 0, padding: 10, borderRadius: 8, overflowX: "auto", fontSize: 12 }}>
+                      {`SITE_URL=${siteUrl}\nSERVER_CODE=${selected.code}\nSALARY_BRIDGE_TOKEN=${botToken.token}`}
+                    </pre>
+                  </>
+                ) : (
+                  <div className="alert warn" style={{ margin: 0 }}>{t("salary.botNone")}</div>
+                )}
+                <div className="row" style={{ gap: 8, flexWrap: "wrap" }}>
+                  <form action={generateSalaryBotTokenAction} className="inline-form">
+                    <input type="hidden" name="serverId" value={selected.id} />
+                    <input type="hidden" name="redirectTo" value={`/salaries?server=${selected.code}`} />
+                    <button type="submit" className="btn sm primary">
+                      {botToken ? t("salary.botRegenerate") : t("salary.botGenerate")}
+                    </button>
+                  </form>
+                  {botToken ? (
+                    <form action={revokeSalaryBotTokenAction} className="inline-form">
+                      <input type="hidden" name="serverId" value={selected.id} />
+                      <input type="hidden" name="redirectTo" value={`/salaries?server=${selected.code}`} />
+                      <ConfirmButton message={t("salary.botRevokeConfirm")}>{t("salary.botRevoke")}</ConfirmButton>
+                    </form>
+                  ) : null}
+                </div>
+              </div>
+            </section>
+          ) : null}
+
           {summary ? (
             <div className="stat-grid">
               <StatCard

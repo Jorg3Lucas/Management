@@ -858,6 +858,18 @@ const uk: Record<MessageKey, string> = {
   "salary.liveVote": "Отримано голос: {name}",
   "salary.liveReset": "Голоси скинуто на 100% Darksteel",
   "salary.liveWeek": "тиждень {week}",
+  "salary.botTitle": "Discord-бот цього сервера",
+  "salary.botRevokeConfirm": "Відкликати токен? Бот цього сервера перестане надсилати голоси, поки не створите новий токен.",
+  "salary.botSub": "Кожен сервер має свою копію бота. Токен визначає сервер у панелі та в голосуванні в реальному часі.",
+  "salary.botTokenLabel": "Токен бота",
+  "salary.botNone": "Токен ще не створено. Створіть його та вставте в .env бота.",
+  "salary.botGenerate": "Створити токен",
+  "salary.botRegenerate": "Створити новий токен",
+  "salary.botRevoke": "Відкликати токен",
+  "salary.botCopy": "Копіювати токен",
+  "salary.botCreated": "Створено {date}",
+  "salary.botLastSeen": "Останнє використання {date}",
+  "salary.botEnvTitle": "У .env бота",
 
   // Тижні (CE та World Boss)
   "week.prev": "Попередній тиждень",

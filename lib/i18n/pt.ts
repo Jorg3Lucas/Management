@@ -856,6 +856,18 @@ const pt = {
   "salary.liveVote": "Voto recebido: {name}",
   "salary.liveReset": "Votos zerados para 100% Darksteel",
   "salary.liveWeek": "semana {week}",
+  "salary.botTitle": "Bot do Discord deste servidor",
+  "salary.botRevokeConfirm": "Revogar o token? O bot deste servidor para de enviar votos até você gerar outro token.",
+  "salary.botSub": "Cada servidor tem a sua cópia do bot. O token identifica o servidor no painel e nos votos em tempo real.",
+  "salary.botTokenLabel": "Token do bot",
+  "salary.botNone": "Nenhum token gerado. Gere um e coloque no .env do bot.",
+  "salary.botGenerate": "Gerar token",
+  "salary.botRegenerate": "Gerar novo token",
+  "salary.botRevoke": "Revogar token",
+  "salary.botCopy": "Copiar token",
+  "salary.botCreated": "Criado em {date}",
+  "salary.botLastSeen": "Último uso em {date}",
+  "salary.botEnvTitle": "No .env do bot",
 
   // Semanas (CE e World Boss)
   "week.prev": "Semana anterior",

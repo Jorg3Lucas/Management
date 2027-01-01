@@ -219,6 +219,26 @@ SALARY_BRIDGE_TOKEN=<token do servidor gerado em /salaries>
 
 Cada evento `vote`, `poll` e `votes-reset` do bot vira uma chamada ao painel. As telas de `/salaries` abertas recebem o evento por SSE e se atualizam sozinhas. Edições feitas no painel também entram no mesmo fluxo SSE e atualizam o voto no Discord (enquete + planilha).
 
+## API do ranking para bots externos
+
+Um bot externo lê o último ranking salvo no painel (não depende do fórum no momento da leitura):
+
+| Rota | O que devolve |
+|------|---------------|
+| `GET /api/ranking` | Ranking completo de todos os servidores, sem limite de jogadores |
+| `GET /api/ranking?server=EU011` | Apenas um servidor (aceita vários códigos separados por vírgula) |
+| `GET /api/ranking?limit=500` | Limite opcional de jogadores por servidor |
+
+Autenticação: `Authorization: Bearer $RANKING_API_TOKEN` (se vazio, usa `SYNC_TOKEN`) ou sessão de admin.
+
+Cada servidor vem com `code`, `label`, `group`, `lastSyncAt`, `lastSyncStatus`, `totalPlayers` e `players`
+(`rank`, `name`, `clan`, `clanStance`, `className`, `level`, `power`, `peakPower`, `lastSeenAt`), ordenado pela posição
+do último sync. Jogadores marcados como `gone_at` ficam de fora. Exemplo:
+
+```bash
+curl -H "Authorization: Bearer $RANKING_API_TOKEN" "https://painel.exemplo.com/api/ranking?server=EU11&limit=50"
+```
+
 ## Limitações
 
 - O parser depende do HTML do fórum; se a Wemade mudar o layout, ajuste `lib/mir4/forum.ts`.

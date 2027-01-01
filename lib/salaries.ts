@@ -764,17 +764,87 @@ export function salaryMemberVoteInfo(
   };
 }
 
-/** Procura um membro do elenco pelo nome do personagem (comparação normalizada). */
+/** Tolerância do casamento aproximado de nome (mesma do bot: 60%). */
+export const SALARY_FUZZY_SIMILARITY_MIN = 0.6;
+
+/**
+ * Chave de comparação de nome no estilo do bot (`cleanNickname`): sem acentos,
+ * maiúsculas, espaços, pontuação, símbolos decorativos e caracteres invisíveis.
+ * Nomes do MIR4 costumam vir com enfeites que não fazem parte do nome.
+ */
+function salaryNameKey(value: string): string {
+  return normalizeSearch(value)
+    .normalize("NFKC")
+    .replace(/[\u0489|[\](){}#\-–—:;"'`~!@$%^&*_+=<>?/\\,•·●○.,«»‹›★☆♡♥▪▫・§¶†‡※◆◇■□▲△▼▽♠♣♥♦✧✦🎵]/gu, "")
+    .replace(/[\u2460-\u24FF\u25A0-\u25FF\u2600-\u26FF\u2700-\u27BF\u2B00-\u2BFF\u20DD-\u20E3\uFE00-\uFE0F]/g, "")
+    .replace(/\p{Cf}+/gu, "")
+    .replace(/\s+/g, "");
+}
+
+function levenshteinDistance(a: string, b: string): number {
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+  let previous = Array.from({ length: b.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= a.length; i++) {
+    const current = [i];
+    for (let j = 1; j <= b.length; j++) {
+      current[j] = Math.min(
+        previous[j] + 1,
+        current[j - 1] + 1,
+        previous[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1),
+      );
+    }
+    previous = current;
+  }
+  return previous[b.length];
+}
+
+function salaryNameSimilarity(a: string, b: string): number {
+  const longest = Math.max(a.length, b.length);
+  if (longest === 0) return 0;
+  return 1 - levenshteinDistance(a, b) / longest;
+}
+
+/**
+ * Procura membros do elenco por nome: primeiro igualdade normalizada, depois
+ * igualdade pela chave limpa e, por fim, casamento aproximado (Levenshtein)
+ * para aceitar o nome que o bot do Discord manda (apelido do ranking).
+ * No casamento aproximado, só volta o(s) mais parecido(s) acima da tolerância.
+ */
 export function findSalaryMembersByName(periodId: number, name: string): { character_id: number; name: string }[] {
   const term = normalizeSearch(name);
   if (!term) return [];
-  return queryAll<{ character_id: number; name: string }>(
+  const rows = queryAll<{ character_id: number; name: string }>(
     `SELECT m.character_id, c.name
      FROM salary_members m
      JOIN characters c ON c.id = m.character_id
      WHERE m.period_id = ?`,
     periodId,
-  ).filter((row) => normalizeSearch(row.name) === term);
+  );
+  const exact = rows.filter((row) => normalizeSearch(row.name) === term);
+  if (exact.length > 0) return exact;
+
+  const key = salaryNameKey(name);
+  if (key.length < 2) return [];
+  const cleaned = rows
+    .map((row) => ({ row, key: salaryNameKey(row.name) }))
+    .filter((entry) => entry.key.length > 0);
+  const sameKey = cleaned.filter((entry) => entry.key === key);
+  if (sameKey.length > 0) return sameKey.map((entry) => entry.row);
+
+  let best = 0;
+  let matches: { character_id: number; name: string }[] = [];
+  for (const entry of cleaned) {
+    const score = salaryNameSimilarity(key, entry.key);
+    if (score < SALARY_FUZZY_SIMILARITY_MIN) continue;
+    if (score > best + 1e-9) {
+      best = score;
+      matches = [entry.row];
+    } else if (Math.abs(score - best) <= 1e-9) {
+      matches.push(entry.row);
+    }
+  }
+  return matches;
 }
 
 export function removeSalaryMember(periodId: number, characterId: number): void {

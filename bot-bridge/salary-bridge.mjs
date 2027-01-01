@@ -56,6 +56,7 @@ export function attachSalaryBridge(salaryEvents, options) {
         void postSalaryBridge({ siteUrl, token }, '/api/salary/votes', {
             userId,
             userName: vote?.userName,
+            discordName: vote?.discordName,
             rankedName: vote?.rankedName,
             yellowPercent: vote?.yellowPercent,
             purplePercent: vote?.purplePercent,
@@ -94,6 +95,7 @@ export async function pushSalarySnapshot(snapshot, options) {
         await postSalaryBridge({ siteUrl, token }, '/api/salary/votes', {
             userId: vote.userId,
             userName: vote.userName,
+            discordName: vote.discordName,
             rankedName: vote.rankedName,
             yellowPercent: vote.yellowPercent,
             purplePercent: vote.purplePercent,

@@ -1006,7 +1006,11 @@ export default async function SalariesPage({ searchParams }: { searchParams: Pro
                               {formatPower(member.power_score, locale)}
                             </td>
                             <td className="cell-wide" data-label={t("salary.colAdjust")}>
-                              <form action={updateSalaryMemberAction} className="salary-controls">
+                              <form
+                                key={`${member.character_id}-${member.yellow_percent}-${member.purple_percent}`}
+                                action={updateSalaryMemberAction}
+                                className="salary-controls"
+                              >
                                 <AutoSave delay={500} />
                                 <input type="hidden" name="periodId" value={period.id} />
                                 <input type="hidden" name="characterId" value={member.character_id} />

@@ -200,7 +200,7 @@ O bot e o painel conversam por HTTP + SSE:
 
 | Rota | Quem chama | O que faz |
 |------|-----------|-----------|
-| `POST /api/salary/votes` | bot (Bearer token do servidor) | Recebe `{ userId, userName, rankedName, yellowPercent, purplePercent, week }`, valida o voto, grava em `salary_poll_votes` e aplica no elenco da semana do servidor quando o nome do personagem bate |
+| `POST /api/salary/votes` | bot (Bearer token do servidor) | Recebe `{ userId, userName, discordName, rankedName, yellowPercent, purplePercent, week }`, valida o voto, grava em `salary_poll_votes` e aplica no elenco da semana do servidor quando o nome do personagem ou do Discord bate |
 | `POST /api/salary/poll` | bot (Bearer token do servidor) | Recebe `{ status: "open"\|"closed", week, pollClosesAt }` ou `{ event: "votes-reset", week }` |
 | `GET /api/salary/events` | painel (sessão + `?server=EU11`) ou bot (`?token=`) | Fluxo SSE do servidor com `snapshot`, `vote`, `poll`, `votes-reset` e `member-update` |
 | `GET /api/salary/votes?server=EU11&week=AAAA-MM-DD` | painel (admin) ou bot | Votos gravados na semana do servidor |

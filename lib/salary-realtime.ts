@@ -198,6 +198,7 @@ export type BotVoteInput = {
   userId: string;
   userName?: string | null;
   displayName?: string | null;
+  discordName?: string | null;
   rankedName?: string | null;
   yellowPercent: unknown;
   purplePercent: unknown;
@@ -215,7 +216,8 @@ export function applyBotVote(
   if (!vote.ok) return vote;
 
   const week = String(input.week ?? "").trim() || getSalaryPollState(scope.serverId).week || currentWeekKey();
-  const userName = String(input.userName ?? input.displayName ?? "").trim() || null;
+  const discordName = String(input.discordName ?? "").trim() || null;
+  const userName = String(input.userName ?? input.displayName ?? discordName ?? "").trim() || null;
   const rankedName = String(input.rankedName ?? "").trim() || null;
   const now = new Date().toISOString();
 
@@ -246,7 +248,7 @@ export function applyBotVote(
   const matched = applyVoteToRoster(
     scope.serverId,
     week,
-    [rankedName ?? "", userName ?? ""],
+    [rankedName ?? "", userName ?? "", discordName ?? ""],
     vote.yellowPercent,
     vote.purplePercent,
   );

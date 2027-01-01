@@ -18,7 +18,7 @@ async function readScope(request: Request): Promise<SalaryScope | null> {
 
 /**
  * Votos do voto semanal empurrados pelo bot:
- *   POST /api/salary/votes  { userId, displayName, rankedName, yellowPercent, purplePercent, week? }
+ *   POST /api/salary/votes  { userId, userName?, displayName?, discordName?, rankedName?, yellowPercent, purplePercent, week? }
  *   GET  /api/salary/votes?week=AAAA-MM-DD&server=EU11  -> votos gravados na semana
  */
 export async function POST(request: Request): Promise<Response> {
@@ -38,6 +38,7 @@ export async function POST(request: Request): Promise<Response> {
     userId: String(body.userId ?? ""),
     userName: typeof body.userName === "string" ? body.userName : null,
     displayName: typeof body.displayName === "string" ? body.displayName : null,
+    discordName: typeof body.discordName === "string" ? body.discordName : null,
     rankedName: typeof body.rankedName === "string" ? body.rankedName : null,
     yellowPercent: body.yellowPercent,
     purplePercent: body.purplePercent,

@@ -11,7 +11,7 @@ import "./theme-pastel.css";
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#060811",
+  themeColor: "#0a0a0b",
 };
 
 export async function generateMetadata(): Promise<Metadata> {
